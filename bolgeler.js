@@ -1,0 +1,157 @@
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var B = document.body, TEL = "905555095922";
+  var VERI = {}; try { VERI = JSON.parse($("veri").textContent); } catch (e) {}
+  var SAAT = VERI.saat || [];
+
+  function wa(m) { return "https://wa.me/" + TEL + "?text=" + encodeURIComponent(m); }
+  function tl(p) { return p.toLocaleString("tr-TR") + " TL"; }
+  function gorunen(y) { return y === "İstanbul Havalimanı" ? y + " (IST)" : y === "Sabiha Gökçen" ? y + " (SAW)" : y; }
+  function hizli(a, b, p) {
+    var m = ["⚡ *tektaksi34 – HIZLI ÇAĞRI*", "", "📍 *Nereden:* " + a, "🏁 *Nereye:* " + (b || "")];
+    if (p) m.push("💰 *Fiyat:* " + tl(p));
+    return m.join("\n");
+  }
+
+  /* menü */
+  function menuAc(ac) { B.classList.toggle("acik", ac); }
+  $("menuAc").addEventListener("click", function () { menuAc(true); });
+  $("menuKapat").addEventListener("click", function () { menuAc(false); });
+  $("perde").addEventListener("click", function () { menuAc(false); });
+  document.querySelectorAll(".cekmece nav a").forEach(function (a) { a.addEventListener("click", function () { menuAc(false); }); });
+
+  /* genel WhatsApp bağlantıları + tıklama sayımı */
+  var genel = B.getAttribute("data-wa") || "Merhaba, tektaksi34 sitesinden yazıyorum.";
+  document.querySelectorAll("a.wa").forEach(function (a) { a.href = wa(genel); });
+  function olcum(ad, bilgi) { try { if (window.gtag) gtag("event", ad, bilgi || {}); } catch (e) {} }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    var h = a.getAttribute("href") || "", s = { sayfa: B.getAttribute("data-ilce") || "hizmet-bolgeleri" };
+    if (h.indexOf("tel:") === 0) olcum("telefon_tiklama", s);
+    else if (h.indexOf("wa.me") > -1) olcum("whatsapp_tiklama", s);
+  }, true);
+
+  /* saat farkı (İstanbul saati) */
+  function istSaat() {
+    var h = 0, m = 0, g = "";
+    try {
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short" })
+        .formatToParts(new Date()).forEach(function (x) { if (x.type === "hour") h = +x.value % 24; if (x.type === "minute") m = +x.value; if (x.type === "weekday") g = x.value; });
+    } catch (e) { var d = new Date(); h = d.getHours(); m = d.getMinutes(); g = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()]; }
+    return { h: h, m: m, hs: g === "Sat" || g === "Sun" };
+  }
+  function bant() { var s = istSaat(), f = null; SAAT.forEach(function (x) { if (x.hs === s.hs && s.h >= x.a && s.h < x.b) f = x; }); return f; }
+  function carpan(y) { return 1 + (y || 0) / 100; }
+  function fiyat(p, y) { return Math.round(p * carpan(y) / 100) * 100; }
+  function bantAd(y) { return y > 0 ? "yoğun saat" : y < 0 ? "en uygun saat" : "normal saat"; }
+
+  function ciz(yeni) {
+    var f = bant(), y = f ? f.y : 0;
+    document.querySelectorAll(".bantYazi").forEach(function (el) { el.textContent = "şu an " + bantAd(y) + (y ? " (" + (y > 0 ? "+" : "−") + "%" + Math.abs(y) + ")" : ""); });
+    document.querySelectorAll("[data-p]").forEach(function (el) {
+      if (el.id === "ornek" || !el.getAttribute("data-p")) return;
+      var p = fiyat(+el.getAttribute("data-p"), y), hedef = el.querySelector("b") || el, yazi = tl(p);
+      if (hedef.textContent !== yazi) { hedef.textContent = yazi; if (yeni) { hedef.classList.remove("yeni"); void hedef.offsetWidth; hedef.classList.add("yeni"); } }
+      if (el.tagName === "A" && el.classList.contains("satir")) el.href = wa(hizli(el.getAttribute("data-ad"), gorunen(el.getAttribute("data-b")), p));
+    });
+    var o = $("ornek");
+    if (o && o.getAttribute("data-p")) {
+      var b = +o.getAttribute("data-p"), ys = SAAT.map(function (x) { return x.y; }), en = Math.min.apply(null, ys), ec = Math.max.apply(null, ys);
+      o.innerHTML = "Örnek: " + esc(o.getAttribute("data-ad")) + " → " + esc(gorunen(o.getAttribute("data-b"))) +
+        " en uygun saatte <b>" + tl(fiyat(b, en)) + "</b>, normal saatte <b>" + tl(fiyat(b, 0)) + "</b>, yoğun saatte <b>" + tl(fiyat(b, ec)) + "</b>." +
+        " Şu an: <b>" + tl(fiyat(b, y)) + "</b>";
+    }
+    serit();
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function serit() {
+    var el = $("serit"); if (!el || !SAAT.length) return;
+    var s = istSaat(), gun = SAAT.filter(function (x) { return x.hs === s.hs; });
+    if (!gun.length) return;
+    var im = $("imlec");
+    Array.prototype.slice.call(el.querySelectorAll("span")).forEach(function (x) { x.remove(); });
+    gun.forEach(function (x) {
+      var sp = document.createElement("span");
+      sp.className = x.y > 0 ? "y" : x.y < 0 ? "g" : "n";
+      sp.style.width = ((x.b - x.a) / 24 * 100) + "%";
+      el.insertBefore(sp, im);
+    });
+    var et = $("saatler");
+    if (et) { var hs = {}; gun.forEach(function (x) { hs[x.a] = 1; }); hs[24] = 1;
+      var hl = Object.keys(hs).map(Number).sort(function (a, b) { return a - b; });
+      et.innerHTML = hl.filter(function (h, k) { return k + 1 === hl.length || hl[k + 1] - h >= 2; }).map(function (h) { return '<i style="left:' + (h / 24 * 100) + '%">' + (h < 10 ? "0" : "") + h + "</i>"; }).join(""); }
+    var poz = (s.h + s.m / 60) / 24 * 100;
+    im.style.left = poz + "%"; im.hidden = false;
+    $("imlecYazi").textContent = "Şimdi " + (s.h < 10 ? "0" : "") + s.h + ":" + (s.m < 10 ? "0" : "") + s.m;
+    var e = $("imlecYazi"); e.style.left = poz < 12 ? "0" : poz > 88 ? "auto" : "50%"; e.style.right = poz > 88 ? "0" : "auto"; e.style.transform = poz < 12 || poz > 88 ? "none" : "translateX(-50%)";
+  }
+
+  /* güncel fiyat listesi: sayfadaki fiyatlar her açılışta fiyatlar.txt'den tazelenir */
+  function listeOku(t) {
+    var P = {}, S = [], bolum = "";
+    t.split(/\r?\n/).some(function (sat) {
+      sat = sat.trim();
+      var m = sat.match(/^=+\s*(.*?)\s*=+$/);
+      if (m) { bolum = m[1]; return bolum.indexOf("TEK İLANDAN") > -1; }
+      if (bolum.indexOf("SAAT FARKI") === 0) {
+        m = sat.match(/hafta (içi|sonu) (\d+)-(\d+) ([+-]?\d+)/);
+        if (m) S.push({ hs: m[1] === "sonu", a: +m[2], b: +m[3], y: +m[4] });
+        return false;
+      }
+      if (bolum.indexOf("İLÇE - İLÇE") !== 0 && bolum.indexOf("SEMT") !== 0) return false;
+      m = sat.match(/^(.+?) - (.+?) (\d+)$/);
+      if (!m) return false;
+      if (!(m[1] + "|" + m[2] in P)) P[m[1] + "|" + m[2]] = +m[3];
+      if (!(m[2] + "|" + m[1] in P)) P[m[2] + "|" + m[1]] = +m[3];
+      return false;
+    });
+    return { P: P, S: S };
+  }
+  ciz(false);
+  setInterval(function () { ciz(false); }, 60000);
+  if (window.fetch) fetch("/fiyatlar.txt", { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+    if (!t) return;
+    var L = listeOku(t), degisti = false;
+    if (L.S.length) SAAT = L.S;
+    document.querySelectorAll("[data-a][data-b]").forEach(function (el) {
+      var k = el.getAttribute("data-a") + "|" + el.getAttribute("data-b");
+      if (k in L.P && String(L.P[k]) !== el.getAttribute("data-p")) { el.setAttribute("data-p", L.P[k]); degisti = true; }
+    });
+    ciz(degisti);
+  }).catch(function () {});
+
+  /* hizmet bölgeleri: WhatsApp aramasındaki gibi arama + yaka seçimi */
+  var ara = $("ara");
+  if (ara) {
+    var yaka = "", kartlar = Array.prototype.slice.call(document.querySelectorAll(".bk"));
+    kartlar.forEach(function (k) { k._ad = k.querySelector("b").textContent; k._alt = k.querySelector("small").textContent; });
+    var norm = function (s) { return s.toLocaleLowerCase("tr-TR").replace(/[çğıöşü]/g, function (c) { return { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u" }[c]; }).replace(/â/g, "a"); };
+    var suz = function () {
+      var q = norm(ara.value.trim()), n = 0;
+      $("araSil").hidden = !ara.value;
+      kartlar.forEach(function (k) {
+        var uy = (!yaka || k.getAttribute("data-yaka") === yaka) && (!q || norm(k.getAttribute("data-ara")).indexOf(q) > -1);
+        k.hidden = !uy; if (uy) n++;
+        var b = k.querySelector("b"), ad = k._ad, i = q ? norm(ad).indexOf(q) : -1;
+        b.innerHTML = i > -1 ? esc(ad.slice(0, i)) + "<mark>" + esc(ad.slice(i, i + q.length)) + "</mark>" + esc(ad.slice(i + q.length)) : esc(ad);
+        var alt = k.querySelector("small"), es = "";
+        if (q && i < 0) { k.getAttribute("data-ara").split(" ").some(function (w) { if (norm(w).indexOf(q) > -1) { es = w; return true; } }); }
+        alt.textContent = es ? "📍 " + es + " · " + (k.getAttribute("data-yaka") === "E" ? "Avrupa" : "Anadolu") : k._alt;
+      });
+      $("bosSonuc").hidden = n > 0;
+      $("araSonuc").textContent = q || yaka ? n + " bölge bulundu" : "İlçeye dokunun: o bölgenin fiyatları, mahalleleri ve saat saat fiyat farkı.";
+    };
+    var yukari = function () { var s = $("bolgeler"), y = s.getBoundingClientRect().top + window.pageYOffset - 66; if (window.pageYOffset > y) window.scrollTo(0, y); };
+    ara.addEventListener("input", function () { suz(); yukari(); });
+    $("araSil").addEventListener("click", function () { ara.value = ""; suz(); ara.focus(); });
+    document.querySelectorAll(".yaka button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.querySelectorAll(".yaka button").forEach(function (x) { x.classList.toggle("on", x === b); });
+        yaka = b.getAttribute("data-y"); suz(); yukari();
+      });
+    });
+  }
+})();
