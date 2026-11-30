@@ -5,3 +5,4 @@ src
 README.md
 _uretim
 .wrangler
+node_modules
