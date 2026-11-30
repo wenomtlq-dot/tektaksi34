@@ -12,7 +12,7 @@ CIKTI = KOK / "r" / "tt-5mq8.json"
 
 
 def sade(t):
-    t = str(t).replace('"', "").replace("[", "").replace("]", "").replace("+", "")
+    t = str(t).replace('"', "").replace("[", "").replace("]", "").replace("+", "").replace("(", " ").replace(")", " ")
     t = t.replace("İ", "i").replace("I", "ı").lower()
     return " ".join(t.split())
 
