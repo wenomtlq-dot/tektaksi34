@@ -71,7 +71,7 @@
    "name": "İstanbul korsan taksi mi arıyorsunuz?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "'İstanbul korsan taksi', 'ucuz korsan taksi' ya da 'hızlı korsan taksi' diye arayanların istediği şey genelde aynı: taksimetreden uygun, sabit fiyatlı ve hemen gelen bir araç. tektaksi34'te fiyat yolculuktan önce bellidir, en yakın araç hemen yönlendirilir ve her adım WhatsApp'tan kayıtlı ilerler. Fiyatı görmek için yukarıdan nereden-nereye yazmanız yeterli."
+    "text": "Evet, doğru yerdesiniz: tektaksi34 İstanbul'un korsan taksi hizmetidir. Sivil, temiz araçlarla taksimetreden uygun sabit fiyat; 7/24 en yakın aracımız hemen yola çıkar. Fiyat yolculuktan önce bellidir, her adım WhatsApp'tan kayıtlı ilerler. Fiyatı görmek için yukarıdan nereden-nereye yazmanız yeterli."
    }
   },
   {
@@ -103,7 +103,7 @@
    "name": "Hangi araçlar var?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Ticari taksi, Doblo tarzı geniş araç, Comfort (C segment) sedan ve kalabalık gruplar için Vito."
+    "text": "Ekonomik binek (Egea, Corolla vb.), üst segment sedan (E-Class, Passat vb.), Doblo tarzı geniş araç, kalabalık gruplar için VIP minibüs (Vito) ve ticari taksi."
    }
   },
   {
@@ -307,6 +307,9 @@ footer{text-align:center;color:#8b909a;font-size:13px;padding:26px 16px 12px}
 @media (min-width:640px){.hero{border-radius:0 0 24px 24px}.hero .yazi{padding-top:90px}.hero h1{font-size:32px}.neden{grid-template-columns:1fr 1fr 1fr}.galeri figure{flex-basis:46%}}
 
 /* NEON */
+.fiyat.var small{color:#9fb4cf!important}.fiyat.var .not{color:#e9c46c!important;border-top-color:rgba(233,196,108,.35)!important}.fiyat.var b{color:#fff}
+.fiyat.var .liste b.kucuk{font-size:13px;font-weight:700;color:#e9c46c}.fiyat.var small.ara{margin-top:10px;color:#8ea3bf!important}
+.hero{clip-path:inset(0)}.hero img{position:fixed!important;top:0;left:0;right:0;width:100%!important;height:100vh!important;inset:auto!important}
 :root{--y:#22e3f2;--yk:#12bccd;--bg:#050a15;--k2:#0b1424;--k3:#122039;--tx:#eaf6ff;--mut:#8ea3bf;--ln:#1d2c47;--altin:#e9c46c}
 html,body{background:#050a15}
 body{background:radial-gradient(80% 40% at 50% 0%,rgba(34,227,242,.14),transparent 70%),radial-gradient(60% 30% at 100% 40%,rgba(233,196,108,.07),transparent 70%),linear-gradient(rgba(34,227,242,.035) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(34,227,242,.035) 1px,transparent 1px) 0 0/34px 100%,#050a15!important}
@@ -379,7 +382,7 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
 <div class="hero">
   <img src="img/hero.jpg" width="1200" height="720" alt="tektaksi34 araçları İstanbul Havalimanı önünde" fetchpriority="high">
   <div class="yazi">
-    <h1>İstanbul'da uygun fiyatlı taksi ve havalimanı transferi</h1>
+    <h1>İstanbul'da uygun fiyatlı korsan taksi ve havalimanı transferi</h1>
     <p>Fiyatı yolculuktan önce görün, tek tıkla çağırın. Havalimanı, şehir içi, gece-gündüz.</p>
     <div class="cta">
       <a class="fiyat" href="#cagir">Fiyatı gör, çağır</a>
@@ -417,11 +420,11 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
     <p class="sub">Aracınızı seçin, ne zaman gelelim söyleyin.</p>
     <div class="lbl">🚘 Araç</div>
     <div class="sec arac" id="a_arac">
-      <button type="button" data-v="Ticari"><i>🚕</i>Ticari Taksi<small>Taksimetre −%10</small></button>
       <button type="button" data-v="Ekonomik Binek"><i>🚗</i>Ekonomik Binek<small>Corolla, Egea vb.</small></button>
-      <button type="button" data-v="Geniş Araç (Doblo)"><i>🚙</i>Geniş Araç<small>Doblo · bol bagaj</small></button>
       <button type="button" data-v="Üst Segment Sedan"><i>🚘</i>Üst Segment<small>E-Class, Passat vb.</small></button>
+      <button type="button" data-v="Geniş Araç (Doblo)"><i>🚙</i>Geniş Araç<small>Doblo · bol bagaj</small></button>
       <button type="button" data-v="VIP Minibüs (Vito)"><i>🚐</i>VIP Minibüs<small>Vito · 7 kişiye kadar</small></button>
+      <button type="button" data-v="Ticari"><i>🚕</i>Ticari Taksi<small>%10 indirimli</small></button>
     </div>
     <div class="lbl">👥 Kişi sayısı</div>
     <div class="sec kisi" id="a_kisi">
@@ -478,38 +481,15 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
   <p class="sub">İhtiyacınıza göre seçin; fiyat seçtiğiniz araca göre hesaplanır.</p>
 
   <article class="arac-k">
-    <div class="foto"><img src="img/ticari.jpg" width="900" height="600" alt="Sarı ticari taksi, İstanbul" loading="lazy"><span class="rozet">Resmi taksi</span></div>
-    <div class="govde">
-      <h3>Ticari Taksi</h3>
-      <div class="alt">Şehir içi hızlı ve ekonomik ulaşım</div>
-      <div class="kap"><span>👥 1–4 kişi</span><span>🧳 2 valiz</span></div>
-      <ul><li>Taksimetre ne yazarsa %10 indirimli</li><li>Şehir içinde en hızlı gelen seçenek</li><li>7 gün 24 saat</li></ul>
-      <div class="ucret"><b>Taksimetre −%10<small>Şehir içi için ideal</small></b><button type="button" class="sec-btn" data-arac="Ticari">Bu aracı çağır</button></div>
-    </div>
-  </article>
-
-  <article class="arac-k">
     <div class="foto"><img src="img/ekonomik.jpg" width="900" height="600" alt="Siyah sedan, İstanbul" loading="lazy"><span class="rozet">En popüler</span></div>
     <div class="govde">
       <h3>Ekonomik Binek</h3>
       <div class="alt">Toyota Corolla, Fiat Egea, Renault Megane vb.</div>
       <div class="kap"><span>👥 1–4 kişi</span><span>🧳 2–3 valiz</span></div>
       <ul><li>Sabit fiyat, sürpriz ücret yok</li><li>Klimalı, temiz araç</li><li>Havalimanı karşılama ve şehir içi</li></ul>
-      <div class="ucret"><b>Sabit fiyat<small>Güzergâh fiyatı + %15</small></b><button type="button" class="sec-btn" data-arac="Ekonomik Binek">Bu aracı çağır</button></div>
+      <div class="ucret"><b>Sabit fiyat<small>Fiyat baştan belli, sürpriz yok</small></b><button type="button" class="sec-btn" data-arac="Ekonomik Binek">Bu aracı çağır</button></div>
     </div>
   </article>
-
-  <article class="arac-k">
-    <div class="foto"><img src="img/genis.jpg" width="900" height="600" alt="Beyaz Doblo, İstanbul Havalimanı" loading="lazy"><span class="rozet">Bol bagaj</span></div>
-    <div class="govde">
-      <h3>Geniş Araç</h3>
-      <div class="alt">Fiat Doblo tarzı yüksek tavanlı araç</div>
-      <div class="kap"><span>👥 1–4 kişi</span><span>🧳 4–5 valiz</span></div>
-      <ul><li>Bebek arabası, kayak, büyük eşya rahat sığar</li><li>Kalabalık bagajlı havalimanı transferi</li><li>Sabit fiyat</li></ul>
-      <div class="ucret"><b>Sabit fiyat<small>Güzergâh fiyatı + %15</small></b><button type="button" class="sec-btn" data-arac="Geniş Araç (Doblo)">Bu aracı çağır</button></div>
-    </div>
-  </article>
-
   <article class="arac-k">
     <div class="foto"><img src="img/ust.jpg" width="900" height="600" alt="Siyah Mercedes E-Class, Boğaz" loading="lazy"><span class="rozet">Kurumsal</span></div>
     <div class="govde">
@@ -517,10 +497,19 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
       <div class="alt">Mercedes E-Class, VW Passat, Skoda Superb vb.</div>
       <div class="kap"><span>👥 1–3 kişi</span><span>🧳 3 valiz</span></div>
       <ul><li>İş seyahati, misafir ve protokol karşılama</li><li>Sessiz, konforlu uzun yol</li><li>Şehirlerarası transfer</li></ul>
-      <div class="ucret"><b>Fiyat teklifi<small>WhatsApp'tan hemen veriyoruz</small></b><button type="button" class="sec-btn" data-arac="Üst Segment Sedan">Bu aracı çağır</button></div>
+      <div class="ucret"><b>Sabit fiyat<small>Fiyat baştan belli, sürpriz yok</small></b><button type="button" class="sec-btn" data-arac="Üst Segment Sedan">Bu aracı çağır</button></div>
     </div>
   </article>
-
+  <article class="arac-k">
+    <div class="foto"><img src="img/genis.jpg" width="900" height="600" alt="Beyaz Doblo, İstanbul Havalimanı" loading="lazy"><span class="rozet">Bol bagaj</span></div>
+    <div class="govde">
+      <h3>Geniş Araç</h3>
+      <div class="alt">Fiat Doblo tarzı yüksek tavanlı araç</div>
+      <div class="kap"><span>👥 1–4 kişi</span><span>🧳 4–5 valiz</span></div>
+      <ul><li>Bebek arabası, kayak, büyük eşya rahat sığar</li><li>Kalabalık bagajlı havalimanı transferi</li><li>Sabit fiyat</li></ul>
+      <div class="ucret"><b>Sabit fiyat<small>Fiyat baştan belli, sürpriz yok</small></b><button type="button" class="sec-btn" data-arac="Geniş Araç (Doblo)">Bu aracı çağır</button></div>
+    </div>
+  </article>
   <article class="arac-k">
     <div class="foto"><img src="img/vip.jpg" width="900" height="600" alt="Siyah Mercedes Vito, Sabiha Gökçen" loading="lazy"><span class="rozet">Grup & aile</span></div>
     <div class="govde">
@@ -528,7 +517,17 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
       <div class="alt">Mercedes Vito / V-Class</div>
       <div class="kap"><span>👥 1–7 kişi</span><span>🧳 7+ valiz</span></div>
       <ul><li>Aile, grup ve ekip transferi tek araçta</li><li>Geniş, konforlu koltuklar</li><li>Havalimanı grup karşılama</li></ul>
-      <div class="ucret"><b>Sabit fiyat<small>Güzergâh fiyatı + %40</small></b><button type="button" class="sec-btn" data-arac="VIP Minibüs (Vito)">Bu aracı çağır</button></div>
+      <div class="ucret"><b>Sabit fiyat<small>Fiyat baştan belli, sürpriz yok</small></b><button type="button" class="sec-btn" data-arac="VIP Minibüs (Vito)">Bu aracı çağır</button></div>
+    </div>
+  </article>
+  <article class="arac-k">
+    <div class="foto"><img src="img/ticari.jpg" width="900" height="600" alt="Sarı ticari taksi, İstanbul" loading="lazy"><span class="rozet">Resmi taksi</span></div>
+    <div class="govde">
+      <h3>Ticari Taksi</h3>
+      <div class="alt">Şehir içi hızlı ve ekonomik ulaşım</div>
+      <div class="kap"><span>👥 1–4 kişi</span><span>🧳 2 valiz</span></div>
+      <ul><li>Taksimetre ne yazarsa %10 indirimli</li><li>Şehir içinde en hızlı gelen seçenek</li><li>7 gün 24 saat</li></ul>
+      <div class="ucret"><b>Taksimetreye göre %10 indirimli<small>Şehir içi için ideal</small></b><button type="button" class="sec-btn" data-arac="Ticari">Bu aracı çağır</button></div>
     </div>
   </article>
 </section>
@@ -537,7 +536,7 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
   <h2>Popüler güzergâh fiyatları</h2>
   <p class="sub">Şu anki saatin Hızlı Çağır fiyatlarıdır; saate ve araç seçimine göre değişir.</p>
   <div class="tablo" id="tablo"><div class="bos">Fiyatlar yükleniyor…</div></div>
-  <p class="tablo-not">Kendi güzergâhınızın fiyatı için <a href="#cagir">yukarıdan nereden-nereye yazın</a>; 2.000'den fazla güzergâhın fiyatı hazır. Listede olmayan yerlerin fiyatı da yol mesafesine göre anında hesaplanır. İstanbul dışındaki ücretli yollar fiyatlara dahil değildir.</p>
+  <p class="tablo-not">Kendi güzergâhınızın fiyatı için <a href="#cagir">yukarıdan nereden-nereye yazın</a>; 2.000'den fazla güzergâhın fiyatı hazır. Listede olmayan yerlerin fiyatı da yol mesafesine göre anında hesaplanır.</p>
 </section>
 
 <section id="neden">
@@ -570,11 +569,11 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
 <section id="sss">
   <h2>Sık sorulanlar</h2>
   <div class="sss">
-  <details><summary>İstanbul korsan taksi mi arıyorsunuz?</summary><p>'İstanbul korsan taksi', 'ucuz korsan taksi' ya da 'hızlı korsan taksi' diye arayanların istediği şey genelde aynı: taksimetreden uygun, sabit fiyatlı ve hemen gelen bir araç. tektaksi34'te fiyat yolculuktan önce bellidir, en yakın araç hemen yönlendirilir ve her adım WhatsApp'tan kayıtlı ilerler. Fiyatı görmek için yukarıdan nereden-nereye yazmanız yeterli.</p></details>
+  <details><summary>İstanbul korsan taksi mi arıyorsunuz?</summary><p>Evet, doğru yerdesiniz: tektaksi34 İstanbul'un korsan taksi hizmetidir. Sivil, temiz araçlarla taksimetreden uygun sabit fiyat; 7/24 en yakın aracımız hemen yola çıkar. Fiyat yolculuktan önce bellidir, her adım WhatsApp'tan kayıtlı ilerler. Fiyatı görmek için yukarıdan nereden-nereye yazmanız yeterli.</p></details>
   <details><summary>Fiyatlar nasıl belirleniyor?</summary><p>Bilinen güzergâhlarda sabit fiyat uyguluyoruz; fiyatı sitede yolculuktan önce görürsünüz. Listede olmayan yerler için WhatsApp'tan anında fiyat veriyoruz. Sürpriz ücret yok.</p></details>
   <details><summary>Ne kadar sürede gelirsiniz?</summary><p>En yakın aracı hemen yönlendiriyoruz. Araç Seç bölümünden 15 dakikadan 2 saate kadar geliş süresini siz seçebilirsiniz.</p></details>
   <details><summary>Havalimanı transferinde uçuş gecikirse?</summary><p>Rezervasyonda uçuş numaranızı yazın; uçuşu takip edip inişe göre geliyoruz.</p></details>
-  <details><summary>Hangi araçlar var?</summary><p>Ticari taksi, Doblo tarzı geniş araç, Comfort (C segment) sedan ve kalabalık gruplar için Vito.</p></details>
+  <details><summary>Hangi araçlar var?</summary><p>Ekonomik binek (Egea, Corolla vb.), üst segment sedan (E-Class, Passat vb.), Doblo tarzı geniş araç, kalabalık gruplar için VIP minibüs (Vito) ve ticari taksi.</p></details>
   <details><summary>Gece de çalışıyor musunuz?</summary><p>Evet, 7 gün 24 saat. Gece saatlerinde de aynı sabit fiyatlar geçerli.</p></details>
   </div>
 </section>
@@ -609,11 +608,13 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
 var TEL = "905542048253"; // talebin gelecegi WhatsApp numarasi
 // Arac Sec: guzergah fiyatina eklenen oran (100 TL'ye yuvarlanir). null = fiyat teklifi WhatsApp'tan
 var ARAC = {
-  "Ekonomik Binek": 0.15,
-  "Geniş Araç (Doblo)": 0.15,
-  "VIP Minibüs (Vito)": 0.40,
-  "Üst Segment Sedan": null
+  "Ekonomik Binek": 0,
+  "Üst Segment Sedan": 0.20,
+  "Geniş Araç (Doblo)": 0.20,
+  "VIP Minibüs (Vito)": 0.40
 };
+// Kısa mesafede en az ücret (araç başına)
+var EN_AZ = { "Ekonomik Binek": 400, "Üst Segment Sedan": 500, "Geniş Araç (Doblo)": 500, "VIP Minibüs (Vito)": 800 };
 var TICARI_INDIRIM = 10;
 var UCRETLI_YOL = "İstanbul dışındaki ücretli yollar fiyata dahil değildir."; // Ticari: taksimetrenin %10 indirimli
 // Populer guzergah tablosu (fiyatlar fiyatlar.txt'den gelir)
@@ -685,7 +686,7 @@ function saatFark(z) {
   return f;
 }
 function carpan() { var f = saatFark(); return f ? 1 + f.y / 100 : 1; }
-function saatli(p) { return Math.round(p * carpan() / 100) * 100; }
+function saatli(p) { return Math.max(EN_AZ["Ekonomik Binek"], Math.round(p * carpan() / 100) * 100); }
 function saatYazi(p) { // sadece fiyat gercekten degistiyse yazar
   var f = saatFark();
   if (!f || !f.y || saatli(p) === p) return "";
@@ -753,7 +754,7 @@ function listeYukle(metin) {
       GENEL[sehir] = +m[3]; YER[sehir] = 1;
       return;
     }
-    ROT.push([m[1], m[2], +m[3], bolum === "semt" ? 1 : 0]);
+    ROT.push([m[1], m[2], +m[3], bolum === "semt" ? 1 : 0, 0, bolum === "dis" ? 1 : 0]);
     YER[m[1]] = 1; YER[m[2]] = 1;
     if (bolum === "ilce" || bolum === "semt") { IST[m[1]] = 1; IST[m[2]] = 1; }
   });
@@ -1061,7 +1062,7 @@ function fiyatBul(a, b) {
   function genel(X, Y, ham) {
     var ist = norm(ham) === "istanbul" ? "İstanbul" : Object.keys(X).filter(function (y) { return IST[y]; })[0] || (/\bistanbul\b/.test(norm(ham)) ? "İstanbul" : "");
     var sehir = Object.keys(Y).filter(function (y) { return GENEL[y]; }).sort(function (p, q) { return Y[q] - Y[p]; })[0];
-    return ist && sehir ? [ist, sehir, GENEL[sehir], 0] : null;
+    return ist && sehir ? [ist, sehir, GENEL[sehir], 0, 0, 1] : null;
   }
   return genel(A, B, a) || genel(B, A, b);
 }
@@ -1101,8 +1102,16 @@ function rota(on) { // listedeki fiyat (haritadan secilen yerde sadece yerin ken
   if (secimVar(on + "_nereye")) b = SECIM[on + "_nereye"].ad;
   return fiyatBul(a, b);
 }
-function aracFiyat(arac, taban) { return Math.round(taban * (1 + ARAC[arac]) * carpan() / 100) * 100; }
-var TICARI_YAZI = "Taksimetre −%" + TICARI_INDIRIM;
+function aracFiyat(arac, taban) { return Math.max(EN_AZ[arac] || 0, Math.round(taban * (1 + ARAC[arac]) * carpan() / 100) * 100); }
+var TICARI_YAZI = "Taksimetreye göre %" + TICARI_INDIRIM + " indirimli";
+// İstanbul dışı (şehirlerarası) güzergâh mı? Ücretli yol notu sadece bunlarda çıkar
+function disMi(r) { return !!(r && (r[5] || GENEL[r[0]] != null || GENEL[r[1]] != null || (r[4] && r[4] >= 60 && !(IST[r[0]] && IST[r[1]])))); }
+function aracListesi(r, haric) {
+  return "<div class='liste'>" + [["🚗 Ekonomik binek", "Ekonomik Binek"], ["🚘 Üst segment", "Üst Segment Sedan"], ["🚙 Geniş araç (Doblo)", "Geniş Araç (Doblo)"], ["🚐 VIP minibüs (Vito)", "VIP Minibüs (Vito)"]]
+    .filter(function (x) { return x[1] !== haric; })
+    .map(function (x) { return "<div><span>" + x[0] + "</span><b>" + tl(aracFiyat(x[1], r[2])) + "</b></div>"; }).join("") +
+    "<div><span>🚕 Ticari taksi</span><b class='kucuk'>" + TICARI_YAZI + "</b></div></div>";
+}
 
 function guncelle(on) {
   var a = $(on + "_nereden").value.trim(), b = $(on + "_nereye").value.trim(), kutu = $(on + "_fiyat"), yazi = $(on + "_btn").lastChild;
@@ -1112,8 +1121,8 @@ function guncelle(on) {
   if (arac === "Ticari") {
     kutu.hidden = false; kutu.className = "fiyat var";
     kutu.innerHTML = "<small>Ticari taksi ücreti</small><b></b><small class='rota'></small>";
-    kutu.querySelector("b").textContent = TICARI_YAZI;
-    kutu.querySelector(".rota").textContent = "Taksimetre ne yazarsa %" + TICARI_INDIRIM + " indirimli ödersiniz";
+    kutu.querySelector("b").textContent = "%" + TICARI_INDIRIM + " indirimli";
+    kutu.querySelector(".rota").textContent = "Taksimetre ne yazarsa ondan %" + TICARI_INDIRIM + " indirimli ödersiniz";
     return;
   }
   if (arac && ARAC[arac] === null) {
@@ -1146,19 +1155,18 @@ function guncelle(on) {
     kutu.innerHTML = "<small></small><b></b><small class='rota'></small>";
     kutu.firstChild.textContent = arac ? AD[arac] + " ücreti" : "Yolculuk ücreti";
     kutu.querySelector("b").textContent = tl(arac ? aracFiyat(arac, r[2]) : saatli(r[2]));
+    if (on === "h") kutu.insertAdjacentHTML("beforeend", "<small class='ara'>Araç seçerseniz ücretler:</small>" + aracListesi(r, "Ekonomik Binek"));
   } else {
-    kutu.innerHTML = "<small>Araç seçin — ücretler</small><div class='liste'>" +
-      "<div><span>🚗 Ekonomik binek / 🚙 Geniş araç</span><b>" + tl(aracFiyat("Ekonomik Binek", r[2])) + "</b></div>" +
-      "<div><span>🚐 VIP minibüs</span><b>" + tl(aracFiyat("VIP Minibüs (Vito)", r[2])) + "</b></div>" +
-      "<div><span>🚕 Ticari taksi</span><b>" + TICARI_YAZI + "</b></div>" +
-      "<div><span>🚘 Üst segment</span><b>Teklif</b></div></div><small class='rota'></small>";
+    kutu.innerHTML = "<small>Araç seçin — ücretler</small>" + aracListesi(r) + "<small class='rota'></small>";
   }
   kutu.querySelector(".rota").textContent = r[4]
     ? r[0] + " → " + r[1] + " · yaklaşık " + r[4] + " km, mesafeye göre" + saatYazi(r[2])
     : r[0] + " ⇄ " + r[1] + saatYazi(r[2]);
-  var not = document.createElement("small");
-  not.className = "not"; not.textContent = UCRETLI_YOL;
-  kutu.appendChild(not);
+  if (disMi(r)) {
+    var not = document.createElement("small");
+    not.className = "not"; not.textContent = UCRETLI_YOL;
+    kutu.appendChild(not);
+  }
 }
 ["h", "a"].forEach(function (on) {
   $(on + "_nereden").addEventListener("input", function () { KONUM[on] = null; guncelle(on); });
@@ -1205,13 +1213,13 @@ function yerSatirlari(on, m) {
 function fiyatSatiri(on) {
   var a = $(on + "_nereden").value.trim(), b = $(on + "_nereye").value.trim();
   var arac = on === "a" ? secilen("a_arac") : "", r = guzergah(on);
-  if (arac === "Ticari") return "💰 *Fiyat:* " + TICARI_YAZI + " indirimli";
+  if (arac === "Ticari") return "💰 *Fiyat:* " + TICARI_YAZI;
   if (arac && ARAC[arac] === null) return "💰 *Fiyat:* " + AD[arac] + " için teklif istiyorum";
   if (r) {
-    var yer = " (" + r[0] + " – " + r[1] + (r[4] ? ", ~" + r[4] + " km, mesafeye göre" : "") + ")\nℹ️ _" + UCRETLI_YOL + "_";
+    var yer = " (" + r[0] + " – " + r[1] + (r[4] ? ", ~" + r[4] + " km, mesafeye göre" : "") + ")" + (disMi(r) ? "\nℹ️ _" + UCRETLI_YOL + "_" : "");
     if (on === "h") return "💰 *Fiyat:* " + tl(saatli(r[2])) + yer;
     if (arac) return "💰 *Fiyat:* " + tl(aracFiyat(arac, r[2])) + yer;
-    return "💰 *Fiyat:* Binek/Geniş " + tl(aracFiyat("Ekonomik Binek", r[2])) + " · VIP " + tl(aracFiyat("VIP Minibüs (Vito)", r[2])) + " · Ticari " + TICARI_YAZI + yer;
+    return "💰 *Fiyat:* Binek " + tl(aracFiyat("Ekonomik Binek", r[2])) + " · Üst segment/Doblo " + tl(aracFiyat("Üst Segment Sedan", r[2])) + " · VIP " + tl(aracFiyat("VIP Minibüs (Vito)", r[2])) + yer;
   }
   return a && b ? "💰 *Fiyat:* Fiyat bilgisi istiyorum" : "";
 }

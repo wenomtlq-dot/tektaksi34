@@ -187,6 +187,9 @@ footer{text-align:center;color:#8b909a;font-size:13px;padding:26px 16px 12px}
 @media (min-width:640px){.hero{border-radius:0 0 24px 24px}.hero .yazi{padding-top:90px}.hero h1{font-size:32px}.neden{grid-template-columns:1fr 1fr 1fr}.galeri figure{flex-basis:46%}}
 
 /* NEON */
+.fiyat.var small{color:#9fb4cf!important}.fiyat.var .not{color:#e9c46c!important;border-top-color:rgba(233,196,108,.35)!important}.fiyat.var b{color:#fff}
+.fiyat.var .liste b.kucuk{font-size:13px;font-weight:700;color:#e9c46c}.fiyat.var small.ara{margin-top:10px;color:#8ea3bf!important}
+.hero{clip-path:inset(0)}.hero img{position:fixed!important;top:0;left:0;right:0;width:100%!important;height:100vh!important;inset:auto!important}
 :root{--y:#22e3f2;--yk:#12bccd;--bg:#050a15;--k2:#0b1424;--k3:#122039;--tx:#eaf6ff;--mut:#8ea3bf;--ln:#1d2c47;--altin:#e9c46c}
 html,body{background:#050a15}
 body{background:radial-gradient(80% 40% at 50% 0%,rgba(34,227,242,.14),transparent 70%),radial-gradient(60% 30% at 100% 40%,rgba(233,196,108,.07),transparent 70%),linear-gradient(rgba(34,227,242,.035) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(34,227,242,.035) 1px,transparent 1px) 0 0/34px 100%,#050a15!important}

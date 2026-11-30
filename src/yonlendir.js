@@ -1,17 +1,265 @@
-// tektaksi34: tek adres kuralı.
+// tektaksi34: tek adres kuralı + site sayacı.
 // Ana adres dışındaki adresler (www vb.) kalıcı olarak ana adrese yönlenir.
 // workers.dev önizleme adresleri yönlendirilmez.
+// Sayaç: her sayfaya küçük bir izleyici eklenir (giren, reklamdan gelen, Ara, WhatsApp).
+// Sayaç ekranı: /?sayac=ANAHTAR   Google Ads verisi: POST /s/ads (TT Sayaç komut dosyası)
+import { DurableObject } from "cloudflare:workers";
+import EKRAN from "./sayac-ekran.html";
+
 const ANA = "tektaksi34.com.tr";
+const ANAHTAR = "a1lsvp5g0i4vqtau1p";
+const BOT = /bot|crawl|spider|slurp|lighthouse|headless|facebookexternalhit|bingpreview|adsbot|mediapartners|google-inspectiontool|preview/i;
+
+const IZCI = `<script id="bp-sayac">
+(function(){try{
+var U='/s/say';
+var L=null,S=null;try{L=window.localStorage}catch(e){}try{S=window.sessionStorage}catch(e){}
+function g(s,k){try{return s?s.getItem(k):null}catch(e){return null}}
+function p(s,k,v){try{if(s)s.setItem(k,v)}catch(e){}}
+if(g(L,'bp_sayma')==='1'||navigator.webdriver)return;
+var v=g(L,'bp_v');if(!v||!/^[a-z0-9]{6,32}$/.test(v)){v=(Date.now().toString(36)+Math.random().toString(36).slice(2,10)).slice(0,24);p(L,'bp_v',v);}
+function prm(n){var m=location.search.match(new RegExp('[?&]'+n+'=([^&#]*)','i'));if(!m)return '';try{return decodeURIComponent(m[1].replace(/\\+/g,' '))}catch(e){return m[1]}}
+var q=location.search.toLowerCase(),r=(document.referrer||'').toLowerCase(),h=location.hostname.replace(/^www\\./,'');
+var k=null,w='';
+if(/[?&](gclid|gbraid|wbraid|gad_source|gad_campaignid)=/.test(q)||/[?&]utm_medium=(cpc|ppc|paid)/.test(q)){k='reklam';w=(prm('utm_term')||prm('kw')).slice(0,100);}
+else if(r&&r.indexOf(h)===-1){k=/google\\.|googlequicksearchbox/.test(r)?'google':'diger';}
+var ss=g(S,'bp_k'),ilk=0,now=Date.now();
+if(k){if(ss!==k){ilk=1;}p(S,'bp_k',k);p(S,'bp_w',w);p(L,'bp_son',k+'|'+now+'|'+w);}
+else if(ss){k=ss;w=g(S,'bp_w')||'';}
+else{var o=(g(L,'bp_son')||'').split('|');if(o.length>=2&&now-(+o[1])<1800000){k=o[0];w=o[2]||'';}else{k='diger';ilk=1;}p(S,'bp_k',k);p(S,'bp_w',w);p(L,'bp_son',k+'|'+now+'|'+w);}
+if(!ilk&&g(S,'bp_say')!=='1')ilk=1;p(S,'bp_say','1');
+function send(t){var f=new FormData();f.append('t',t);f.append('v',v);f.append('k',k);f.append('w',w);f.append('i',t==='ziyaret'&&ilk?'1':'0');f.append('s',location.pathname.slice(0,190));f.append('b',(document.title||'').slice(0,190));
+try{if(navigator.sendBeacon&&navigator.sendBeacon(U,f))return;}catch(e){}
+try{fetch(U,{method:'POST',body:f,keepalive:true,credentials:'same-origin'});}catch(e){}}
+send('ziyaret');
+var son={};
+function olay(t){var n=Date.now();if(son[t]&&n-son[t]<2000)return;son[t]=n;send(t);}
+function tur(u){u=String(u||'').toLowerCase();if(u.indexOf('tel:')===0)return 'ara';if(/wa\\.me\\/|whatsapp\\.com|whatsapp:\\/\\/|com\\.whatsapp/.test(u))return 'wa';return null;}
+document.addEventListener('click',function(e){var el=e.target;if(!el||!el.closest)return;var a=el.closest('a[href]');var t=a?tur(a.getAttribute('href')):null;if(t)olay(t);},true);
+var wo=window.open;if(typeof wo==='function'){window.open=function(u){var t=tur(u);if(t)olay(t);return wo.apply(window,arguments);};}
+var la=location.assign;try{location.assign=function(u){var t=tur(u);if(t)olay(t);return la.call(location,u);};}catch(e){}
+}catch(e){}})();
+</script>`;
+
+/* İstanbul saati (Türkiye'de yaz saati yok: her zaman UTC+3) */
+function simdi(ekGun) {
+  const d = new Date(Date.now() + 3 * 3600e3 + (ekGun || 0) * 86400e3);
+  const s = d.toISOString();
+  return { zaman: s.slice(0, 10) + " " + s.slice(11, 19), gun: s.slice(0, 10), saat: d.getUTCHours(), hafta: d.getUTCDay(), ay: d.getUTCMonth(), gunNo: d.getUTCDate(), yil: d.getUTCFullYear() };
+}
+
+function kes(s, n) { return String(s == null ? "" : s).slice(0, n); }
+function kelimeNorm(w) {
+  return kes(String(w || "").replace(/İ/g, "i").replace(/I/g, "ı").replace(/[+"\[\]]/g, " ").toLowerCase().replace(/̇/g, "").replace(/\s+/g, " ").trim(), 100);
+}
+function tarihMi(g) { return typeof g === "string" && /^\d{4}-\d{2}-\d{2}$/.test(g); }
+
+const BASLIK_YOK = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
+function json(o, durum) {
+  return new Response(JSON.stringify(o), { status: durum || 200, headers: { "Content-Type": "application/json; charset=utf-8", ...BASLIK_YOK } });
+}
+
+/* ---------- Sayaç veritabanı (tek kopya, SQLite) ---------- */
+export class Sayac extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS olay (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, zaman TEXT NOT NULL, gun TEXT NOT NULL, saat INTEGER NOT NULL DEFAULT 0,
+      tur TEXT NOT NULL DEFAULT '', vid TEXT NOT NULL DEFAULT '', kaynak TEXT NOT NULL DEFAULT '', ilk INTEGER NOT NULL DEFAULT 0,
+      kelime TEXT NOT NULL DEFAULT '', sayfa TEXT NOT NULL DEFAULT '', baslik TEXT NOT NULL DEFAULT '');
+      CREATE INDEX IF NOT EXISTS olay_gun_tur ON olay(gun, tur);
+      CREATE INDEX IF NOT EXISTS olay_zaman ON olay(zaman);
+      CREATE INDEX IF NOT EXISTS olay_vid ON olay(vid, tur, sayfa, zaman);
+      CREATE TABLE IF NOT EXISTS reklam (gun TEXT NOT NULL, kelime TEXT NOT NULL DEFAULT '', tiklama INTEGER NOT NULL DEFAULT 0,
+      gosterim INTEGER NOT NULL DEFAULT 0, mikro INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (gun, kelime));
+      CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT NOT NULL DEFAULT '');`);
+  }
+
+  ayarAl(ad) { const r = this.sql.exec("SELECT deger FROM ayar WHERE ad = ?", ad).toArray(); return r.length ? String(r[0].deger) : ""; }
+  ayarYaz(ad, deger) { this.sql.exec("INSERT OR REPLACE INTO ayar (ad, deger) VALUES (?, ?)", ad, String(deger)); }
+
+  kaydet(o) {
+    const n = simdi();
+    if (o.t === "ziyaret") {
+      const once = simdi(-20 / 86400).zaman;
+      const var_ = this.sql.exec("SELECT id FROM olay WHERE vid = ? AND tur = 'ziyaret' AND sayfa = ? AND zaman >= ? LIMIT 1", o.v, o.s, once).toArray();
+      if (var_.length) return;
+    }
+    this.sql.exec("INSERT INTO olay (zaman, gun, saat, tur, vid, kaynak, ilk, kelime, sayfa, baslik) VALUES (?,?,?,?,?,?,?,?,?,?)",
+      n.zaman, n.gun, n.saat, o.t, o.v, o.k, o.i, o.w, o.s, o.b);
+    if (Math.random() < 1 / 200) this.sql.exec("DELETE FROM olay WHERE gun < ?", simdi(-70).gun);
+  }
+
+  ozet(a, b) {
+    const r = this.sql.exec(`SELECT
+      COUNT(DISTINCT CASE WHEN tur = 'ziyaret' THEN vid END) AS ziyaretci,
+      COUNT(DISTINCT CASE WHEN tur = 'ziyaret' AND kaynak = 'reklam' THEN vid END) AS reklam,
+      COUNT(DISTINCT CASE WHEN tur = 'ziyaret' AND kaynak = 'google' THEN vid END) AS google,
+      COUNT(DISTINCT CASE WHEN tur = 'ziyaret' AND kaynak = 'diger' THEN vid END) AS diger,
+      COUNT(DISTINCT CASE WHEN tur = 'ara' THEN vid END) AS ara,
+      COUNT(DISTINCT CASE WHEN tur = 'wa' THEN vid END) AS wa,
+      COUNT(DISTINCT CASE WHEN tur = 'ara' AND kaynak = 'reklam' THEN vid END) AS r_ara,
+      COUNT(DISTINCT CASE WHEN tur = 'wa' AND kaynak = 'reklam' THEN vid END) AS r_wa,
+      COUNT(DISTINCT CASE WHEN tur IN ('ara','wa') AND kaynak = 'reklam' THEN vid END) AS r_iletisim
+      FROM olay WHERE gun BETWEEN ? AND ?`, a, b).one();
+    const out = {};
+    for (const f of ["ziyaretci", "reklam", "google", "diger", "ara", "wa", "r_ara", "r_wa", "r_iletisim"]) out[f] = Number(r[f]) || 0;
+    return out;
+  }
+
+  reklamOzet(a, b) {
+    const r = this.sql.exec("SELECT COALESCE(SUM(tiklama),0) AS t, COALESCE(SUM(gosterim),0) AS g, COALESCE(SUM(mikro),0) AS m FROM reklam WHERE kelime = '*' AND gun BETWEEN ? AND ?", a, b).one();
+    const ara = this.sql.exec("SELECT COALESCE(SUM(tiklama),0) AS t FROM reklam WHERE kelime = '#ara' AND gun BETWEEN ? AND ?", a, b).one();
+    return { ara: Number(ara.t) || 0, tiklama: Number(r.t) || 0, gosterim: Number(r.g) || 0, maliyet: Math.round((Number(r.m) || 0) / 1e4) / 100 };
+  }
+
+  veri(p) {
+    if (["bugun", "dun", "7", "30"].indexOf(p) < 0) p = "bugun";
+    const gun = (x) => simdi(x).gun;
+    const X = { bugun: [0, 0, -1, -1], dun: [-1, -1, -2, -2], "7": [-6, 0, -13, -7], "30": [-29, 0, -59, -30] }[p];
+    const a = gun(X[0]), b = gun(X[1]);
+
+    const saatler = new Array(24).fill(0);
+    for (const r of this.sql.exec("SELECT saat, COUNT(DISTINCT vid) AS n FROM olay WHERE tur = 'ziyaret' AND gun BETWEEN ? AND ? GROUP BY saat", a, b)) {
+      const h = Number(r.saat);
+      if (h >= 0 && h < 24) saatler[h] = Number(r.n);
+    }
+    const sayfalar = this.sql.exec("SELECT sayfa, MAX(baslik) AS baslik, COUNT(DISTINCT vid) AS n FROM olay WHERE tur = 'ziyaret' AND gun BETWEEN ? AND ? GROUP BY sayfa ORDER BY n DESC LIMIT 6", a, b)
+      .toArray().map((r) => ({ sayfa: r.sayfa, baslik: r.baslik, n: Number(r.n) }));
+
+    const kel = {};
+    for (const r of this.sql.exec(`SELECT kelime,
+      COUNT(DISTINCT CASE WHEN tur = 'ziyaret' THEN vid END) AS giren,
+      COUNT(DISTINCT CASE WHEN tur = 'ara' THEN vid END) AS ara,
+      COUNT(DISTINCT CASE WHEN tur = 'wa' THEN vid END) AS wa,
+      COUNT(DISTINCT CASE WHEN tur IN ('ara','wa') THEN vid END) AS iletisim
+      FROM olay WHERE kaynak = 'reklam' AND kelime <> '' AND gun BETWEEN ? AND ? GROUP BY kelime`, a, b)) {
+      kel[r.kelime] = { kelime: r.kelime, maliyet: 0, tiklama: 0, giren: Number(r.giren), ara: Number(r.ara), wa: Number(r.wa), iletisim: Number(r.iletisim) };
+    }
+    /* Sayaç kurulmadan önceki günlerde arama sayılmadığı için maliyet hesabı kurulum gününden başlar */
+    const ilkR = this.sql.exec("SELECT MIN(gun) AS g FROM olay").one();
+    const ilk = ilkR && ilkR.g ? String(ilkR.g) : "";
+    const ea = ilk !== "" && ilk > a ? ilk : a;
+    for (const r of this.sql.exec("SELECT kelime, SUM(tiklama) AS t, SUM(mikro) AS m FROM reklam WHERE kelime <> '*' AND kelime <> '#ara' AND gun BETWEEN ? AND ? GROUP BY kelime", ea, b)) {
+      if (!kel[r.kelime]) kel[r.kelime] = { kelime: r.kelime, maliyet: 0, tiklama: 0, giren: 0, ara: 0, wa: 0, iletisim: 0 };
+      kel[r.kelime].maliyet = Math.round((Number(r.m) || 0) / 1e4) / 100;
+      kel[r.kelime].tiklama = Number(r.t) || 0;
+    }
+    const kelimeler = Object.values(kel).sort((x, y) => (y.maliyet - x.maliyet) || (y.iletisim - x.iletisim) || (y.giren - x.giren)).slice(0, 15);
+
+    const reklamVar = Number(this.sql.exec("SELECT COUNT(*) AS n FROM reklam WHERE kelime = '*'").one().n) > 0;
+    const son = this.sql.exec("SELECT zaman, tur, kaynak, kelime, sayfa, baslik FROM olay WHERE tur IN ('ara','wa') OR (tur = 'ziyaret' AND ilk = 1) ORDER BY id DESC LIMIT 12").toArray();
+    const canli = Number(this.sql.exec("SELECT COUNT(DISTINCT vid) AS n FROM olay WHERE zaman >= ?", simdi(-5 / 1440).zaman).one().n) || 0;
+    const toplam = Number(this.sql.exec("SELECT COUNT(*) AS n FROM olay").one().n) || 0;
+
+    const n = simdi();
+    const AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+    const GN = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+    return {
+      p, ozet: this.ozet(a, b), onceki: this.ozet(gun(X[2]), gun(X[3])), saatler, sayfalar, kelimeler,
+      reklam: {
+        var: reklamVar, son: this.ayarAl("ads_son"), butce: Math.round((Number(this.ayarAl("ads_butce")) || 0) / 1e4) / 100,
+        simdi: this.reklamOzet(a, b), eslesen: this.reklamOzet(ea, b), kisitli: ea !== a, ilk, onceki: this.reklamOzet(gun(X[2]), gun(X[3])),
+      },
+      son, canli, toplam, bugun: gun(0), dun: gun(-1),
+      tarih_yazi: n.gunNo + " " + AY[n.ay] + " " + n.yil + ", " + GN[n.hafta], saat_yazi: n.zaman.slice(11, 16),
+    };
+  }
+
+  ads(d) {
+    const satir = {};
+    let enkucuk = "", ng = 0, nk = 0;
+    for (const g of (Array.isArray(d.gunler) ? d.gunler : []).slice(0, 70)) {
+      if (!Array.isArray(g) || g.length < 4 || !tarihMi(g[0])) continue;
+      satir[g[0] + "|*"] = [g[0], "*", Math.round(+g[1] || 0), Math.round(+g[2] || 0), Math.max(0, Math.round(+g[3] || 0))];
+      ng++;
+    }
+    for (const g of (Array.isArray(d.aramalar) ? d.aramalar : []).slice(0, 70)) {
+      if (!Array.isArray(g) || g.length < 2 || !tarihMi(g[0])) continue;
+      satir[g[0] + "|#ara"] = [g[0], "#ara", Math.max(0, Math.round(+g[1] || 0)), 0, 0];
+    }
+    if (d.kelime_var) {
+      const top = {};
+      for (const g of (Array.isArray(d.kelimeler) ? d.kelimeler : []).slice(0, 8000)) {
+        if (!Array.isArray(g) || g.length < 5 || !tarihMi(g[0])) continue;
+        const w = kelimeNorm(g[1]);
+        if (!w || w === "*" || w === "#ara") continue;
+        const key = g[0] + "|" + w;
+        if (!top[key]) top[key] = [g[0], w, 0, 0, 0];
+        top[key][2] += Math.round(+g[2] || 0);
+        top[key][3] += Math.round(+g[3] || 0);
+        top[key][4] += Math.max(0, +g[4] || 0);
+        if (enkucuk === "" || g[0] < enkucuk) enkucuk = g[0];
+      }
+      for (const key in top) { top[key][4] = Math.round(top[key][4]); satir[key] = top[key]; nk++; }
+      for (const key in satir) if (enkucuk === "" || satir[key][0] < enkucuk) enkucuk = satir[key][0];
+      if (enkucuk !== "") this.sql.exec("DELETE FROM reklam WHERE kelime <> '*' AND kelime <> '#ara' AND gun >= ?", enkucuk);
+    }
+    for (const key in satir) {
+      const v = satir[key];
+      this.sql.exec("INSERT OR REPLACE INTO reklam (gun, kelime, tiklama, gosterim, mikro) VALUES (?,?,?,?,?)", v[0], v[1], v[2], v[3], v[4]);
+    }
+    this.ayarYaz("ads_son", simdi().zaman);
+    if (d.butce != null) this.ayarYaz("ads_butce", Math.max(0, Math.round(+d.butce || 0)));
+    this.sql.exec("DELETE FROM reklam WHERE gun < ?", simdi(-70).gun);
+    return { ok: true, gun: ng, kelime: nk };
+  }
+}
+
+function sayac(env) { return env.SAYAC.get(env.SAYAC.idFromName("tt")); }
+
+async function olayAl(request, env) {
+  const bos = new Response(null, { status: 204, headers: BASLIK_YOK });
+  const ua = request.headers.get("user-agent") || "";
+  if (!ua || BOT.test(ua)) return bos;
+  let f;
+  try { f = await request.formData(); } catch (e) { return bos; }
+  const t = String(f.get("t") || "");
+  if (["ziyaret", "ara", "wa"].indexOf(t) < 0) return bos;
+  const v = String(f.get("v") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 32);
+  if (v.length < 6) return bos;
+  let k = String(f.get("k") || "");
+  if (["reklam", "google", "diger"].indexOf(k) < 0) k = "diger";
+  const o = {
+    t, v, k, i: String(f.get("i")) === "1" ? 1 : 0,
+    w: k === "reklam" ? kelimeNorm(f.get("w")) : "",
+    s: kes(f.get("s"), 190), b: kes(f.get("b"), 190),
+  };
+  try { await sayac(env).kaydet(o); } catch (e) {}
+  return bos;
+}
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.hostname !== ANA && !url.hostname.endsWith(".workers.dev")) {
+    if (url.hostname !== ANA && !url.hostname.endsWith(".workers.dev") && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
       url.protocol = "https:";
       url.hostname = ANA;
       url.port = "";
       return Response.redirect(url.toString(), 301);
     }
-    return env.ASSETS.fetch(request);
+
+    if (url.pathname === "/s/say" && request.method === "POST") return olayAl(request, env);
+    if (url.pathname === "/s/veri") {
+      if (url.searchParams.get("k") !== ANAHTAR) return json({ hata: "yetki" }, 403);
+      return json(await sayac(env).veri(String(url.searchParams.get("p") || "bugun")));
+    }
+    if (url.pathname === "/s/ads" && request.method === "POST") {
+      let d = null;
+      try { d = await request.json(); } catch (e) {}
+      if (!d || d.k !== ANAHTAR) return json({ ok: false, hata: "yetki" }, 403);
+      return json(await sayac(env).ads(d));
+    }
+    if (url.searchParams.has("sayac")) {
+      if (url.searchParams.get("sayac") !== ANAHTAR) return new Response("Bulunamadı", { status: 404 });
+      const html = EKRAN.replace("__U__", JSON.stringify("/s/veri")).replace("__K__", JSON.stringify(ANAHTAR));
+      return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", ...BASLIK_YOK } });
+    }
+
+    const res = await env.ASSETS.fetch(request);
+    const tip = res.headers.get("content-type") || "";
+    if (res.status !== 200 || tip.indexOf("text/html") < 0) return res;
+    return new HTMLRewriter().on("body", { element(e) { e.append(IZCI, { html: true }); } }).transform(res);
   },
 };

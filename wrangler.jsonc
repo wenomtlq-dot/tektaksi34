@@ -1,5 +1,5 @@
 {
-  // tektaksi34: statik site (depo kökü) + adres yönlendirme (src/yonlendir.js)
+  // tektaksi34: statik site (depo kökü) + adres yönlendirme ve site sayacı (src/yonlendir.js)
   "name": "tektaksi34",
   "compatibility_date": "2025-09-01",
   "main": "src/yonlendir.js",
@@ -7,5 +7,9 @@
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": true
-  }
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "SAYAC", "class_name": "Sayac" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sayac"] }]
 }
