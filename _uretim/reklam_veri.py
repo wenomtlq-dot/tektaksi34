@@ -201,6 +201,9 @@ veri = {
                      ["Havalimanı Fiyatları", "IST ve SAW karşılama", "Uçuş takibi, 7/24", "https://tektaksi34.com.tr/?b=havalimani#fiyatlar"],
                      ["WhatsApp'tan Çağır", "Tek tıkla mesaj atın", "Dakikalar içinde dönüş", "https://tektaksi34.com.tr/?b=whatsapp#cagir"]],
     "yogun": -15, "diger": 0,
+    # reklam sadece bu saatlerde açık: [başlangıç, bitiş, teklif %]; 05-20 arası kapalı
+    "saat": [[0, 5, 100], [20, 23, 0], [23, 24, 100]],
+    "saatYazi": "20:00-23:00 normal, 23:00-05:00 teklif +%100 (abanır), 05:00-20:00 reklam kapalı",
     "notlar": ["7/24 Hizmet", "Sabit Fiyat", "Sivil ve Temiz Araç", "Havalimanı Transferi"],
     "uzakGrup": "Uzak Yerler", "uzakKat": 1.5,
     "anaBaslik": ANA_BASLIK, "anaAciklama": ANA_ACIKLAMA, "anaYol": ["korsan-taksi", "istanbul"],
