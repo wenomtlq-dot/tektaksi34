@@ -203,9 +203,11 @@ veri = {
     "yogun": -15, "diger": 0,
     # reklam sadece bu saatlerde açık: [başlangıç, bitiş, teklif %]; 05-20 arası kapalı
     # -89.9: Google en düşük -%90 kabul ediyor; tam -90 yuvarlamada sınırın altına düşüyor
-    "saat": [[0, 1, 30], [1, 2, 60], [2, 4, 100], [4, 5, 150],
-             [20, 21, -89.9], [21, 22, -70], [22, 23, -30], [23, 24, 0]],
-    "saatYazi": "20-21 -%90 | 21-22 -%70 | 22-23 -%30 | 23-24 normal | 00-01 +%30 | 01-02 +%60 | 02-04 +%100 | 04-05 +%150 | 05-20 kapalı",
+    # Google en fazla günde 6 saat dilimi kabul ediyor. Reklam 24 saat açık; 05-21 en düşükte.
+    "saat": [[0, 2, 50], [2, 5, 120], [5, 21, -89.9], [21, 22, -70], [22, 23, -30], [23, 24, 0]],
+    "saatYazi": "00-02 +%50 | 02-05 +%120 | 05-21 -%90 | 21-22 -%70 | 22-23 -%30 | 23-24 normal (reklam 24 saat açık)",
+    # Reklamdaki "Ara" butonu sadece bu saatlerde çıkar; diğer saatlerde müşteri WhatsApp'a gider
+    "aramaSaat": [[0, 5], [20, 24]],
     "notlar": ["7/24 Hizmet", "Sabit Fiyat", "Sivil ve Temiz Araç", "Havalimanı Transferi"],
     "uzakGrup": "Uzak Yerler", "uzakKat": 1.5,
     "anaBaslik": ANA_BASLIK, "anaAciklama": ANA_ACIKLAMA, "anaYol": ["korsan-taksi", "istanbul"],

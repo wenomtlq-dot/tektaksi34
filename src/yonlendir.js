@@ -41,6 +41,19 @@ var la=location.assign;try{location.assign=function(u){var t=tur(u);if(t)olay(t)
 }catch(e){}})();
 </script>`;
 
+/* 05:00-20:00 arası (İstanbul) "Ara" düğmeleri WhatsApp'a döner: o saatlerde müşteriyle WhatsApp'tan yazışılır */
+const WA_SAAT = `<script id="tt-wa-saat">
+(function(){try{
+var h=new Date(Date.now()+3*3600e3).getUTCHours();
+if(h<5||h>=20)return;
+var W='https://wa.me/905542048253?text='+encodeURIComponent('Merhaba, araç çağırmak istiyorum.');
+function cevir(){var a=document.querySelectorAll('a[href^="tel:"]');for(var i=0;i<a.length;i++){var e=a[i],t=(e.textContent||'').trim();
+e.setAttribute('href',W);e.setAttribute('target','_blank');e.setAttribute('rel','noopener');e.setAttribute('aria-label',"WhatsApp'tan yaz");
+if(/hemen ara/i.test(t))e.textContent="💬 WhatsApp'tan yaz";else if(/(^|\\s)ara$/i.test(t))e.textContent='💬 Yaz';else e.textContent=t.replace('📞','💬')||'💬';}}
+cevir();document.addEventListener('DOMContentLoaded',cevir);
+}catch(e){}})();
+</script>`;
+
 /* İstanbul saati (Türkiye'de yaz saati yok: her zaman UTC+3) */
 function simdi(ekGun) {
   const d = new Date(Date.now() + 3 * 3600e3 + (ekGun || 0) * 86400e3);
@@ -260,6 +273,6 @@ export default {
     const res = await env.ASSETS.fetch(request);
     const tip = res.headers.get("content-type") || "";
     if (res.status !== 200 || tip.indexOf("text/html") < 0) return res;
-    return new HTMLRewriter().on("body", { element(e) { e.append(IZCI, { html: true }); } }).transform(res);
+    return new HTMLRewriter().on("body", { element(e) { e.append(WA_SAAT + IZCI, { html: true }); } }).transform(res);
   },
 };
