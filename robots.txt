@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /gorseller/
+Disallow: /r/
 
 Sitemap: https://tektaksi34.com.tr/sitemap.xml
