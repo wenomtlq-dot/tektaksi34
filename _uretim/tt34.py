@@ -8,7 +8,7 @@ from veri import D, L, YAKA_AD, IST, SAW, de, den, nin, e, slug, tl, gorunen, fi
 
 KOK = sys.argv[1] if len(sys.argv) > 1 else "."
 SITE = "https://tektaksi34.com.tr"
-TEL, TEL_GOR, TEL_WA = "+905555095922", "0555 509 59 22", "905555095922"
+TEL, TEL_GOR, TEL_WA = "+905542048253", "0554 204 82 53", "905542048253"
 BUGUN = datetime.date.today().isoformat()
 P, SAAT = fiyat_oku(open(os.path.join(KOK, "fiyatlar.txt"), encoding="utf-8").read())
 ANA = open(os.path.join(KOK, "index.html"), encoding="utf-8").read()
@@ -209,9 +209,9 @@ def ilce_sayfa(i, ad, yaka, mah):
 
     ld = [
         {"@context": "https://schema.org", "@type": "TaxiService", "name": f"tektaksi34 – {ad} Korsan Taksi",
-         "description": aciklama, "url": SITE + yol, "telephone": "+905555095922",
+         "description": aciklama, "url": SITE + yol, "telephone": "+905542048253",
          "areaServed": {"@type": "Place", "name": f"{ad}, İstanbul"},
-         "provider": {"@type": "LocalBusiness", "name": "tektaksi34", "telephone": "+905555095922", "url": SITE + "/",
+         "provider": {"@type": "LocalBusiness", "name": "tektaksi34", "telephone": "+905542048253", "url": SITE + "/",
                       "image": SITE + "/og.png", "address": {"@type": "PostalAddress", "addressLocality": "İstanbul", "addressCountry": "TR"}}},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "tektaksi34", "item": SITE + "/"},
@@ -467,7 +467,7 @@ footer a{color:#b8bcc5}
 JS = r"""(function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var B = document.body, TEL = "905555095922";
+  var B = document.body, TEL = "905542048253";
   var VERI = {}; try { VERI = JSON.parse($("veri").textContent); } catch (e) {}
   var SAAT = VERI.saat || [];
 

@@ -186,6 +186,43 @@ footer{text-align:center;color:#8b909a;font-size:13px;padding:26px 16px 12px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cekmece,.perde{transition:none}}
 @media (min-width:640px){.hero{border-radius:0 0 24px 24px}.hero .yazi{padding-top:90px}.hero h1{font-size:32px}.neden{grid-template-columns:1fr 1fr 1fr}.galeri figure{flex-basis:46%}}
 
+/* NEON */
+:root{--y:#22e3f2;--yk:#12bccd;--bg:#050a15;--k2:#0b1424;--k3:#122039;--tx:#eaf6ff;--mut:#8ea3bf;--ln:#1d2c47;--altin:#e9c46c}
+html,body{background:#050a15}
+body{background:radial-gradient(80% 40% at 50% 0%,rgba(34,227,242,.14),transparent 70%),radial-gradient(60% 30% at 100% 40%,rgba(233,196,108,.07),transparent 70%),linear-gradient(rgba(34,227,242,.035) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(34,227,242,.035) 1px,transparent 1px) 0 0/34px 100%,#050a15!important}
+.hdr{background:rgba(5,10,21,.82)!important;backdrop-filter:blur(10px);border-bottom:1px solid rgba(34,227,242,.22)}
+.hdr .dama{background:linear-gradient(90deg,transparent,#22e3f2,#e9c46c,#22e3f2,transparent)!important;height:2px!important;opacity:.9}
+.logo{display:flex!important;align-items:center;gap:9px;font-weight:800;letter-spacing:.3px;color:#eaf6ff!important}
+.logo:before{content:"";width:36px;height:36px;border-radius:50%;background:url(/img/logo-ikon.png) center/cover;box-shadow:0 0 0 1px rgba(34,227,242,.5),0 0 16px rgba(34,227,242,.45)}
+.logo span{background:linear-gradient(90deg,#22e3f2,#e9c46c);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.hbtn{background:rgba(34,227,242,.1)!important;border:1px solid rgba(34,227,242,.35)!important;color:#22e3f2!important}
+.hero{position:relative}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,10,21,.15),rgba(5,10,21,.55) 45%,#050a15 98%),linear-gradient(120deg,rgba(34,227,242,.18),transparent 60%);pointer-events:none}
+.hero .yazi{position:relative;z-index:2}
+.hero h1{background:linear-gradient(90deg,#fff,#bff6fb 45%,#e9c46c);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important}
+.hero .fiyat{background:linear-gradient(135deg,#22e3f2,#12bccd)!important;color:#03121a!important;box-shadow:0 0 22px rgba(34,227,242,.55)!important;border:0!important}
+.hero .num{border:1px solid rgba(233,196,108,.7)!important;color:#e9c46c!important;background:rgba(233,196,108,.08)!important}
+.card,section .card{background:linear-gradient(160deg,rgba(18,32,57,.9),rgba(8,15,28,.95))!important;border:1px solid rgba(34,227,242,.22)!important;box-shadow:0 0 0 1px rgba(34,227,242,.05),0 12px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.04)!important}
+.tab{border:1px solid rgba(34,227,242,.18)!important}
+.tab.on{background:linear-gradient(135deg,#22e3f2,#12bccd)!important;color:#03121a!important;box-shadow:0 0 16px rgba(34,227,242,.45)}
+input,select,textarea{background:#08111f!important;border:1px solid #1d2c47!important;color:#eaf6ff!important}
+input:focus,select:focus,textarea:focus{border-color:#22e3f2!important;box-shadow:0 0 0 3px rgba(34,227,242,.15)!important}
+.uyari{background:rgba(233,196,108,.08)!important;border:1px solid rgba(233,196,108,.35)!important;color:#e9c46c!important}
+h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.card{--ink:#eaf6ff;--ln:#1d2c47;color:#eaf6ff!important}
+.card label,.card .sub{color:#b9cbe2!important}
+.uyari,.uyari span{color:#e9c46c!important}.uyari span{opacity:.85}
+.tabs{background:#08111f!important}.tab{color:#b9cbe2!important}
+.chips button{background:#0f1b30!important;color:#cfe3f7!important;border-color:#1d2c47!important}
+.sec button{background:#08111f!important;color:#eaf6ff!important}
+.sec button.on{background:rgba(34,227,242,.12)!important;border-color:#22e3f2!important;box-shadow:0 0 12px rgba(34,227,242,.3)!important}
+.oneri{background:#0b1424!important;border-color:#22e3f2!important}.oneri div:active{background:#13203a!important}
+.fiyat.var{background:rgba(34,227,242,.07)!important;border-color:#22e3f2!important}
+.fiyat.var .liste div{border-top-color:#1d2c47!important}
+.fiyat.yok{background:#0f1b30!important;color:#a9bcd6!important}
+.fiyat.bekle{background:rgba(233,196,108,.07)!important;color:#e9c46c!important}
+.dama{background:linear-gradient(90deg,transparent,#22e3f2,#e9c46c,#22e3f2,transparent)!important;height:2px!important}
+
 /* ===== hizmet bölgeleri / ilçe sayfaları ===== */
 .hero.ilce .yazi{padding-top:22px}
 .yol{display:flex;flex-wrap:wrap;gap:4px 0;font-size:12.5px;margin-bottom:12px}

@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var B = document.body, TEL = "905555095922";
+  var B = document.body, TEL = "905542048253";
   var VERI = {}; try { VERI = JSON.parse($("veri").textContent); } catch (e) {}
   var SAAT = VERI.saat || [];
 
