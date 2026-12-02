@@ -109,6 +109,7 @@ body{background:radial-gradient(120% 60% at 50% -10%,#1a1408 0%,var(--bg) 55%) n
 .yk-y{font-size:12px;font-weight:700;color:var(--altin);margin-top:8px;font-variant-numeric:tabular-nums}
 .yk-alt{font-size:12px;color:var(--soluk);margin-top:6px;line-height:1.45}
 .yk button{display:none;margin-top:12px;background:linear-gradient(135deg,#f3cf6b,#c8952f);border:0;color:#111;font:inherit;font-weight:800;font-size:13px;padding:9px 18px;border-radius:10px;cursor:pointer}
+.akis4{gap:3px;align-items:stretch}.akis4 div{display:flex;flex-direction:column;justify-content:center}.akis4 i{align-self:center}.akis4 i{font-size:11px}.akis4 b{font-size:17px!important}.akis4 span{font-size:10.5px!important;white-space:nowrap}.aciklama{font-size:12.5px;color:var(--soluk);line-height:1.5;margin:8px 2px 4px}.aciklama b{color:var(--yazi)}.gec2{color:var(--altin)}
 </style></head><body>
 
 <div class="ust">
@@ -180,6 +181,7 @@ body{background:radial-gradient(120% 60% at 50% -10%,#1a1408 0%,var(--bg) 55%) n
 <script>
 (function(){
 var U=__U__,K=__K__;
+function ekS(s){var h=+s.slice(0,2),m=+s.slice(3,5),n=m||h,d=n%10,t={1:'den',2:'den',3:'ten',4:'ten',5:'ten',6:'dan',7:'den',8:'den',9:'dan'},e=d?t[d]:({0:'dan',10:'dan',20:'den',30:'dan',40:'tan',50:'den'})[n]||'den';return s+"'"+e;}
 var P='bugun';try{P=localStorage.getItem('tt_sekme')||'bugun'}catch(e){}
 if(['bugun','dun','7','30'].indexOf(P)<0)P='bugun';
 function $(i){return document.getElementById(i)}
@@ -237,10 +239,20 @@ function ciz(d){
   $('rk-son').textContent=svy?('son veri '+svy):'';
   var h='<div class="g3"><div><b>'+tl(mal)+'</b><span>Harcanan</span></div><div><b>'+n(tik)+'</b><span>Tıklama</span></div><div><b>'+(tik?tl(mal/tik):'—')+'</b><span>Tıklama başı</span></div></div>';
   h+='<div class="mal"><div><small>'+DON[P].charAt(0).toUpperCase()+DON[P].slice(1)+' bir müşteri</small><b>arama / WhatsApp başı maliyet</b></div><em>'+(musteri?tl(mal2/musteri):'—')+'</em></div>';
-  h+='<div class="akis2"><div><b>'+n(tik2)+'</b><span>Siteye tıkladı</span></div><i>›</i><div><b>'+n(r)+'</b><span>Siteye girdi</span></div><i>›</i><div><b>'+n(ri)+'</b><span>Aradı / yazdı</span></div></div>';
+  var st=+o.s_tik||0,rt=+o.r_tik||0,rtk=+o.r_tik_kisi||0,ti=String(d.tik_ilk||''),pb=(function(){if(P==='bugun')return d.bugun;if(P==='dun')return d.dun;var t=new Date(String(d.bugun)+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-(P==='7'?6:29));return t.toISOString().slice(0,10);})(),yeni=ti&&ti.slice(0,10)>pb?1:0,kism=ti&&!yeni&&ti.slice(0,10)===pb;
+  if(st>0&&!yeni){
+   h+='<div class="akis2 akis4"><div><b>'+n(tik2)+'</b><span>Tıkladı</span></div><i>›</i><div><b>'+n(st)+'</b><span>Siteye ulaştı</span></div><i>›</i><div><b>'+n(rt)+'</b><span>Sayfa açıldı</span></div><i>›</i><div><b>'+n(ri)+'</b><span>Aradı / yazdı</span></div></div>';
+   var kac=Math.max(0,st-rt),kor=st?Math.round(kac/st*100):0;
+   h+='<div class="aciklama">'+(rtk&&rt>rtk?'Sayfayı açan <b>'+n(rt)+'</b> tıklama aslında <b>'+n(rtk)+'</b> farklı kişi; aynı kişi reklama birkaç kez tıklamış. ':'')+(kac>0?'Tıklayıp sayfa açılmadan çıkan: <b>'+n(kac)+'</b> (%'+kor+')'+(kor>=25?' · site yavaş açılıyor olabilir.':'.'):'Tıklayanların hepsinde sayfa açılmış.')+(kism?' <span class="gec2">Bu sayım bugün '+ekS(ti.slice(11,16))+' itibaren.</span>':'')+'</div>';
+  }else{
+   h+='<div class="akis2"><div><b>'+n(tik2)+'</b><span>Siteye tıkladı</span></div><i>›</i><div><b>'+n(r)+'</b><span>Siteye girdi</span></div><i>›</i><div><b>'+n(ri)+'</b><span>Aradı / yazdı</span></div></div>';
+   if(ti&&P==='bugun')h+='<div class="aciklama">Tıklama ve sayfa açılma sayımı yeni eklendi; ilk reklam tıklamasından sonra burada görünecek.</div>';
+   else if(ti&&yeni)h+='<div class="aciklama">Ayrıntılı tıklama sayımı '+ti.slice(8,10)+'.'+ti.slice(5,7)+' tarihinde eklendi; şimdilik <b>Bugün</b> sekmesinde. Bu dönem dolunca burada da görünür.</div>';
+  }
   if(rara>0){h+='<div class="dur orta" style="color:var(--turuncu);background:rgba(255,138,76,.08);border-color:rgba(255,138,76,.3)">Reklamdaki ara butonundan siteye girmeden direkt arayan: <b>'+n(rara)+'</b></div>';}
-  if(tik2>=10){var or=Math.min(100,Math.round(r/tik2*100)),snf=or>=70?'iyi':(or>=40?'orta':'kotu'),yz=or>=70?'Sahte tıklama görünmüyor.':(or>=40?'Biraz düşük, birkaç gün takip edin.':'Sahte tıklama olabilir.');
-   h+='<div class="dur '+snf+'">'+(or>=70?'✓ ':(or>=40?'':'⚠ '))+'Tıklama: '+n(tik2)+' · Siteye giren: '+n(r)+' (%'+or+'). '+yz+'</div>';}
+  var ref=(st>0&&!yeni&&!kism)?st:0,kar=ref||tik2;
+  if(kar>=10){var gel=ref?rt:r,or=Math.min(100,Math.round(gel/kar*100)),snf=or>=70?'iyi':(or>=40?'orta':'kotu'),yz=or>=70?'Sahte tıklama görünmüyor.':(or>=40?'Biraz düşük, birkaç gün takip edin.':'Sahte tıklama olabilir.');
+   h+='<div class="dur '+snf+'">'+(or>=70?'✓ ':(or>=40?'':'⚠ '))+(ref?'Siteye ulaşan: '+n(kar)+' · Sayfası açılan: '+n(gel):'Tıklama: '+n(kar)+' · Siteye giren: '+n(gel))+' (%'+or+'). '+yz+'</div>';}
   if(P==='bugun'&&+R.butce>0){var by=Math.min(100,Math.round(mal/R.butce*100));h+='<div class="btc"><span>Günlük bütçe '+tl(R.butce)+'</span><span>%'+by+' kullanıldı</span></div><div class="btb"><i style="width:'+by+'%"></i></div>';}
   if(R.kisitli&&R.ilk){h+='<div class="gec">Arama başı maliyet ve alttaki akış, sayacın kurulduğu '+String(R.ilk).slice(8,10)+'.'+String(R.ilk).slice(5,7)+' tarihinden itibaren hesaplanır.</div>';}
   h+='<div class="gec">Para ve tıklama rakamları Google\'dan 1-3 saat geriden gelir. Arama ve WhatsApp rakamları anlıktır.</div>';

@@ -2,6 +2,7 @@
 // Ana adres dışındaki adresler (www vb.) kalıcı olarak ana adrese yönlenir.
 // workers.dev önizleme adresleri yönlendirilmez.
 // Sayaç: her sayfaya küçük bir izleyici eklenir (giren, reklamdan gelen, Ara, WhatsApp).
+// Reklam tıklaması (gclid) siteye ulaştığında sunucuda da sayılır: tıklama › siteye ulaştı › sayfa açıldı › aradı.
 // Sayaç ekranı: /?sayac=ANAHTAR   Google Ads verisi: POST /s/ads (TT Sayaç komut dosyası)
 import { DurableObject } from "cloudflare:workers";
 import EKRAN from "./sayac-ekran.html";
@@ -28,7 +29,8 @@ if(k){if(ss!==k){ilk=1;}p(S,'bp_k',k);p(S,'bp_w',w);p(L,'bp_son',k+'|'+now+'|'+w
 else if(ss){k=ss;w=g(S,'bp_w')||'';}
 else{var o=(g(L,'bp_son')||'').split('|');if(o.length>=2&&now-(+o[1])<1800000){k=o[0];w=o[2]||'';}else{k='diger';ilk=1;}p(S,'bp_k',k);p(S,'bp_w',w);p(L,'bp_son',k+'|'+now+'|'+w);}
 if(!ilk&&g(S,'bp_say')!=='1')ilk=1;p(S,'bp_say','1');
-function send(t){var f=new FormData();f.append('t',t);f.append('v',v);f.append('k',k);f.append('w',w);f.append('i',t==='ziyaret'&&ilk?'1':'0');f.append('s',location.pathname.slice(0,190));f.append('b',(document.title||'').slice(0,190));
+var gc=(prm('gclid')||prm('gbraid')||prm('wbraid')).replace(/[^A-Za-z0-9_-]/g,'').slice(0,100);
+function send(t){var f=new FormData();f.append('t',t);f.append('g',t==='ziyaret'?gc:'');f.append('v',v);f.append('k',k);f.append('w',w);f.append('i',t==='ziyaret'&&ilk?'1':'0');f.append('s',location.pathname.slice(0,190));f.append('b',(document.title||'').slice(0,190));
 try{if(navigator.sendBeacon&&navigator.sendBeacon(U,f))return;}catch(e){}
 try{fetch(U,{method:'POST',body:f,keepalive:true,credentials:'same-origin'});}catch(e){}}
 send('ziyaret');
@@ -87,6 +89,12 @@ export class Sayac extends DurableObject {
       CREATE TABLE IF NOT EXISTS reklam (gun TEXT NOT NULL, kelime TEXT NOT NULL DEFAULT '', tiklama INTEGER NOT NULL DEFAULT 0,
       gosterim INTEGER NOT NULL DEFAULT 0, mikro INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (gun, kelime));
       CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT NOT NULL DEFAULT '');`);
+    /* Reklam tıklama kimliği (gclid) kolonu: sunucu sayımı ve sayfa açılma sayımı için */
+    let tikVar = false;
+    try { tikVar = this.sql.exec("PRAGMA table_info(olay)").toArray().some((r) => r.name === "tik"); } catch (e) {}
+    if (!tikVar) { try { this.sql.exec("ALTER TABLE olay ADD COLUMN tik TEXT NOT NULL DEFAULT ''"); } catch (e) {} }
+    this.sql.exec("CREATE INDEX IF NOT EXISTS olay_tik ON olay(tik, tur)");
+    if (!this.ayarAl("tik_ilk")) this.ayarYaz("tik_ilk", simdi().zaman);
   }
 
   ayarAl(ad) { const r = this.sql.exec("SELECT deger FROM ayar WHERE ad = ?", ad).toArray(); return r.length ? String(r[0].deger) : ""; }
@@ -96,12 +104,21 @@ export class Sayac extends DurableObject {
     const n = simdi();
     if (o.t === "ziyaret") {
       const once = simdi(-20 / 86400).zaman;
-      const var_ = this.sql.exec("SELECT id FROM olay WHERE vid = ? AND tur = 'ziyaret' AND sayfa = ? AND zaman >= ? LIMIT 1", o.v, o.s, once).toArray();
+      const var_ = this.sql.exec("SELECT id FROM olay WHERE vid = ? AND tur = 'ziyaret' AND sayfa = ? AND tik = ? AND zaman >= ? LIMIT 1", o.v, o.s, o.g || "", once).toArray();
       if (var_.length) return;
     }
-    this.sql.exec("INSERT INTO olay (zaman, gun, saat, tur, vid, kaynak, ilk, kelime, sayfa, baslik) VALUES (?,?,?,?,?,?,?,?,?,?)",
-      n.zaman, n.gun, n.saat, o.t, o.v, o.k, o.i, o.w, o.s, o.b);
+    this.sql.exec("INSERT INTO olay (zaman, gun, saat, tur, vid, kaynak, ilk, kelime, sayfa, baslik, tik) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+      n.zaman, n.gun, n.saat, o.t, o.v, o.k, o.i, o.w, o.s, o.b, o.g || "");
     if (Math.random() < 1 / 200) this.sql.exec("DELETE FROM olay WHERE gun < ?", simdi(-70).gun);
+  }
+
+  /* Reklama tıklayan siteye ulaştığı an sunucuda sayılır (sayfa açılmadan çıksa bile). Aynı tıklama bir kez sayılır. */
+  sunucu(o) {
+    if (!o.g) return;
+    if (this.sql.exec("SELECT id FROM olay WHERE tik = ? AND tur = 'sunucu' LIMIT 1", o.g).toArray().length) return;
+    const n = simdi();
+    this.sql.exec("INSERT INTO olay (zaman, gun, saat, tur, vid, kaynak, ilk, kelime, sayfa, baslik, tik) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+      n.zaman, n.gun, n.saat, "sunucu", "", "reklam", 1, o.w || "", o.s || "", "", o.g);
   }
 
   ozet(a, b) {
@@ -114,10 +131,13 @@ export class Sayac extends DurableObject {
       COUNT(DISTINCT CASE WHEN tur = 'wa' THEN vid END) AS wa,
       COUNT(DISTINCT CASE WHEN tur = 'ara' AND kaynak = 'reklam' THEN vid END) AS r_ara,
       COUNT(DISTINCT CASE WHEN tur = 'wa' AND kaynak = 'reklam' THEN vid END) AS r_wa,
-      COUNT(DISTINCT CASE WHEN tur IN ('ara','wa') AND kaynak = 'reklam' THEN vid END) AS r_iletisim
+      COUNT(DISTINCT CASE WHEN tur IN ('ara','wa') AND kaynak = 'reklam' THEN vid END) AS r_iletisim,
+      COUNT(DISTINCT CASE WHEN tur = 'sunucu' THEN tik END) AS s_tik,
+      COUNT(DISTINCT CASE WHEN tur = 'ziyaret' AND kaynak = 'reklam' AND tik <> '' THEN tik END) AS r_tik,
+      COUNT(DISTINCT CASE WHEN tur = 'ziyaret' AND kaynak = 'reklam' AND tik <> '' THEN vid END) AS r_tik_kisi
       FROM olay WHERE gun BETWEEN ? AND ?`, a, b).one();
     const out = {};
-    for (const f of ["ziyaretci", "reklam", "google", "diger", "ara", "wa", "r_ara", "r_wa", "r_iletisim"]) out[f] = Number(r[f]) || 0;
+    for (const f of ["ziyaretci", "reklam", "google", "diger", "ara", "wa", "r_ara", "r_wa", "r_iletisim", "s_tik", "r_tik", "r_tik_kisi"]) out[f] = Number(r[f]) || 0;
     return out;
   }
 
@@ -147,7 +167,7 @@ export class Sayac extends DurableObject {
       COUNT(DISTINCT CASE WHEN tur = 'ara' THEN vid END) AS ara,
       COUNT(DISTINCT CASE WHEN tur = 'wa' THEN vid END) AS wa,
       COUNT(DISTINCT CASE WHEN tur IN ('ara','wa') THEN vid END) AS iletisim
-      FROM olay WHERE kaynak = 'reklam' AND kelime <> '' AND gun BETWEEN ? AND ? GROUP BY kelime`, a, b)) {
+      FROM olay WHERE kaynak = 'reklam' AND kelime <> '' AND tur <> 'sunucu' AND gun BETWEEN ? AND ? GROUP BY kelime`, a, b)) {
       kel[r.kelime] = { kelime: r.kelime, maliyet: 0, tiklama: 0, giren: Number(r.giren), ara: Number(r.ara), wa: Number(r.wa), iletisim: Number(r.iletisim) };
     }
     /* Sayaç kurulmadan önceki günlerde arama sayılmadığı için maliyet hesabı kurulum gününden başlar */
@@ -163,8 +183,8 @@ export class Sayac extends DurableObject {
 
     const reklamVar = Number(this.sql.exec("SELECT COUNT(*) AS n FROM reklam WHERE kelime = '*'").one().n) > 0;
     const son = this.sql.exec("SELECT zaman, tur, kaynak, kelime, sayfa, baslik FROM olay WHERE tur IN ('ara','wa') OR (tur = 'ziyaret' AND ilk = 1) ORDER BY id DESC LIMIT 12").toArray();
-    const canli = Number(this.sql.exec("SELECT COUNT(DISTINCT vid) AS n FROM olay WHERE zaman >= ?", simdi(-5 / 1440).zaman).one().n) || 0;
-    const toplam = Number(this.sql.exec("SELECT COUNT(*) AS n FROM olay").one().n) || 0;
+    const canli = Number(this.sql.exec("SELECT COUNT(DISTINCT vid) AS n FROM olay WHERE zaman >= ? AND tur <> 'sunucu'", simdi(-5 / 1440).zaman).one().n) || 0;
+    const toplam = Number(this.sql.exec("SELECT COUNT(*) AS n FROM olay WHERE tur <> 'sunucu'").one().n) || 0;
 
     const n = simdi();
     const AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
@@ -175,7 +195,7 @@ export class Sayac extends DurableObject {
         var: reklamVar, son: this.ayarAl("ads_son"), butce: Math.round((Number(this.ayarAl("ads_butce")) || 0) / 1e4) / 100,
         simdi: this.reklamOzet(a, b), eslesen: this.reklamOzet(ea, b), kisitli: ea !== a, ilk, onceki: this.reklamOzet(gun(X[2]), gun(X[3])),
       },
-      son, canli, toplam, bugun: gun(0), dun: gun(-1),
+      son, canli, toplam, bugun: gun(0), dun: gun(-1), tik_ilk: this.ayarAl("tik_ilk"),
       tarih_yazi: n.gunNo + " " + AY[n.ay] + " " + n.yil + ", " + GN[n.hafta], saat_yazi: n.zaman.slice(11, 16),
     };
   }
@@ -238,6 +258,7 @@ async function olayAl(request, env) {
     t, v, k, i: String(f.get("i")) === "1" ? 1 : 0,
     w: k === "reklam" ? kelimeNorm(f.get("w")) : "",
     s: kes(f.get("s"), 190), b: kes(f.get("b"), 190),
+    g: k === "reklam" ? String(f.get("g") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 100) : "",
   };
   try { await sayac(env).kaydet(o); } catch (e) {}
   return bos;
@@ -268,6 +289,15 @@ export default {
       if (url.searchParams.get("sayac") !== ANAHTAR) return new Response("Bulunamadı", { status: 404 });
       const html = EKRAN.replace("__U__", JSON.stringify("/s/veri")).replace("__K__", JSON.stringify(ANAHTAR));
       return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", ...BASLIK_YOK } });
+    }
+
+    if (request.method === "GET") {
+      const gc = String(url.searchParams.get("gclid") || url.searchParams.get("gbraid") || url.searchParams.get("wbraid") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 100);
+      const ua = request.headers.get("user-agent") || "";
+      if (gc && ua && !BOT.test(ua)) {
+        const w = kelimeNorm(url.searchParams.get("kw") || url.searchParams.get("utm_term") || "");
+        ctx.waitUntil(sayac(env).sunucu({ g: gc, w, s: kes(url.pathname, 190) }).catch(() => {}));
+      }
     }
 
     const res = await env.ASSETS.fetch(request);
