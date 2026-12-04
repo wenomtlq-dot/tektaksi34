@@ -11,6 +11,22 @@ SITE = "https://tektaksi34.com.tr"
 TEL, TEL_GOR, TEL_WA = "+905542048253", "0554 204 82 53", "905542048253"
 BUGUN = datetime.date.today().isoformat()
 P, SAAT = fiyat_oku(open(os.path.join(KOK, "fiyatlar.txt"), encoding="utf-8").read())
+
+def saat_detay(SAAT):
+    """'06-09 arası %4 ve 16-21 arası %3 fazla, 21-06 arası %2 az' (hafta içi dilimlerinden)"""
+    gun = sorted([s for s in SAAT if not s["hs"]] or SAAT, key=lambda s: s["a"])
+    art = [f'{s["a"]:02d}-{s["b"]:02d} arası %{s["y"]}' for s in gun if s["y"] > 0]
+    gr = []
+    for s in [s for s in gun if s["y"] < 0]:
+        if gr and gr[-1]["b"] == s["a"] and gr[-1]["y"] == s["y"]: gr[-1]["b"] = s["b"]
+        else: gr.append(dict(s))
+    if len(gr) > 1 and gr[-1]["b"] == 24 and gr[0]["a"] == 0 and gr[0]["y"] == gr[-1]["y"]:
+        gr[0]["a"] = gr[-1]["a"]; gr.pop()
+    az = [f'{g["a"]:02d}-{g["b"] % 24:02d} arası %{-g["y"]}' for g in gr]
+    parca = ([" ve ".join(art) + " fazla"] if art else []) + ([" ve ".join(az) + " az"] if az else [])
+    return ", ".join(parca) if parca else "her saatte aynı"
+SAAT_DETAY = saat_detay(SAAT)
+LEJ_DUS = -min([s['y'] for s in SAAT] or [0]); LEJ_CIK = max([s['y'] for s in SAAT] or [0])
 ANA = open(os.path.join(KOK, "index.html"), encoding="utf-8").read()
 WA_SVG = re.search(r'<a class="fab wa"[^>]*>(<svg.*?</svg>)', ANA, re.S).group(1)
 GTM = re.search(r"(<script async src=\"https://www.googletagmanager.com/gtm.js\?id=[^\"]+\"></script>\s*<script>.*?</script>)", ANA, re.S).group(1)
@@ -198,7 +214,7 @@ def ilce_sayfa(i, ad, yaka, mah):
     # SSS
     sss = []
     if ist: sss.append((f"{nereden}{den(nereden)} İstanbul Havalimanı'na taksi ne kadar?",
-                        f"Normal saatte {tl(ist)}. Yoğun saatlerde (06-09 ve 17-20) %10 fazla, gece 23-06 arası %5 az olur. Fiyat yolculuktan önce bellidir, yolda değişmez."))
+                        f"Normal saatte {tl(ist)}. Saate göre {SAAT_DETAY} olur. Fiyat yolculuktan önce bellidir, yolda değişmez."))
     if saw: sss.append((f"{nereden}{den(nereden)} Sabiha Gökçen'e taksi ne kadar?",
                         f"Normal saatte {tl(saw)}. Uçuş saatinizi yazarsanız aracı ona göre ayarlarız; rezervasyonda uçuş numaranızı yazın, inişe göre geliriz."))
     sss.append((f"{ad}{de(ad)} araç ne kadar sürede gelir?",
@@ -259,7 +275,7 @@ def ilce_sayfa(i, ad, yaka, mah):
   <p class="sub">Fiyat, çağırdığınız saate göre değişir. Beyaz çizgi şu anı gösterir.</p>
   <div class="saat">
     {serit_html()}
-    <div class="lejant"><span><i class="g"></i>En uygun −%5</span><span><i class="n"></i>Normal</span><span><i class="y"></i>Yoğun +%10</span></div>
+    <div class="lejant"><span><i class="g"></i>En uygun −%{LEJ_DUS}</span><span><i class="n"></i>Normal</span><span><i class="y"></i>Yoğun +%{LEJ_CIK}</span></div>
     <p class="ornek" id="ornek" data-a="{H(kaynak)}" data-b="{H(ornek[0]) if ornek else ''}" data-p="{ornek[1] if ornek else ''}" data-ad="{H(nereden)}">{ornek_yazi}</p>
   </div>
 </section>
@@ -357,7 +373,7 @@ def hub():
   <p class="sub">Fiyat, çağırdığınız saate göre değişir. Beyaz çizgi şu anı gösterir.</p>
   <div class="saat">
     {serit_html()}
-    <div class="lejant"><span><i class="g"></i>En uygun −%5</span><span><i class="n"></i>Normal</span><span><i class="y"></i>Yoğun +%10</span></div>
+    <div class="lejant"><span><i class="g"></i>En uygun −%{LEJ_DUS}</span><span><i class="n"></i>Normal</span><span><i class="y"></i>Yoğun +%{LEJ_CIK}</span></div>
   </div>
 </section>
 
