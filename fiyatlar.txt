@@ -2,22 +2,24 @@ FİYAT LİSTESİ (İstanbul ve şehir dışı) - 04.12.2026
 Hesap: güzergâhın gruplardaki ilanları alınır; artıdan (+) sonraki rakam alınmaz (1000+200 → 1000). Vito, minibüs, doblo / geniş araç, gidiş-dönüş, uğramalı ve beklemeli ilanlar hiç sayılmaz
 (alt satıra yazılmış "VİTO" da dahil; sonu görünmeyen yarım ilan metinleri kullanılmadı). Güzergâhın ortadaki fiyatının %15 altı ile %15 üstü arasındaki ilanların ORTALAMASI + %20, 100 TL'ye yuvarlanır;
 daha pahalı ve çok ucuz (uç) ilanlar sayılmaz. Kaynak: 15278 ilan (14.11 - 04.12.2026). İlçe arası en az 5, şehir dışı en az 3 ilan; azsa aşağıdaki KM TARİFESİ kullanılır. Semtin kendi en az 3 ilanı (ya da birbirine yakın 2 ilanı) yoksa ilçesinin fiyatı yazılır.
-Km tarifesiyle hesaplananlarda: Boğaz geçişi (Avrupa - Anadolu, 35 km altı) +200 TL, Osmangazi Köprüsü geçenlerde köprü (+1000 TL) eklidir. Fiyat iki yönde de geçerli. Vito, minibüs, doblo / geniş araç, gidiş-dönüş, uğramalı ve beklemeli işler bu fiyata dahil değildir.
-Aşağıdaki fiyatlar bütün saatlerin ortalamasıdır. Saat dilimine (parti) göre fark, ilanların kendi saatinden hesaplandı (SAAT FARKI; sonra 100 TL'ye yuvarlanır).
+Km tarifesiyle hesaplananlarda: Boğaz geçişi (Avrupa - Anadolu, 35 km altı) +200 TL eklidir (bu km tarifesi sadece 90 km altındaki yollar içindir). Fiyat iki yönde de geçerli. Vito, minibüs, doblo / geniş araç, gidiş-dönüş, uğramalı ve beklemeli işler bu fiyata dahil değildir.
+Aşağıdaki fiyatlar NORMAL saat (09:00-16:00) fiyatıdır. Uygun saatte (21:00-06:00) %10 düşük, yoğun saatte (06:00-09:00 ve 16:00-21:00) %10 yüksektir; sonra 100 TL'ye yuvarlanır.
+90 KM VE ÜSTÜ YOLLAR (07.12.2026): liste fiyatı yerine kilometre kuralı geçerlidir. Fiyat = yol km x kilometre fiyatı; kilometre fiyatı kayarak düşer: 40 km 27,5 TL, 250 km 22 TL, 350 km 22 TL, 500 km 20 TL, 1000 km ve üstü 18 TL (aradaki mesafeler orantıyla). Bu, uygun saat fiyatıdır; normal saatte %10, yoğun saatte %20 fazlasının (150 - km) / 100 kadarı eklenir, 150 km ve üstünde saat farkı yoktur. Sonuç 100 TL'ye yuvarlanır. Otoyol ve köprü ücretleri fiyata dahil değildir.
+Geniş ilçelerde (Silivri, Çatalca, Arnavutköy, Büyükçekmece, Esenyurt, Beylikdüzü, Başakşehir, Eyüpsultan, Sarıyer, Beykoz, Şile, Pendik, Tuzla) mahalle sorulur; söylenmezse ilçe ortası fiyatı tek fiyat olarak verilir.
 
-===== SAAT FARKI (% - 5 parti, ilanlardan hesaplandı, 04.12.2026) =====
-hafta içi 00-06 -2
-hafta içi 06-09 +4
+===== SAAT FARKI (% - 07.12.2026: liste fiyatı NORMAL saattir; uygun saat %10 düşük, yoğun saat %10 yüksek) =====
+hafta içi 00-06 -10
+hafta içi 06-09 +10
 hafta içi 09-16 +0
-hafta içi 16-21 +3
-hafta içi 21-23 -2
-hafta içi 23-24 -2
-hafta sonu 00-06 -2
-hafta sonu 06-09 +4
+hafta içi 16-21 +10
+hafta içi 21-23 -10
+hafta içi 23-24 -10
+hafta sonu 00-06 -10
+hafta sonu 06-09 +10
 hafta sonu 09-16 +0
-hafta sonu 16-21 +3
-hafta sonu 21-23 -2
-hafta sonu 23-24 -2
+hafta sonu 16-21 +10
+hafta sonu 21-23 -10
+hafta sonu 23-24 -10
 
 ===== KM TARİFESİ (yol mesafesine göre - 26.11.2026) =====
 (Kademeli: her km kendi aralığının fiyatından sayılır. Sonra saat farkı eklenir, 100 TL'ye yuvarlanır.)

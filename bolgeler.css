@@ -246,6 +246,25 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
 .hbtn.tel,.fab{animation:cal 2.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.logo:after,.hero .cta a::before,.cekmece .alt a::before,.send::before,.sec-btn::before,.ilet .ikili a::before,.bar .t::before,.bar .w::before,.hbtn.tel::before,.fab::before,.bar .t,.bar .w,.send,.ilet .ikili a,.hbtn.tel,.fab{animation:none}}
 
+/* ---- WhatsApp canli bandi ---- */
+.wacanli{position:relative;display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px 14px;border-radius:18px;text-decoration:none;color:#eafff3;overflow:hidden;isolation:isolate;
+  background:linear-gradient(120deg,rgba(7,36,24,.92),rgba(6,24,30,.92));border:1.5px solid rgba(37,211,102,.55);box-shadow:0 0 0 1px rgba(37,211,102,.12) inset,0 10px 34px rgba(37,211,102,.22)}
+.wacanli:before{content:"";position:absolute;inset:-2px;z-index:-1;background:conic-gradient(from var(--wca,0deg),transparent 0 70%,rgba(37,211,102,.9) 82%,rgba(34,227,242,.9) 90%,transparent 100%);opacity:.55;filter:blur(10px);animation:wcdon 3.2s linear infinite}
+.wacanli:after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-18deg);animation:wcpar 3.6s ease-in-out infinite}
+@property --wca{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes wcdon{to{--wca:360deg}}
+@keyframes wcpar{0%,55%{left:-40%}100%{left:120%}}
+.wc-ik{flex:none;width:46px;height:46px;border-radius:14px;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(37,211,102,.6);animation:wcnab 1.8s ease-out infinite}
+.wc-ik svg{width:27px;height:27px;fill:#fff}
+@keyframes wcnab{0%{box-shadow:0 0 0 0 rgba(37,211,102,.6)}100%{box-shadow:0 0 0 16px rgba(37,211,102,0)}}
+.wc-yz{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wc-yz b{font-size:19px;font-weight:900;letter-spacing:.2px;line-height:1.1;color:#fff;text-shadow:0 0 18px rgba(37,211,102,.55)}
+.wc-yz em{font-style:normal;font-size:12.5px;color:#b9f5d2;display:flex;align-items:center;gap:7px;line-height:1.25}
+.wc-yz em i{flex:none;width:9px;height:9px;border-radius:50%;background:#3dff8b;box-shadow:0 0 10px #3dff8b;animation:wcyan 1.2s ease-in-out infinite}
+@keyframes wcyan{50%{opacity:.35;transform:scale(.8)}}
+.wc-ok{flex:none;padding:9px 13px;border-radius:12px;background:#25D366;color:#04210f;font-weight:900;font-size:14.5px}
+@media (prefers-reduced-motion:reduce){.wacanli:before,.wacanli:after,.wc-ik,.wc-yz em i{animation:none}}
+
 /* ===== hizmet bölgeleri / ilçe sayfaları ===== */
 .hero.ilce .yazi{padding-top:22px}
 .yol{display:flex;flex-wrap:wrap;gap:4px 0;font-size:12.5px;margin-bottom:12px}

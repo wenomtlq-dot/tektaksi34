@@ -111,7 +111,7 @@
    "name": "Gece de çalışıyor musunuz?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Evet, 7 gün 24 saat. Gece saatlerinde de aynı sabit fiyatlar geçerli."
+    "text": "Evet, 7 gün 24 saat. Gece saatlerinde (21:00 - 06:00) fiyatlar daha uygundur."
    }
   }
  ]
@@ -365,6 +365,25 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
 .bar .t,.bar .w,.send,.ilet .ikili a{animation:tusNabiz 2.2s ease-out infinite}
 .hbtn.tel,.fab{animation:cal 2.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.logo:after,.hero .cta a::before,.cekmece .alt a::before,.send::before,.sec-btn::before,.ilet .ikili a::before,.bar .t::before,.bar .w::before,.hbtn.tel::before,.fab::before,.bar .t,.bar .w,.send,.ilet .ikili a,.hbtn.tel,.fab{animation:none}}
+
+/* ---- WhatsApp canli bandi ---- */
+.wacanli{position:relative;display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px 14px;border-radius:18px;text-decoration:none;color:#eafff3;overflow:hidden;isolation:isolate;
+  background:linear-gradient(120deg,rgba(7,36,24,.92),rgba(6,24,30,.92));border:1.5px solid rgba(37,211,102,.55);box-shadow:0 0 0 1px rgba(37,211,102,.12) inset,0 10px 34px rgba(37,211,102,.22)}
+.wacanli:before{content:"";position:absolute;inset:-2px;z-index:-1;background:conic-gradient(from var(--wca,0deg),transparent 0 70%,rgba(37,211,102,.9) 82%,rgba(34,227,242,.9) 90%,transparent 100%);opacity:.55;filter:blur(10px);animation:wcdon 3.2s linear infinite}
+.wacanli:after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-18deg);animation:wcpar 3.6s ease-in-out infinite}
+@property --wca{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes wcdon{to{--wca:360deg}}
+@keyframes wcpar{0%,55%{left:-40%}100%{left:120%}}
+.wc-ik{flex:none;width:46px;height:46px;border-radius:14px;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(37,211,102,.6);animation:wcnab 1.8s ease-out infinite}
+.wc-ik svg{width:27px;height:27px;fill:#fff}
+@keyframes wcnab{0%{box-shadow:0 0 0 0 rgba(37,211,102,.6)}100%{box-shadow:0 0 0 16px rgba(37,211,102,0)}}
+.wc-yz{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wc-yz b{font-size:19px;font-weight:900;letter-spacing:.2px;line-height:1.1;color:#fff;text-shadow:0 0 18px rgba(37,211,102,.55)}
+.wc-yz em{font-style:normal;font-size:12.5px;color:#b9f5d2;display:flex;align-items:center;gap:7px;line-height:1.25}
+.wc-yz em i{flex:none;width:9px;height:9px;border-radius:50%;background:#3dff8b;box-shadow:0 0 10px #3dff8b;animation:wcyan 1.2s ease-in-out infinite}
+@keyframes wcyan{50%{opacity:.35;transform:scale(.8)}}
+.wc-ok{flex:none;padding:9px 13px;border-radius:12px;background:#25D366;color:#04210f;font-weight:900;font-size:14.5px}
+@media (prefers-reduced-motion:reduce){.wacanli:before,.wacanli:after,.wc-ik,.wc-yz em i{animation:none}}
 </style>
 </head>
 <body>
@@ -408,6 +427,11 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
       <a class="fiyat" href="#cagir">Fiyatı gör, çağır</a>
       <a class="num" href="tel:+905542048253">📞 0554 204 82 53</a>
     </div>
+    <a class="wa wacanli" href="#" aria-label="WhatsApp 7/24 açık, hemen yazın">
+      <span class="wc-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 0 1-1.8-.7 13.6 13.6 0 0 1-5.2-4.6c-.4-.5-1.1-1.6-1.1-3 0-1.4.7-2.1 1-2.4.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg></span>
+      <span class="wc-yz"><b>7/24 WhatsApp AÇIK</b><em><i></i>Şu an çevrimiçi · yazın, hemen cevaplayalım</em></span>
+      <span class="wc-ok">Yaz ›</span>
+    </a>
   </div>
 </div>
 
@@ -594,7 +618,7 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
   <details><summary>Ne kadar sürede gelirsiniz?</summary><p>En yakın aracı hemen yönlendiriyoruz. Araç Seç bölümünden 15 dakikadan 2 saate kadar geliş süresini siz seçebilirsiniz.</p></details>
   <details><summary>Havalimanı transferinde uçuş gecikirse?</summary><p>Rezervasyonda uçuş numaranızı yazın; uçuşu takip edip inişe göre geliyoruz.</p></details>
   <details><summary>Hangi araçlar var?</summary><p>Ekonomik binek (Egea, Corolla vb.), üst segment sedan (E-Class, Passat vb.), Doblo tarzı geniş araç, kalabalık gruplar için VIP minibüs (Vito) ve ticari taksi.</p></details>
-  <details><summary>Gece de çalışıyor musunuz?</summary><p>Evet, 7 gün 24 saat. Gece saatlerinde de aynı sabit fiyatlar geçerli.</p></details>
+  <details><summary>Gece de çalışıyor musunuz?</summary><p>Evet, 7 gün 24 saat. Gece saatlerinde (21:00 - 06:00) fiyatlar daha uygundur.</p></details>
   </div>
 </section>
 
@@ -636,7 +660,9 @@ var ARAC = {
 // Kısa mesafede en az ücret (araç başına)
 var EN_AZ = { "Ekonomik Binek": 400, "Üst Segment Sedan": 500, "Geniş Araç (Doblo)": 500, "VIP Minibüs (Vito)": 800 };
 var TICARI_INDIRIM = 10;
-var UCRETLI_YOL = "İstanbul dışındaki ücretli yollar fiyata dahil değildir."; // Ticari: taksimetrenin %10 indirimli
+var UCRETLI_YOL = "Otoyol ve köprü ücretleri fiyata dahil değildir.";
+// Geniş ilçeler: mahalle yazılırsa fiyat netleşir (yazılmazsa ilçe ortası fiyatı verilir)
+var BUYUK_ILCE = ["Silivri", "Çatalca", "Arnavutköy", "Büyükçekmece", "Esenyurt", "Beylikdüzü", "Başakşehir", "Eyüpsultan", "Sarıyer", "Beykoz", "Şile", "Pendik", "Tuzla"]; // Ticari: taksimetrenin %10 indirimli
 // Populer guzergah tablosu (fiyatlar fiyatlar.txt'den gelir)
 var POPULER = [
   ["İstanbul Havalimanı", "Taksim"], ["İstanbul Havalimanı", "Kadıköy"], ["İstanbul Havalimanı", "Beşiktaş"],
@@ -700,18 +726,40 @@ function istSaat(z) { // Istanbul saati ve hafta sonu mu
     .formatToParts(z || new Date()).forEach(function (x) { if (x.type === "hour") h = +x.value % 24; if (x.type === "weekday") g = x.value; });
   return { h: h, hs: g === "Sat" || g === "Sun" };
 }
+// Saat dilimi sabittir (fiyatlar.txt'deki SAAT FARKI bolumu kullanilmaz):
+// uygun 21:00-06:00, normal 09:00-16:00, yogun 06:00-09:00 ve 16:00-21:00.
+// 90 km alti: liste fiyati NORMAL saattir; uygun %10 dusuk, yogun %10 yuksek.
+// 90 km ve ustu (r[6] = 1): fiyat UYGUN saattir; normal +%10, yogun +%20, ama bu fark
+// 50 km'den sonra kayarak azalir ve 150 km'de biter: pay = (150 - km) / 100.
 function saatFark(z) {
-  var s = istSaat(z), f = null;
-  SAAT.forEach(function (x) { if (x.hs === s.hs && s.h >= x.a && s.h < x.b) f = x; });
-  return f;
+  var h = istSaat(z).h;
+  return { y: (h >= 21 || h < 6) ? -10 : (h >= 9 && h < 16) ? 0 : 10, a: h };
 }
-function carpan() { var f = saatFark(); return f ? 1 + f.y / 100 : 1; }
-function saatli(p) { return Math.max(EN_AZ["Ekonomik Binek"], Math.round(p * carpan() / 100) * 100); }
-function saatYazi(p) { // sadece fiyat gercekten degistiyse yazar
-  var f = saatFark();
-  if (!f || !f.y || saatli(p) === p) return "";
-  return f.y > 0 ? " · 🚦 yoğun saat fiyatı" : f.a === 0 ? " · 🌙 gece fiyatı" : " · sakin saat fiyatı";
+function uzunPay(km) { return Math.max(0, Math.min(1, (150 - km) / 100)); }
+function carpan(r) {
+  var y = saatFark().y;
+  if (r && r[6]) return 1 + (y > 0 ? 0.20 : y === 0 ? 0.10 : 0) * uzunPay(r[4]);
+  return 1 + y / 100;
 }
+function yuz(x) { return Math.round(x / 100 + 1e-9) * 100; }
+function saatli(p, r) { return Math.max(EN_AZ["Ekonomik Binek"], yuz(p * carpan(r))); }
+function saatYazi(p, r) { // sadece fiyat gercekten degistiyse yazar
+  var y = saatFark().y, s = saatli(p, r);
+  if (s === p) return "";
+  if (s < p) return " · 🌙 uygun saat fiyatı";
+  return y > 0 ? " · 🚦 yoğun saat fiyatı" : " · gündüz fiyatı";
+}
+
+// --- 90 km ve ustu: kilometre fiyati kayarak duser (sicrama yok), sonuc 100 TL'ye yuvarlanir ---
+// 40 km 27,5 TL -> 250 km 22 TL -> 350 km 22 TL -> 500 km 20 TL -> 1000 km 18 TL -> ustu hep 18 TL
+var UZUN_SINIR = 90, UZUN_NOKTA = [[40, 27.5], [250, 22], [350, 22], [500, 20], [1000, 18]];
+function uzunBirim(km) {
+  var N = UZUN_NOKTA;
+  if (km <= N[0][0]) return N[0][1];
+  for (var i = 1; i < N.length; i++) if (km <= N[i][0]) return N[i - 1][1] + (N[i][1] - N[i - 1][1]) * (km - N[i - 1][0]) / (N[i][0] - N[i - 1][0]);
+  return N[N.length - 1][1];
+}
+function uzunFiyat(km) { return yuz(km * uzunBirim(km)); }
 
 // --- km tarifesi: listede fiyati olmayan guzergahlar icin (yol mesafesine gore) ---
 // fiyatlar.txt'de "KM TARİFESİ" bolumu varsa o gecerli olur, yoksa bu.
@@ -807,7 +855,7 @@ function tabloYaz() {
     d.firstChild.innerHTML = "<em></em><i>→</i><em></em>";
     d.firstChild.children[0].textContent = p[0]; d.firstChild.children[2].textContent = p[1];
     d.firstChild.children[0].style.fontStyle = d.firstChild.children[2].style.fontStyle = "normal";
-    d.lastChild.textContent = tl(saatli(r[2]));
+    d.lastChild.textContent = tl(saatli(r[2], r));
     t.appendChild(d); say++;
   });
   if (!say) t.innerHTML = "<div class='bos'>Fiyat için yukarıdan nereden-nereye yazın.</div>";
@@ -863,7 +911,8 @@ function oneriBul(ham) {
 // --- harita: listede olmayan yerler ---
 // Yer bulma: Photon (OpenStreetMap, ucretsiz). Yol mesafesi: OSRM (ucretsiz). Ulasilamazsa kus ucusu x 1,35.
 var HARITA = "https://photon.komoot.io/api/?lat=41.01&lon=28.98&bbox=25.6,35.8,44.8,42.1&limit=";
-var SABIT = { "İstanbul Havalimanı": [41.2753, 28.7519], "Sabiha Gökçen": [40.8986, 29.3092] };
+// Listedeki ilçe ve şehirlerin sabit konumu: yol mesafesi bunlardan ölçülür (yanlış yer bulunmasın diye)
+var SABIT = {"İstanbul Havalimanı":[41.2753,28.7519],"Sabiha Gökçen":[40.8986,29.3092],"Esenler Otogarı":[41.0403,28.8946],"İstanbul":[41.037,28.985],"Arnavutköy":[41.1845,28.7412],"Ataşehir":[40.9929,29.1135],"Avcılar":[40.9799,28.7217],"Bağcılar":[41.0345,28.8568],"Bahçelievler":[41.003,28.8658],"Bakırköy":[40.9783,28.8744],"Başakşehir":[41.1076,28.7951],"Bayrampaşa":[41.0346,28.9118],"Beşiktaş":[41.0428,29.0075],"Beykoz":[41.1343,29.092],"Beylikdüzü":[41.0038,28.6373],"Beyoğlu":[41.0284,28.9737],"Büyükçekmece":[41.0217,28.5798],"Esenler":[41.0376,28.8825],"Esenyurt":[41.0343,28.6801],"Eyüpsultan":[41.0478,28.9327],"Fatih":[41.0193,28.9479],"Gaziosmanpaşa":[41.0578,28.9122],"Güngören":[41.0253,28.8726],"Kadıköy":[40.9913,29.0246],"Kağıthane":[41.0797,28.9731],"Kartal":[40.8885,29.1859],"Küçükçekmece":[40.9919,28.7712],"Maltepe":[40.9248,29.1311],"Pendik":[40.8769,29.235],"Sancaktepe":[40.9905,29.2289],"Sarıyer":[41.1686,29.0573],"Silivri":[41.0742,28.2482],"Sultangazi":[41.1043,28.8614],"Şile":[41.1744,29.6125],"Şişli":[41.0638,28.9832],"Tuzla":[40.8162,29.3034],"Ümraniye":[41.0256,29.0963],"Üsküdar":[41.0265,29.0151],"Zeytinburnu":[40.9899,28.9037],"Çekmeköy":[41.0352,29.1739],"Sultanbeyli":[40.967,29.2671],"Çatalca":[41.1437,28.4605],"Bursa":[40.1826,29.0675],"Çayırova":[40.8105,29.3474],"Çerkezköy":[41.285,28.0],"Çınarcık":[40.6434,29.1193],"Çorlu":[41.1591,27.8041],"Darıca":[40.7914,29.3919],"Derince":[40.7543,29.8343],"Dilovası":[40.7756,29.5261],"Gebze":[40.8007,29.4318],"Gölcük":[40.7169,29.8196],"İzmit":[40.7721,29.9506],"Kapaklı":[41.3269,27.9762],"Karasu":[41.0941,30.6917],"Marmara Ereğlisi":[40.9694,27.955],"Sakarya":[40.7755,30.402],"Sapanca":[40.6931,30.2734],"Şarköy":[40.6149,27.1122],"Tekirdağ":[40.978,27.511],"Yalova":[40.655,29.277],"Ankara":[39.9208,32.854],"Bilecik":[40.142,29.979],"Bolu":[40.735,31.606],"Düzce":[40.84,31.16],"Edirne":[41.6759,26.5587],"Gemlik":[40.4302,29.1571],"Hendek":[40.7955,30.7453],"İzmir":[38.4193,27.1285],"Kırklareli":[41.735,27.225],"Körfez":[40.7608,29.7839],"Orhangazi":[40.4955,29.3108],"Antalya":[36.8866,30.703],"Konya":[37.8727,32.4924],"Ayvalık":[39.3181,26.6917],"Balıkesir":[39.648,27.882],"Karamürsel":[40.6913,29.6166],"Edremit":[39.5938,27.0157],"Kütahya":[39.42,29.98],"Ergene":[41.19,27.72],"Lüleburgaz":[41.4041,27.3555],"Kartepe":[40.7454,30.0113],"Afyonkarahisar":[38.757,30.54],"Biga":[40.227,27.2428],"Manisa":[38.614,27.43],"Akçakoca":[41.0882,31.124],"Akyazı":[40.6814,30.6246],"Alanya":[36.5444,31.9954],"Kırıkkale":[39.846,33.515],"Armutlu":[40.5196,28.828],"Aydın":[37.845,27.84],"Babaeski":[41.4303,27.0918],"Karacabey":[40.216,28.3591],"Bandırma":[40.3555,27.9698],"Keşan":[40.8549,26.6303],"Bodrum":[37.0344,27.4307],"Bozüyük":[39.9043,30.0373],"Çanakkale":[40.155,26.41],"İnegöl":[40.08,29.5097],"İznik":[40.4303,29.7224],"Denizli":[37.776,29.086],"Uşak":[38.68,29.41],"Eskişehir":[39.7744,30.5191],"Fethiye":[36.6221,29.1153],"Muğla":[37.215,28.363],"Kastamonu":[41.378,33.775],"Zonguldak":[41.456,31.798],"Gelibolu":[40.4054,26.6723],"Mudanya":[40.3753,28.8838],"Hayrabolu":[41.2147,27.1082],"İpsala":[40.9217,26.384],"Malkara":[40.8931,26.9024],"Kuşadası":[37.8632,27.2669],"Muratlı":[41.1699,27.5002],"Rize":[41.02,40.52],"Sinop":[42.026,35.155],"Uzunköprü":[41.2954,26.6904]};
 var GEO = {}, MESAFE = {}, SECIM = {}; // SECIM: kutuda haritadan secilen yer (kutu id -> yer)
 function zamanli(url, ms) { // cevap gelmezse ms sonra vazgec
   var c = window.AbortController ? new AbortController() : null, z = setTimeout(function () { if (c) c.abort(); }, ms || 6000);
@@ -911,7 +960,7 @@ function yerBul(on, alan) {
   var id = on + "_" + alan, v = $(id).value.trim();
   if (alan === "nereden" && KONUM[on]) { var k = KONUM[on].split(","); return Promise.resolve({ ad: "Konumunuz", alt: "", lat: +k[0], lon: +k[1] }); }
   if (secimVar(id)) return Promise.resolve(SECIM[id]);
-  var e = listedekiYer(v), q = e || v;
+  var e = norm(v) === "istanbul" ? "İstanbul" : listedekiYer(v), q = e || v;
   if (SABIT[e]) return Promise.resolve({ ad: e, alt: "", lat: SABIT[e][0], lon: SABIT[e][1] });
   return photonAra(q, 6).then(function (l) { return l.length ? l : nominatimAra(q); }).then(function (l) {
     if (!l.length) return null;
@@ -954,7 +1003,7 @@ function tahminEt(on) {
       if (!y[0] || !y[1]) throw 0;
       return yolKm(y[0], y[1]).then(function (km) {
         km = Math.max(1, Math.round(km));
-        t.r = [yerAdi(y[0]), yerAdi(y[1]), kmFiyat(km), 0, km];
+        t.r = km >= UZUN_SINIR ? [yerAdi(y[0]), yerAdi(y[1]), uzunFiyat(km), 0, km, 0, 1] : [yerAdi(y[0]), yerAdi(y[1]), kmFiyat(km), 0, km];
         t.durum = "tamam";
       });
     }).catch(function () { t.durum = "yok"; delete TBELLEK[k]; })
@@ -967,10 +1016,26 @@ function tahminIptal(on) { // yazi degisti ve henuz sorulmadiysa bosuna sorma
   if (t && !t.basladi && t.k !== anahtar(on)) { clearTimeout(TZAMAN[on]); delete TBELLEK[t.k]; TAHMIN[on] = null; }
 }
 // gosterilecek fiyat: listedeki fiyat, yoksa hesaplanmis olan
+// Listede fiyati olan ama uzun olabilecek yol (sehir disi ya da 1.900 TL ve ustu): yol olculur,
+// 90 km ve ustuyse liste yerine kilometre kurali gecerlidir. Olculemezse liste fiyati kalir.
+function uzunNokta(ad) { var s = SABIT[ad] || (IST[ad] ? SABIT["İstanbul"] : null); return s ? { lat: s[0], lon: s[1] } : null; }
+function uzunAday(r) {
+  if (!r || r[4] || !(disMi(r) || r[2] >= 1900)) return false;
+  if (IST[r[0]] && IST[r[1]]) return !!(SABIT[r[0]] && SABIT[r[1]]); // İstanbul içi: iki ucun da konumu belliyse
+  return !!(uzunNokta(r[0]) && uzunNokta(r[1]));
+}
+function uzunCevir(r, t) {
+  if (!t || t.durum !== "tamam" || !t.r || t.r[4] < UZUN_SINIR) return r;
+  // ölçülen yol, bilinen konumlara göre akla yatkın değilse (yanlış yer bulunmuşsa) liste fiyatı kalır
+  var A = uzunNokta(r[0]), B = uzunNokta(r[1]), kus = A && B ? kusUcusu(A, B) : 0, km = t.r[4];
+  if (!kus || km < kus * 0.9 - 60 || km > kus * 2.2 + 60) return r;
+  return [r[0], r[1], t.r[2], 0, km, r[5] || 0, 1];
+}
 function guzergah(on) {
   var r = rota(on), t = TAHMIN[on];
-  if (r) return r;
-  return t && t.k === anahtar(on) && t.durum === "tamam" ? t.r : null;
+  t = t && t.k === anahtar(on) ? t : null;
+  if (r) return uzunAday(r) ? uzunCevir(r, t) : r;
+  return t && t.durum === "tamam" ? t.r : null;
 }
 
 // --- yer onerileri (sitenin kendi listesi + haritadan yerler) ---
@@ -1122,14 +1187,14 @@ function rota(on) { // listedeki fiyat (haritadan secilen yerde sadece yerin ken
   if (secimVar(on + "_nereye")) b = SECIM[on + "_nereye"].ad;
   return fiyatBul(a, b);
 }
-function aracFiyat(arac, taban) { return Math.max(EN_AZ[arac] || 0, Math.round(taban * (1 + ARAC[arac]) * carpan() / 100) * 100); }
+function aracFiyat(arac, taban, r) { return Math.max(EN_AZ[arac] || 0, yuz(taban * (1 + ARAC[arac]) * carpan(r))); }
 var TICARI_YAZI = "Taksimetreye göre %" + TICARI_INDIRIM + " indirimli";
 // İstanbul dışı (şehirlerarası) güzergâh mı? Ücretli yol notu sadece bunlarda çıkar
 function disMi(r) { return !!(r && (r[5] || GENEL[r[0]] != null || GENEL[r[1]] != null || (r[4] && r[4] >= 60 && !(IST[r[0]] && IST[r[1]])))); }
 function aracListesi(r, haric) {
   return "<div class='liste'>" + [["🚗 Ekonomik binek", "Ekonomik Binek"], ["🚘 Üst segment", "Üst Segment Sedan"], ["🚙 Geniş araç (Doblo)", "Geniş Araç (Doblo)"], ["🚐 VIP minibüs (Vito)", "VIP Minibüs (Vito)"]]
     .filter(function (x) { return x[1] !== haric; })
-    .map(function (x) { return "<div><span>" + x[0] + "</span><b>" + tl(aracFiyat(x[1], r[2])) + "</b></div>"; }).join("") +
+    .map(function (x) { return "<div><span>" + x[0] + "</span><b>" + tl(aracFiyat(x[1], r[2], r)) + "</b></div>"; }).join("") +
     "<div><span>🚕 Ticari taksi</span><b class='kucuk'>" + TICARI_YAZI + "</b></div></div>";
 }
 
@@ -1154,6 +1219,15 @@ function guncelle(on) {
   if (a.length < 2 || b.length < 2) { kutu.hidden = true; return; }
   var r = rota(on);
   kutu.hidden = false;
+  if (uzunAday(r)) {
+    var tu = tahminEt(on);
+    if (tu.durum === "bekle") {
+      kutu.className = "fiyat bekle";
+      kutu.textContent = "⏳ Yol mesafesi ölçülüyor, fiyat hesaplanıyor…";
+      return;
+    }
+    r = uzunCevir(r, tu);
+  }
   // listede yoksa mesafeden hesapla (en az 3 harf yazilmissa ya da secilmisse)
   if (!r && (kutuHazir(on, "nereden") || norm(a).length >= 3) && (kutuHazir(on, "nereye") || norm(b).length >= 3)) {
     var t = tahminEt(on);
@@ -1174,18 +1248,24 @@ function guncelle(on) {
   if (on === "h" || arac) {
     kutu.innerHTML = "<small></small><b></b><small class='rota'></small>";
     kutu.firstChild.textContent = arac ? AD[arac] + " ücreti" : "Yolculuk ücreti";
-    kutu.querySelector("b").textContent = tl(arac ? aracFiyat(arac, r[2]) : saatli(r[2]));
+    kutu.querySelector("b").textContent = tl(arac ? aracFiyat(arac, r[2], r) : saatli(r[2], r));
     if (on === "h") kutu.insertAdjacentHTML("beforeend", "<small class='ara'>Araç seçerseniz ücretler:</small>" + aracListesi(r, "Ekonomik Binek"));
   } else {
     kutu.innerHTML = "<small>Araç seçin — ücretler</small>" + aracListesi(r) + "<small class='rota'></small>";
   }
   kutu.querySelector(".rota").textContent = r[4]
-    ? r[0] + " → " + r[1] + " · yaklaşık " + r[4] + " km, mesafeye göre" + saatYazi(r[2])
-    : r[0] + " ⇄ " + r[1] + saatYazi(r[2]);
+    ? r[0] + " → " + r[1] + " · yaklaşık " + r[4] + " km, mesafeye göre" + saatYazi(r[2], r)
+    : r[0] + " ⇄ " + r[1] + saatYazi(r[2], r);
   if (disMi(r)) {
     var not = document.createElement("small");
     not.className = "not"; not.textContent = UCRETLI_YOL;
     kutu.appendChild(not);
+  }
+  var genis = BUYUK_ILCE.filter(function (x) { var n = norm(x); return norm(a) === n || norm(b) === n; });
+  if (genis.length && !KONUM[on]) {
+    var gn = document.createElement("small");
+    gn.className = "not"; gn.textContent = "📍 " + genis.join(" ve ") + " geniş bir ilçe. Bu fiyat ilçe ortasına göredir; mahalleyi de yazarsanız fiyat netleşir.";
+    kutu.appendChild(gn);
   }
 }
 ["h", "a"].forEach(function (on) {
@@ -1237,9 +1317,9 @@ function fiyatSatiri(on) {
   if (arac && ARAC[arac] === null) return "💰 *Fiyat:* " + AD[arac] + " için teklif istiyorum";
   if (r) {
     var yer = " (" + r[0] + " – " + r[1] + (r[4] ? ", ~" + r[4] + " km, mesafeye göre" : "") + ")" + (disMi(r) ? "\nℹ️ _" + UCRETLI_YOL + "_" : "");
-    if (on === "h") return "💰 *Fiyat:* " + tl(saatli(r[2])) + yer;
-    if (arac) return "💰 *Fiyat:* " + tl(aracFiyat(arac, r[2])) + yer;
-    return "💰 *Fiyat:* Binek " + tl(aracFiyat("Ekonomik Binek", r[2])) + " · Üst segment/Doblo " + tl(aracFiyat("Üst Segment Sedan", r[2])) + " · VIP " + tl(aracFiyat("VIP Minibüs (Vito)", r[2])) + yer;
+    if (on === "h") return "💰 *Fiyat:* " + tl(saatli(r[2], r)) + yer;
+    if (arac) return "💰 *Fiyat:* " + tl(aracFiyat(arac, r[2], r)) + yer;
+    return "💰 *Fiyat:* Binek " + tl(aracFiyat("Ekonomik Binek", r[2], r)) + " · Üst segment/Doblo " + tl(aracFiyat("Üst Segment Sedan", r[2], r)) + " · VIP " + tl(aracFiyat("VIP Minibüs (Vito)", r[2], r)) + yer;
   }
   return a && b ? "💰 *Fiyat:* Fiyat bilgisi istiyorum" : "";
 }
