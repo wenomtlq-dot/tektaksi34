@@ -58,7 +58,7 @@ cevir();document.addEventListener('DOMContentLoaded',cevir);
 </script>`;
 
 /* ---- PostHog: ziyaret, Ara / WhatsApp tıklaması, reklamdan hızlı çıkış ve ekran kaydı (yazılan bilgiler gizli) ---- */
-const PH_ANAHTAR = ""; // PostHog proje anahtarı (phc_...). Boşsa PostHog hiç yüklenmez.
+const PH_ANAHTAR = "phc_kE5b8o8WAGeJGLd3aF3mpAWBmZqbogirLYojESPxBoqB"; // PostHog proje anahtarı (phc_...). Boşsa PostHog hiç yüklenmez.
 const PH_KOD = `<script id="tt-ph">
 (function(){try{
 var L=null,S=null;try{L=window.localStorage}catch(e){}try{S=window.sessionStorage}catch(e){}
