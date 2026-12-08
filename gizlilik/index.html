@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gizlilik ve Çerez Notu · tektaksi34</title>
+<meta name="description" content="tektaksi34 sitesinde hangi bilgilerin, ne için ve nasıl kullanıldığını anlatan kısa gizlilik ve çerez notu.">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#050a15">
+<link rel="icon" href="/icon-192.png">
+<style>
+:root{--c:#22e3f2;--c2:#12bccd;--bg:#050a15;--k2:#0b1424;--k3:#122039;--tx:#eaf6ff;--mut:#8ea3bf;--ln:#1d2c47}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(34,227,242,.12),transparent 60%),var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.w{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+.ust{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+.logo{font-weight:900;font-size:20px;letter-spacing:.02em;color:var(--tx);text-decoration:none}
+.logo span{color:var(--c)}
+.geri{color:var(--c);text-decoration:none;font-weight:700;font-size:14px;border:1px solid var(--ln);padding:8px 12px;border-radius:12px;background:rgba(11,20,36,.7)}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+.alt{color:var(--mut);margin:0 0 24px;font-size:14px}
+.kart{background:linear-gradient(180deg,rgba(18,32,57,.75),rgba(11,20,36,.75));border:1px solid var(--ln);border-radius:18px;padding:18px 18px 6px;margin-bottom:14px;position:relative;overflow:hidden}
+.kart::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--c),transparent)}
+h2{font-size:17px;margin:0 0 8px;color:var(--c)}
+p,li{color:#cfe2f3;margin:0 0 12px}
+ul{padding-left:20px;margin:0 0 12px}
+a{color:var(--c)}
+.tus{display:inline-block;margin-top:8px;border:0;border-radius:12px;padding:11px 16px;font:700 15px system-ui,sans-serif;cursor:pointer;background:linear-gradient(135deg,var(--c),var(--c2));color:#04121c}
+.tus.ikinci{background:transparent;color:var(--mut);border:1px solid var(--ln);margin-left:6px}
+#durum{color:var(--mut);font-size:14px;margin-top:10px;min-height:20px}
+footer{color:var(--mut);font-size:13px;text-align:center;margin-top:28px}
+footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="ust">
+    <a class="logo" href="/">tektaksi<span>34</span></a>
+    <a class="geri" href="/">← Ana sayfa</a>
+  </div>
+
+  <h1>Gizlilik ve Çerez Notu</h1>
+  <p class="alt">Kısa ve açık: sitemizde hangi bilgiyi, ne için kullanıyoruz.</p>
+
+  <div class="kart">
+    <h2>Ne kaydediyoruz?</h2>
+    <ul>
+      <li>Hangi sayfaların açıldığı, siteye nereden gelindiği (örneğin Google'dan) ve sitede ne kadar kalındığı.</li>
+      <li>"Ara" ve "WhatsApp" düğmelerine basılıp basılmadığı.</li>
+      <li>Siteyi kullanırken ekranın nasıl gezildiğini gösteren kayıt (sayfa kaydırma, tıklama).</li>
+    </ul>
+  </div>
+
+  <div class="kart">
+    <h2>Neyi kaydetmiyoruz?</h2>
+    <p>Kutulara yazdığınız ad, telefon, adres, not gibi bilgiler ekran kaydında gizlenir, kayda geçmez. Adınızı veya numaranızı bu kayıtlardan öğrenmeyiz.</p>
+  </div>
+
+  <div class="kart">
+    <h2>Ne için?</h2>
+    <p>Sadece siteyi daha kolay ve hızlı hale getirmek için. Bilgiler satılmaz, reklam için başkasıyla paylaşılmaz.</p>
+  </div>
+
+  <div class="kart">
+    <h2>Nerede tutuluyor?</h2>
+    <p>Ziyaret istatistikleri için PostHog hizmetini kullanıyoruz; veriler Avrupa Birliği'ndeki sunucularda tutulur. Bunun için tarayıcınıza küçük bir kayıt (çerez / yerel kayıt) bırakılır. Ayrıca Google reklamlarının sonucunu ölçmek için Google'ın ölçüm aracı kullanılır.</p>
+  </div>
+
+  <div class="kart">
+    <h2>İstemiyorsanız</h2>
+    <p>Aşağıdaki düğmeyle bu cihazda kaydı kapatabilirsiniz. Site aynı şekilde çalışmaya devam eder.</p>
+    <button class="tus" type="button" id="kapat">Kaydı kapat</button>
+    <button class="tus ikinci" type="button" id="ac">Tekrar aç</button>
+    <div id="durum"></div>
+  </div>
+
+  <div class="kart">
+    <h2>İletişim</h2>
+    <p>Sorunuz olursa: <a href="tel:+905542048253">0554 204 82 53</a></p>
+  </div>
+
+  <footer>© tektaksi34 · <a href="/">Ana sayfa</a> · <a href="/hizmet-bolgeleri/">Hizmet bölgeleri</a></footer>
+</div>
+<script>
+(function(){
+  var L=null;try{L=window.localStorage}catch(e){}
+  var d=document.getElementById("durum");
+  function yaz(){var v=null;try{v=L&&L.getItem("tt_izin")}catch(e){}d.textContent=v==="hayir"?"Bu cihazda kayıt kapalı.":"Bu cihazda kayıt açık.";}
+  document.getElementById("kapat").onclick=function(){try{L&&L.setItem("tt_izin","hayir")}catch(e){}try{window.posthog&&posthog.opt_out_capturing()}catch(e){}var k=document.getElementById("tt-cerez");if(k)k.hidden=true;yaz();};
+  document.getElementById("ac").onclick=function(){try{L&&L.setItem("tt_izin","evet")}catch(e){}try{window.posthog&&posthog.opt_in_capturing()}catch(e){}var k=document.getElementById("tt-cerez");if(k)k.hidden=true;yaz();};
+  yaz();
+})();
+</script>
+</body>
+</html>
