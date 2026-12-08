@@ -320,6 +320,15 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
 .mah a{display:inline-flex;align-items:center;gap:6px;background:var(--k2);border:1px solid var(--k3);color:#fff;padding:9px 12px;border-radius:12px;font-size:14px;font-weight:500;text-decoration:none}
 .mah a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--y);box-shadow:0 0 0 3px rgba(255,194,14,.2)}
 .mah a:active{background:var(--k3)}
+.ilc{margin-top:12px}
+.tum{margin-top:14px;background:var(--k2);border:1px solid var(--k3);border-radius:14px;padding:0 14px}
+.tum summary{cursor:pointer;list-style:none;padding:13px 0;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.tum summary::-webkit-details-marker{display:none}
+.tum summary::after{content:"+";margin-left:auto;color:var(--y);font-size:20px;font-weight:900}
+.tum[open] summary::after{content:"−"}
+.tum summary small{background:var(--k3);color:var(--y);font-size:12px;padding:2px 8px;border-radius:9px}
+.tml{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 14px}
+.tml span{font-size:13px;color:#e6e7ea;background:var(--k3);padding:5px 9px;border-radius:9px}
 .dg{margin-top:12px}
 .dg-b{font-size:13px;font-weight:700;color:var(--y);margin-bottom:7px;letter-spacing:.2px}
 .dgl{display:flex;flex-wrap:wrap;gap:6px}
@@ -339,8 +348,8 @@ footer a{color:#b8bcc5}
 .ara-kutu input::-webkit-search-cancel-button{display:none}
 .ara-kutu button{width:36px;height:36px;border-radius:50%;border:0;background:var(--k3);color:#fff;font-size:15px;cursor:pointer}
 .ara-kutu button[hidden]{display:none}
-.yaka{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.yaka button{border:1px solid var(--k3);background:var(--k2);color:#d8dae0;border-radius:12px;padding:9px 4px;font-weight:700;font-size:14px;cursor:pointer}
+.yaka{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.yaka button{border:1px solid var(--k3);background:var(--k2);color:#d8dae0;border-radius:12px;padding:9px 2px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
 .yaka button small{font-weight:500;color:var(--mut);margin-left:3px}
 .yaka button.on{background:var(--y);border-color:var(--y);color:#111}
 .yaka button.on small{color:#5c4a12}

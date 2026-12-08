@@ -5,6 +5,9 @@ import sys, os, re, json, html, datetime
 from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from veri import D, L, YAKA_AD, IST, SAW, de, den, nin, e, slug, tl, gorunen, fiyat_oku, hedefler, yuvarla
+from ekbolge import DIS as _DIS, tum_mahalle, dis_mahalle, dis_one, dis_baslik
+import urllib.request
+DIS = [d for d in _DIS if d["tt"]]  # tektaksi34 Bursa, Yalova, Düzce'ye gitmiyor
 
 KOK = sys.argv[1] if len(sys.argv) > 1 else "."
 SITE = "https://tektaksi34.com.tr"
@@ -28,6 +31,75 @@ def saat_detay(SAAT):
 SAAT_DETAY = saat_detay(SAAT)
 LEJ_DUS = -min([s['y'] for s in SAAT] or [0]); LEJ_CIK = max([s['y'] for s in SAAT] or [0])
 ANA = open(os.path.join(KOK, "index.html"), encoding="utf-8").read()
+SABIT = json.loads(re.search(r"var SABIT = (\{.*?\});", ANA).group(1))
+SABIT.setdefault("Saray", [41.4436, 27.9213]); SABIT.setdefault("Taksim", [41.0369, 28.9850])
+
+# ---- 90 km ve üstü: sitedeki kilometre kuralının aynısı (ana sayfa index.html ile birebir) ----
+UZUN_SINIR, UZUN_NOKTA = 90, [(40, 27.5), (250, 22), (350, 22), (500, 20), (1000, 18)]
+def uzun_birim(km):
+    N = UZUN_NOKTA
+    if km <= N[0][0]: return N[0][1]
+    for i in range(1, len(N)):
+        if km <= N[i][0]: return N[i - 1][1] + (N[i][1] - N[i - 1][1]) * (km - N[i - 1][0]) / (N[i][0] - N[i - 1][0])
+    return N[-1][1]
+def yuz(x): return int(round(x / 100 + 1e-9)) * 100
+def uzun_fiyat(km): return yuz(km * uzun_birim(km))
+def uzun_saatli(p, km, y):
+    """p uygun saat fiyatı; normal +%10, yoğun +%20, fark 50 km'den sonra azalır, 150 km'de biter"""
+    pay = max(0, min(1, (150 - km) / 100))
+    return yuz(p * (1 + (0.2 if y > 0 else 0.1 if y == 0 else 0) * pay))
+
+_MESAFE_DOSYA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mesafe.json")
+try: _MESAFE = json.load(open(_MESAFE_DOSYA, encoding="utf-8"))
+except Exception: _MESAFE = {}
+def yol_km(a, b):
+    """İki yer arası araba yolu (km), sitedeki ile aynı servisten; sonuç saklanır."""
+    if a not in SABIT or b not in SABIT: return 0
+    k = a + "|" + b if a < b else b + "|" + a
+    if k not in _MESAFE:
+        A, B = SABIT[a], SABIT[b]
+        km = 0
+        for kok in ("https://router.project-osrm.org/route/v1/driving/", "https://routing.openstreetmap.de/routed-car/route/v1/driving/"):
+            try:
+                j = json.load(urllib.request.urlopen(f"{kok}{A[1]},{A[0]};{B[1]},{B[0]}?overview=false", timeout=20))
+                km = round(j["routes"][0]["distance"] / 1000, 1); break
+            except Exception: pass
+        _MESAFE[k] = km
+        json.dump(_MESAFE, open(_MESAFE_DOSYA, "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
+    return _MESAFE[k]
+
+# Şehir dışı - İstanbul ilçesi fiyatları (90 km altı için liste fiyatı)
+def _dis_liste(metin):
+    P2, bolum = {}, ""
+    for s in metin.splitlines():
+        s = s.strip(); m = re.match(r"=+\s*(.*?)\s*=+$", s)
+        if m: bolum = m.group(1); continue
+        if not bolum.startswith("ŞEHİR DIŞI - İSTANBUL İLÇESİNDEN"): continue
+        m = re.match(r"^(.+?) - (.+?) (\d+)$", s)
+        if m: P2.setdefault((m.group(1), m.group(2)), int(m.group(3))); P2.setdefault((m.group(2), m.group(1)), int(m.group(3)))
+    return P2
+P_DIS = _dis_liste(open(os.path.join(KOK, "fiyatlar.txt"), encoding="utf-8").read())
+DIS_HEDEF = [IST, SAW, "Taksim", "Kadıköy", "Beşiktaş", "Esenler Otogarı", "Ataşehir", "Pendik", "Beylikdüzü", "Esenyurt", "Şişli", "Bakırköy"]
+
+def satir_uzun(kaynak, rows):
+    """Listedeki uzun yolları (1.900 TL ve üstü) ölç; 90 km ve üstüyse kilometre kuralı geçerli (sitedeki gibi)."""
+    out = []
+    for y, p in rows:
+        km = yol_km(kaynak, y) if p >= 1900 else 0
+        out.append((y, uzun_fiyat(km), km) if km >= UZUN_SINIR else (y, p, 0))
+    return out
+
+def dis_satirlar(d, adet=8):
+    ad, out = d["ad"], []
+    for y in DIS_HEDEF:
+        km = yol_km(ad, y)
+        if km >= UZUN_SINIR: out.append((y, uzun_fiyat(km), km))
+        else:
+            p = next((P_DIS[(a, y)] for a in [ad] + d.get("ilceler", []) + ["Adapazarı"] if (a, y) in P_DIS), None)
+            if p: out.append((y, p, 0))
+        if len(out) >= adet: break
+    return out
+
 WA_SVG = re.search(r'<a class="fab wa"[^>]*>(<svg.*?</svg>)', ANA, re.S).group(1)
 GTM = re.search(r"(<script async src=\"https://www.googletagmanager.com/gtm.js\?id=[^\"]+\"></script>\s*<script>.*?</script>)", ANA, re.S).group(1)
 ANA_CSS = re.search(r"<style>(.*?)</style>", ANA, re.S).group(1)
@@ -154,6 +226,8 @@ def diger_bolgeler(haric=None):
     for y in ("E", "A"):
         lk = "".join(f'<a href="/{slug(x[0])}/">{x[0]}</a>' for x in D if x[1] == y and x[0] != haric)
         out.append(f'<div class="dg"><div class="dg-b">{YAKA_AD[y]}</div><div class="dgl">{lk}</div></div>')
+    lk = "".join(f'<a href="/{slug(x["ad"])}/">{dis_baslik(x)}</a>' for x in DIS if x["ad"] != haric)
+    out.append(f'<div class="dg"><div class="dg-b">Şehir dışı</div><div class="dgl">{lk}</div></div>')
     return "".join(out)
 
 GIRIS = [
@@ -168,11 +242,16 @@ def ek_uyum(kelime, ek_a):
     if ek_a == "a": return kelime + e(kelime)
     return kelime
 
-def ilce_sayfa(i, ad, yaka, mah):
+def ilce_sayfa(i, ad, yaka, mah, d=None):
     kaynak, kaynak_ad = KAYNAK.get(ad, (ad, ad))
-    rows = hedefler(kaynak, P)
-    lm = L[ad]
-    ist = P.get((kaynak, IST)); saw = P.get((kaynak, SAW))
+    rows3 = dis_satirlar(d) if d else satir_uzun(kaynak, hedefler(kaynak, P))
+    rows = [(y, p) for y, p, km in rows3]
+    KM = {y: km for y, p, km in rows3}
+    lm = d["lm"] if d else L[ad]
+    il = d["il"] if d else "İstanbul"
+    ust_ad = dis_baslik(d) if d else ad
+    ist = dict(rows).get(IST); saw = dict(rows).get(SAW)
+    tum = dis_mahalle(d) if d else tum_mahalle(ad)
     iyi = [x for x in mah if x not in KARISIK]
     m1, m2 = iyi[0], iyi[-1]
     g = GIRIS[i % 3].format(ad=ad, de=de(ad), den=den(ad), nin=nin(ad), m1="{M1}", m2="{M2}")
@@ -183,9 +262,11 @@ def ilce_sayfa(i, ad, yaka, mah):
     fiyat_ozet = ", ".join(f"{gorunen(y).replace(' (IST)', '').replace(' (SAW)', '')} {tl(p)}" for y, p in rows[:2])
     if ad == "Adalar":
         aciklama = f"Adalar korsan taksi: Bostancı ve Kabataş iskelesinden sabit fiyatlı araç. {fiyat_ozet}. Vapur saatinize göre 7/24 WhatsApp'tan çağırın."
+    elif d:
+        aciklama = f"{ust_ad} korsan taksi: İstanbul'a, havalimanlarına ve şehirlerarası sabit fiyatlı araç. {fiyat_ozet}. {', '.join(mah[:3])} ve tüm {ad} mahalleleri, 7/24."
     else:
         aciklama = f"{ad} korsan taksi fiyatına sabit fiyatlı araç: {fiyat_ozet}. {', '.join(mah[:3])} ve tüm {ad}{nin(ad)} 7/24. WhatsApp'tan hemen çağırın."
-    baslik = f"{ad} Korsan Taksi – Sabit Fiyat, 7/24 | tektaksi34"
+    baslik = f"{ust_ad} Korsan Taksi – Sabit Fiyat, 7/24 | tektaksi34"
     yol = f"/{slug(ad)}/"
     nereden = kaynak_ad if ad == "Adalar" else ad
     wa_mesaj = hizli(nereden)
@@ -194,10 +275,12 @@ def ilce_sayfa(i, ad, yaka, mah):
     satir = []
     for y, p in rows:
         ik = IKON.get(y, "📍")
-        alt = "Havalimanı" if y in (IST, SAW) else ("Otogar" if y == "Esenler Otogarı" else "Şehir içi")
-        satir.append(f'<a class="satir" data-a="{H(kaynak)}" data-b="{H(y)}" data-p="{p}" data-ad="{H(nereden)}" href="{wa(hizli(nereden, gorunen(y), p))}">'
+        alt = "Havalimanı" if y in (IST, SAW) else ("Otogar" if y == "Esenler Otogarı" else "İstanbul" if d else "Şehir içi")
+        if KM.get(y): alt += f" · {round(KM[y])} km"
+        uz = f' data-u="{KM[y]}"' if KM.get(y) else ""
+        satir.append(f'<a class="satir" data-a="{H(kaynak)}" data-b="{H(y)}" data-p="{p}"{uz} data-ad="{H(nereden)}" href="{wa(hizli(nereden, gorunen(y), p))}">'
                      f'<span class="ik">{ik}</span><span class="ad">{H(gorunen(y))}<small>{alt}</small></span><b>{tl(p)}</b><span class="ok">›</span></a>')
-    ornek = rows[0] if rows else None
+    ornek = next(((y, p) for y, p, km in rows3 if not km), None)
     ornek_yazi = ""
     if ornek:
         dus = min(SAAT, key=lambda s: s["y"])["y"]; cik = max(SAAT, key=lambda s: s["y"])["y"]
@@ -210,13 +293,26 @@ def ilce_sayfa(i, ad, yaka, mah):
         yer_p = ("Büyükada, Heybeliada, Burgazada ve Kınalıada yolcularını vapur saatine göre Bostancı ve Kabataş iskelelerinden alıyoruz. "
                  "Vapur saatinizi ve kaç kişi olduğunuzu yazın, aracınız iskelede beklesin.")
     chips = "".join(f'<a href="{wa(hizli(f"{x}, {ad}"))}">{H(x)}</a>' for x in mah)
+    ilce_html = ""
+    if d and d.get("ilceler"):
+        ilce_html = f'<p class="sub ilc">{H(ad)} ilçeleri: ' + ", ".join(H(x) for x in d["ilceler"]) + ".</p>"
+    tum_html = (f'<details class="tum"{" open" if len(tum) <= 45 else ""}><summary>{H(ad)}{nin(ad)} bütün mahalleleri <small>{len(tum)}</small></summary>'
+                f'<div class="tml">' + "".join(f"<span>{H(x)}</span>" for x in tum) + "</div></details>") if tum else ""
+    if d:
+        yer_p = (f"{lm[0]}, {lm[1]} ve {lm[2]} çevresi dahil {ad}{nin(ad)} her mahallesinden alım yapıyoruz; İstanbul'a, havalimanlarına ve şehirlerarası "
+                 f"gidiyoruz. Konumunuzu WhatsApp'tan atmanız yeterli.")
 
     # SSS
     sss = []
+    def uzun_cevap(p, km):
+        n, yg = uzun_saatli(p, km, 0), uzun_saatli(p, km, 1)
+        s = f"Yol yaklaşık {round(km)} km. Gece 21:00-06:00 arası {tl(p)}"
+        s += f", gündüz {tl(n)}, yoğun saatte {tl(yg)}." if yg != p else "; yol uzun olduğu için her saatte aynı fiyat."
+        return s + " Otoyol ve köprü ücretleri fiyata dahil değildir."
     if ist: sss.append((f"{nereden}{den(nereden)} İstanbul Havalimanı'na taksi ne kadar?",
-                        f"Normal saatte {tl(ist)}. Saate göre {SAAT_DETAY} olur. Fiyat yolculuktan önce bellidir, yolda değişmez."))
+                        uzun_cevap(ist, KM[IST]) if KM.get(IST) else f"Normal saatte {tl(ist)}. Saate göre {SAAT_DETAY} olur. Fiyat yolculuktan önce bellidir, yolda değişmez."))
     if saw: sss.append((f"{nereden}{den(nereden)} Sabiha Gökçen'e taksi ne kadar?",
-                        f"Normal saatte {tl(saw)}. Uçuş saatinizi yazarsanız aracı ona göre ayarlarız; rezervasyonda uçuş numaranızı yazın, inişe göre geliriz."))
+                        (uzun_cevap(saw, KM[SAW]) + " ") if KM.get(SAW) else f"Normal saatte {tl(saw)}. Uçuş saatinizi yazarsanız aracı ona göre ayarlarız; rezervasyonda uçuş numaranızı yazın, inişe göre geliriz."))
     sss.append((f"{ad}{de(ad)} araç ne kadar sürede gelir?",
                 f"En yakın aracı hemen yönlendiriyoruz. Konumunuzu WhatsApp'tan atarsanız tahmini geliş süresini hemen yazarız. İsterseniz ana sayfadaki Araç Seç bölümünden 15 dakika ile 2 saat arası geliş zamanını kendiniz seçebilirsiniz."))
     sss.append((f"{ad} korsan taksi diye arıyorum, doğru yerde miyim?",
@@ -224,32 +320,33 @@ def ilce_sayfa(i, ad, yaka, mah):
     sss_html = "".join(f"<details><summary>{H(q)}</summary><p>{H(a)}</p></details>" for q, a in sss)
 
     ld = [
-        {"@context": "https://schema.org", "@type": "TaxiService", "name": f"tektaksi34 – {ad} Korsan Taksi",
+        {"@context": "https://schema.org", "@type": "TaxiService", "name": f"tektaksi34 – {ust_ad} Korsan Taksi",
          "description": aciklama, "url": SITE + yol, "telephone": "+905542048253",
-         "areaServed": {"@type": "Place", "name": f"{ad}, İstanbul"},
+         "areaServed": {"@type": "Place", "name": f"{ad}, {il}"},
          "provider": {"@type": "LocalBusiness", "name": "tektaksi34", "telephone": "+905542048253", "url": SITE + "/",
                       "image": SITE + "/og.png", "address": {"@type": "PostalAddress", "addressLocality": "İstanbul", "addressCountry": "TR"}}},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "tektaksi34", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": "Hizmet bölgeleri", "item": SITE + "/hizmet-bolgeleri/"},
-            {"@type": "ListItem", "position": 3, "name": f"{ad} Korsan Taksi", "item": SITE + yol}]},
+            {"@type": "ListItem", "position": 3, "name": f"{ust_ad} Korsan Taksi", "item": SITE + yol}]},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in sss]},
     ]
     ld_html = "\n".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)
 
     ozet = []
-    if ist: ozet.append(f'<div><small>✈️ IST</small><b data-a="{H(kaynak)}" data-b="{IST}" data-p="{ist}">{tl(ist)}</b></div>')
-    if saw: ozet.append(f'<div><small>✈️ SAW</small><b data-a="{H(kaynak)}" data-b="{SAW}" data-p="{saw}">{tl(saw)}</b></div>')
+    def ku(y): return f' data-u="{KM[y]}"' if KM.get(y) else ""
+    if ist: ozet.append(f'<div><small>✈️ IST</small><b data-a="{H(kaynak)}" data-b="{IST}" data-p="{ist}"{ku(IST)}>{tl(ist)}</b></div>')
+    if saw: ozet.append(f'<div><small>✈️ SAW</small><b data-a="{H(kaynak)}" data-b="{SAW}" data-p="{saw}"{ku(SAW)}>{tl(saw)}</b></div>')
     ozet.append('<div><small>🕒 Hizmet</small><b>7/24</b></div>')
 
     govde = f"""
 <div class="hero ilce">
   <img src="/img/hero.jpg" width="1200" height="720" alt="tektaksi34 araçları, {H(ad)} korsan taksi" fetchpriority="high">
   <div class="yazi">
-    <nav class="yol" aria-label="Konum"><a href="/">Ana sayfa</a><a href="/hizmet-bolgeleri/">Hizmet bölgeleri</a><span>{H(ad)}</span></nav>
+    <nav class="yol" aria-label="Konum"><a href="/">Ana sayfa</a><a href="/hizmet-bolgeleri/">Hizmet bölgeleri</a><span>{H(ust_ad)}</span></nav>
     <span class="canli"><i></i>7/24 açık · <span class="bantYazi">şu an normal saat</span></span>
-    <h1>{H(ad)} Korsan Taksi</h1>
+    <h1>{H(ust_ad)} Korsan Taksi</h1>
     <p>{H(g)}</p>
     <div class="cta">
       <a class="cagir wa" href="{wa(wa_mesaj)}">{WA_SVG} Hemen çağır</a>
@@ -267,6 +364,7 @@ def ilce_sayfa(i, ad, yaka, mah):
     <div class="ft-ust"><span>📍 {H(kaynak_ad)}</span><span class="bant bantYazi">şu an normal saat</span></div>
     {''.join(satir) if satir else '<div class="bos">Fiyatı WhatsApp\'tan hemen yazalım.</div>'}
   </div>
+  {'<p class="tablo-not">Otoyol ve köprü ücretleri fiyata dahil değildir. 90 km üstü yollarda fiyat kilometreye göredir.</p>' if any(KM.values()) else ''}
   <p class="tablo-not">Başka bir yere mi gideceksiniz? <a href="/#cagir">Nereden-nereye yazın, fiyatı anında görün →</a></p>
 </section>
 
@@ -284,6 +382,8 @@ def ilce_sayfa(i, ad, yaka, mah):
   <h2>{H(ad)}{de(ad)} nereden alıyoruz?</h2>
   <p class="sub">{H(yer_p)}</p>
   <div class="mah">{chips}</div>
+  {ilce_html}
+  {tum_html}
 </section>
 
 <section id="neden">
@@ -303,7 +403,7 @@ def ilce_sayfa(i, ad, yaka, mah):
 
 <section id="diger">
   <h2>Diğer bölgeler</h2>
-  <p class="sub">İstanbul'un 39 ilçesinin tamamında hizmet veriyoruz. <a href="/hizmet-bolgeleri/">Tüm bölgeler →</a></p>
+  <p class="sub">İstanbul'un 39 ilçesinin tamamında ve çevre şehirlerde hizmet veriyoruz. <a href="/hizmet-bolgeleri/">Tüm bölgeler →</a></p>
   {diger_bolgeler(ad)}
 </section>
 
@@ -327,8 +427,13 @@ def hub():
         if saw: f.append(f'<span>SAW <em data-a="{H(kaynak)}" data-b="{SAW}" data-p="{saw}">{tl(saw)}</em></span>')
         if not f: f.append("<span>İskeleden alım</span>")
         alt = YAKA_AD[yaka] + (" · iskeleden" if ad == "Adalar" else "")
-        ara = " ".join([ad] + mah + L[ad])
+        ara = " ".join([ad] + mah + L[ad] + tum_mahalle(ad))
         kartlar.append(f'<a class="bk" href="/{slug(ad)}/" data-yaka="{yaka}" data-ara="{H(ara)}"><b>{H(ad)}</b><small>{alt}</small><span class="f">{"".join(f)}</span><span class="ok">›</span></a>')
+    for d in DIS:
+        r = dict((y, p) for y, p, km in dis_satirlar(d, 2))
+        f = "".join(f'<span>{k} <em>{tl(r[y])}</em></span>' for k, y in (("IST", IST), ("SAW", SAW)) if y in r)
+        ara = " ".join([d["ad"], dis_baslik(d), d["il"]] + d.get("ilceler", []) + d["lm"] + dis_mahalle(d))
+        kartlar.append(f'<a class="bk" href="/{slug(d["ad"])}/" data-yaka="D" data-ara="{H(ara)}"><b>{H(dis_baslik(d))}</b><small>Şehir dışı · {H(d["il"])}</small><span class="f">{f}</span><span class="ok">›</span></a>')
     ld = [
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "tektaksi34", "item": SITE + "/"},
@@ -358,9 +463,10 @@ def hub():
       <button type="button" id="araSil" aria-label="Temizle" hidden>✕</button>
     </div>
     <div class="yaka" role="tablist">
-      <button type="button" class="on" data-y="">Tümü <small>39</small></button>
+      <button type="button" class="on" data-y="">Tümü <small>{39 + len(DIS)}</small></button>
       <button type="button" data-y="E">Avrupa <small>{sum(1 for x in D if x[1] == "E")}</small></button>
       <button type="button" data-y="A">Anadolu <small>{sum(1 for x in D if x[1] == "A")}</small></button>
+      <button type="button" data-y="D">Şehir dışı <small>{len(DIS)}</small></button>
     </div>
   </div>
   <p class="sub" id="araSonuc">İlçeye dokunun: o bölgenin fiyatları, mahalleleri ve saat saat fiyat farkı.</p>
@@ -439,6 +545,15 @@ EK_CSS = r"""
 .mah a{display:inline-flex;align-items:center;gap:6px;background:var(--k2);border:1px solid var(--k3);color:#fff;padding:9px 12px;border-radius:12px;font-size:14px;font-weight:500;text-decoration:none}
 .mah a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--y);box-shadow:0 0 0 3px rgba(255,194,14,.2)}
 .mah a:active{background:var(--k3)}
+.ilc{margin-top:12px}
+.tum{margin-top:14px;background:var(--k2);border:1px solid var(--k3);border-radius:14px;padding:0 14px}
+.tum summary{cursor:pointer;list-style:none;padding:13px 0;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.tum summary::-webkit-details-marker{display:none}
+.tum summary::after{content:"+";margin-left:auto;color:var(--y);font-size:20px;font-weight:900}
+.tum[open] summary::after{content:"−"}
+.tum summary small{background:var(--k3);color:var(--y);font-size:12px;padding:2px 8px;border-radius:9px}
+.tml{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 14px}
+.tml span{font-size:13px;color:#e6e7ea;background:var(--k3);padding:5px 9px;border-radius:9px}
 .dg{margin-top:12px}
 .dg-b{font-size:13px;font-weight:700;color:var(--y);margin-bottom:7px;letter-spacing:.2px}
 .dgl{display:flex;flex-wrap:wrap;gap:6px}
@@ -458,8 +573,8 @@ footer a{color:#b8bcc5}
 .ara-kutu input::-webkit-search-cancel-button{display:none}
 .ara-kutu button{width:36px;height:36px;border-radius:50%;border:0;background:var(--k3);color:#fff;font-size:15px;cursor:pointer}
 .ara-kutu button[hidden]{display:none}
-.yaka{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.yaka button{border:1px solid var(--k3);background:var(--k2);color:#d8dae0;border-radius:12px;padding:9px 4px;font-weight:700;font-size:14px;cursor:pointer}
+.yaka{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.yaka button{border:1px solid var(--k3);background:var(--k2);color:#d8dae0;border-radius:12px;padding:9px 2px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
 .yaka button small{font-weight:500;color:var(--mut);margin-left:3px}
 .yaka button.on{background:var(--y);border-color:var(--y);color:#111}
 .yaka button.on small{color:#5c4a12}
@@ -527,6 +642,7 @@ JS = r"""(function () {
   function bant() { var s = istSaat(), f = null; SAAT.forEach(function (x) { if (x.hs === s.hs && s.h >= x.a && s.h < x.b) f = x; }); return f; }
   function carpan(y) { return 1 + (y || 0) / 100; }
   function fiyat(p, y) { return Math.round(p * carpan(y) / 100) * 100; }
+  function uzun(p, km, y) { var pay = Math.max(0, Math.min(1, (150 - km) / 100)); return Math.round(p * (1 + (y > 0 ? 0.2 : y === 0 ? 0.1 : 0) * pay) / 100 + 1e-9) * 100; }
   function bantAd(y) { return y > 0 ? "yoğun saat" : y < 0 ? "en uygun saat" : "normal saat"; }
 
   function ciz(yeni) {
@@ -534,7 +650,7 @@ JS = r"""(function () {
     document.querySelectorAll(".bantYazi").forEach(function (el) { el.textContent = "şu an " + bantAd(y) + (y ? " (" + (y > 0 ? "+" : "−") + "%" + Math.abs(y) + ")" : ""); });
     document.querySelectorAll("[data-p]").forEach(function (el) {
       if (el.id === "ornek" || !el.getAttribute("data-p")) return;
-      var p = fiyat(+el.getAttribute("data-p"), y), hedef = el.querySelector("b") || el, yazi = tl(p);
+      var u = +el.getAttribute("data-u") || 0, p = u ? uzun(+el.getAttribute("data-p"), u, y) : fiyat(+el.getAttribute("data-p"), y), hedef = el.querySelector("b") || el, yazi = tl(p);
       if (hedef.textContent !== yazi) { hedef.textContent = yazi; if (yeni) { hedef.classList.remove("yeni"); void hedef.offsetWidth; hedef.classList.add("yeni"); } }
       if (el.tagName === "A" && el.classList.contains("satir")) el.href = wa(hizli(el.getAttribute("data-ad"), gorunen(el.getAttribute("data-b")), p));
     });
@@ -599,6 +715,7 @@ JS = r"""(function () {
     var L = listeOku(t), degisti = false;
     if (L.S.length) SAAT = L.S;
     document.querySelectorAll("[data-a][data-b]").forEach(function (el) {
+      if (el.getAttribute("data-u")) return;
       var k = el.getAttribute("data-a") + "|" + el.getAttribute("data-b");
       if (k in L.P && String(L.P[k]) !== el.getAttribute("data-p")) { el.setAttribute("data-p", L.P[k]); degisti = true; }
     });
@@ -621,7 +738,7 @@ JS = r"""(function () {
         b.innerHTML = i > -1 ? esc(ad.slice(0, i)) + "<mark>" + esc(ad.slice(i, i + q.length)) + "</mark>" + esc(ad.slice(i + q.length)) : esc(ad);
         var alt = k.querySelector("small"), es = "";
         if (q && i < 0) { k.getAttribute("data-ara").split(" ").some(function (w) { if (norm(w).indexOf(q) > -1) { es = w; return true; } }); }
-        alt.textContent = es ? "📍 " + es + " · " + (k.getAttribute("data-yaka") === "E" ? "Avrupa" : "Anadolu") : k._alt;
+        alt.textContent = es ? "📍 " + es + " · " + ({ E: "Avrupa", A: "Anadolu", D: "Şehir dışı" }[k.getAttribute("data-yaka")] || "") : k._alt;
       });
       $("bosSonuc").hidden = n > 0;
       $("araSonuc").textContent = q || yaka ? n + " bölge bulundu" : "İlçeye dokunun: o bölgenin fiyatları, mahalleleri ve saat saat fiyat farkı.";
@@ -649,12 +766,14 @@ def calistir():
     yaz(os.path.join(KOK, "hizmet-bolgeleri", "index.html"), hub())
     for i, (ad, yaka, mah) in enumerate(D):
         yaz(os.path.join(KOK, slug(ad), "index.html"), ilce_sayfa(i, ad, yaka, mah))
+    for j, d in enumerate(DIS):
+        yaz(os.path.join(KOK, slug(d["ad"]), "index.html"), ilce_sayfa(j, d["ad"], "D", dis_one(d), d))
     # site haritası
-    url = [(SITE + "/", "1.0"), (SITE + "/hizmet-bolgeleri/", "0.8")] + [(f"{SITE}/{slug(x[0])}/", "0.7") for x in D]
+    url = [(SITE + "/", "1.0"), (SITE + "/hizmet-bolgeleri/", "0.8")] + [(f"{SITE}/{slug(x[0])}/", "0.7") for x in D] + [(f"{SITE}/{slug(x['ad'])}/", "0.6") for x in DIS]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"  <url><loc>{u}</loc><lastmod>{BUGUN}</lastmod><changefreq>weekly</changefreq><priority>{p}</priority></url>\n" for u, p in url) + "</urlset>\n"
     yaz(os.path.join(KOK, "sitemap.xml"), sm)
-    print("tamam:", 1 + len(D), "sayfa")
+    print("tamam:", 1 + len(D) + len(DIS), "sayfa")
 
 if __name__ == "__main__":
     calistir()

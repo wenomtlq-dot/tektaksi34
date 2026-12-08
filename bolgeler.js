@@ -45,6 +45,7 @@
   function bant() { var s = istSaat(), f = null; SAAT.forEach(function (x) { if (x.hs === s.hs && s.h >= x.a && s.h < x.b) f = x; }); return f; }
   function carpan(y) { return 1 + (y || 0) / 100; }
   function fiyat(p, y) { return Math.round(p * carpan(y) / 100) * 100; }
+  function uzun(p, km, y) { var pay = Math.max(0, Math.min(1, (150 - km) / 100)); return Math.round(p * (1 + (y > 0 ? 0.2 : y === 0 ? 0.1 : 0) * pay) / 100 + 1e-9) * 100; }
   function bantAd(y) { return y > 0 ? "yoğun saat" : y < 0 ? "en uygun saat" : "normal saat"; }
 
   function ciz(yeni) {
@@ -52,7 +53,7 @@
     document.querySelectorAll(".bantYazi").forEach(function (el) { el.textContent = "şu an " + bantAd(y) + (y ? " (" + (y > 0 ? "+" : "−") + "%" + Math.abs(y) + ")" : ""); });
     document.querySelectorAll("[data-p]").forEach(function (el) {
       if (el.id === "ornek" || !el.getAttribute("data-p")) return;
-      var p = fiyat(+el.getAttribute("data-p"), y), hedef = el.querySelector("b") || el, yazi = tl(p);
+      var u = +el.getAttribute("data-u") || 0, p = u ? uzun(+el.getAttribute("data-p"), u, y) : fiyat(+el.getAttribute("data-p"), y), hedef = el.querySelector("b") || el, yazi = tl(p);
       if (hedef.textContent !== yazi) { hedef.textContent = yazi; if (yeni) { hedef.classList.remove("yeni"); void hedef.offsetWidth; hedef.classList.add("yeni"); } }
       if (el.tagName === "A" && el.classList.contains("satir")) el.href = wa(hizli(el.getAttribute("data-ad"), gorunen(el.getAttribute("data-b")), p));
     });
@@ -117,6 +118,7 @@
     var L = listeOku(t), degisti = false;
     if (L.S.length) SAAT = L.S;
     document.querySelectorAll("[data-a][data-b]").forEach(function (el) {
+      if (el.getAttribute("data-u")) return;
       var k = el.getAttribute("data-a") + "|" + el.getAttribute("data-b");
       if (k in L.P && String(L.P[k]) !== el.getAttribute("data-p")) { el.setAttribute("data-p", L.P[k]); degisti = true; }
     });
@@ -139,7 +141,7 @@
         b.innerHTML = i > -1 ? esc(ad.slice(0, i)) + "<mark>" + esc(ad.slice(i, i + q.length)) + "</mark>" + esc(ad.slice(i + q.length)) : esc(ad);
         var alt = k.querySelector("small"), es = "";
         if (q && i < 0) { k.getAttribute("data-ara").split(" ").some(function (w) { if (norm(w).indexOf(q) > -1) { es = w; return true; } }); }
-        alt.textContent = es ? "📍 " + es + " · " + (k.getAttribute("data-yaka") === "E" ? "Avrupa" : "Anadolu") : k._alt;
+        alt.textContent = es ? "📍 " + es + " · " + ({ E: "Avrupa", A: "Anadolu", D: "Şehir dışı" }[k.getAttribute("data-yaka")] || "") : k._alt;
       });
       $("bosSonuc").hidden = n > 0;
       $("araSonuc").textContent = q || yaka ? n + " bölge bulundu" : "İlçeye dokunun: o bölgenin fiyatları, mahalleleri ve saat saat fiyat farkı.";
