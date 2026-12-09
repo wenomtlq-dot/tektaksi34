@@ -347,7 +347,10 @@ function ciz(){M.innerHTML='';balon(ILK,'a');G.forEach(function(x){balon(x.t,x.r
 function ac(){P.classList.add('acik');document.body.classList.add('ttp-acik');document.documentElement.style.overflow='hidden';if(!acildi){acildi=true;ciz();ph('Panel açıldı')}setTimeout(function(){T.focus()},60);}
 function kapa(){P.classList.remove('acik');document.body.classList.remove('ttp-acik');document.documentElement.style.overflow='';}
 var MI=$('ttp-mini');var LS=S;
-function miniGoster(v){MI.classList.toggle('gizli',!v);document.body.classList.toggle('ttp-mini-var',!!v);}
+var FAB=document.querySelector('.fab'),FAB_H=FAB?FAB.getAttribute('href'):null;
+function miniGoster(v){MI.classList.toggle('gizli',!v);document.body.classList.toggle('ttp-mini-var',!!v);
+if(FAB){if(v){if(FAB_H)FAB.setAttribute('href',FAB_H);}else{FAB.setAttribute('href','#canli-destek');FAB.removeAttribute('target');FAB.setAttribute('aria-label','Canlı destek');}}}
+if(FAB)FAB.addEventListener('click',function(e){if(!MI.classList.contains('gizli'))return;e.preventDefault();e.stopPropagation();miniGoster(true);try{LS&&LS.removeItem('ttp_kucuk')}catch(x){}ph('Canlı destek tekrar açıldı');});
 var kapali=false;try{kapali=LS&&LS.getItem('ttp_kucuk')==='1'}catch(e){}miniGoster(!kapali);
 MI.querySelector('.kucult').onclick=function(e){e.stopPropagation();miniGoster(false);try{LS&&LS.setItem('ttp_kucuk','1')}catch(x){}ph('Canlı destek küçültüldü');};
 MI.onclick=function(e){var c=e.target.closest&&e.target.closest('.cip span');ac();if(c){gonder({'Havalimanı transferi':'Havalimanı transferi istiyorum','Şehir içi fiyat':'Şehir içi bir yolculuk için fiyat almak istiyorum','Şehirlerarası':'Şehirlerarası transfer için fiyat almak istiyorum'}[c.textContent]);}};MI.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();ac()}};$('ttp-x').onclick=kapa;
