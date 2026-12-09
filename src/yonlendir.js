@@ -10,7 +10,7 @@ import { Masa, sohbet, islerApi, islerEkrani, PANEL } from "./asistan.js";
 import { fiyatHesapla } from "./fiyat.js";
 export { Masa };
 // Konuşma paneli herkese açık mı? false iken sadece ?deneme=1 ile açılan tarayıcıda görünür.
-const PANEL_HERKES = false;
+const PANEL_HERKES = true;
 
 const ANA = "tektaksi34.com.tr";
 const ANAHTAR = "a1lsvp5g0i4vqtau1p";
