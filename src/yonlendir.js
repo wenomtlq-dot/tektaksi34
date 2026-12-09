@@ -381,7 +381,7 @@ export default {
     if (res.status !== 200 || tip.indexOf("text/html") < 0) return res;
     const deneme = url.searchParams.get("deneme");
     const cerez = request.headers.get("cookie") || "";
-    const panelAcik = !!env.ASISTAN_ANAHTAR && deneme !== "0" && (PANEL_HERKES || deneme === "1" || /(^|;\s*)tt_deneme=1/.test(cerez));
+    const panelAcik = deneme !== "0" && ((PANEL_HERKES && !!env.ASISTAN_ANAHTAR) || deneme === "1" || /(^|;\s*)tt_deneme=1/.test(cerez));
     const ph = PH_ANAHTAR && /^phc_[A-Za-z0-9]{20,80}$/.test(PH_ANAHTAR) ? PH_KOD.replace("__PH__", PH_ANAHTAR) : "";
     const cikti = new HTMLRewriter()
       .on("body", { element(e) { e.append(WA_SAAT + IZCI + ph + (panelAcik ? PANEL : ""), { html: true }); } })
