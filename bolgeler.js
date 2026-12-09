@@ -44,7 +44,19 @@
   }
   function bant() { var s = istSaat(), f = null; SAAT.forEach(function (x) { if (x.hs === s.hs && s.h >= x.a && s.h < x.b) f = x; }); return f; }
   function carpan(y) { return 1 + (y || 0) / 100; }
-  function fiyat(p, y) { return Math.round(p * carpan(y) / 100) * 100; }
+  /* YÖN KURALI (09.12.2026, hafta içi): sabah 06-10 şehre doğru, akşam 16-21 şehirden dışarı yoğun; zam en fazla 600 TL */
+  var BOLGE = {"Esenyurt":["E",3],"Beylikdüzü":["E",3],"Büyükçekmece":["E",3],"Avcılar":["E",3],"Başakşehir":["E",3],"Arnavutköy":["E",3],"Silivri":["E",3],"Çatalca":["E",3],"İstanbul Havalimanı":["E",3],"Bağcılar":["E",2],"Küçükçekmece":["E",2],"Bahçelievler":["E",2],"Esenler":["E",2],"Güngören":["E",2],"Bakırköy":["E",2],"Gaziosmanpaşa":["E",2],"Bayrampaşa":["E",2],"Sultangazi":["E",2],"Eyüpsultan":["E",2],"Fatih":["E",1],"Zeytinburnu":["E",1],"Beyoğlu":["E",1],"Şişli":["E",1],"Beşiktaş":["E",1],"Kağıthane":["E",1],"Sarıyer":["E",1],"Sultanbeyli":["A",3],"Pendik":["A",3],"Tuzla":["A",3],"Sancaktepe":["A",3],"Çekmeköy":["A",3],"Şile":["A",3],"Beykoz":["A",3],"Sabiha Gökçen":["A",3],"Gebze":["A",3],"Darıca":["A",3],"Çayırova":["A",3],"Dilovası":["A",3],"Ümraniye":["A",2],"Maltepe":["A",2],"Kartal":["A",2],"Ataşehir":["A",2],"Kadıköy":["A",1],"Üsküdar":["A",1]}, YER_IL = { "Taksim": "Beyoğlu", "Esenler Otogarı": "Esenler" };
+  function il(a) { return BOLGE[a] ? a : YER_IL[a] || ""; }
+  function yonEkSaat(a, b, h, hs) {
+    if (hs) return 0;
+    var sabah = h >= 6 && h < 10, aksam = h >= 16 && h < 21, o = BOLGE[il(a)], d = BOLGE[il(b)];
+    if ((!sabah && !aksam) || !o || !d) return 0;
+    if (o[0] !== d[0]) return 20;
+    var f = sabah ? o[1] - d[1] : d[1] - o[1];
+    return f >= 2 ? 50 : f === 1 ? 30 : (f === 0 && o[1] <= 2) ? 10 : 0;
+  }
+  function yonEk(a, b) { var s = istSaat(); return yonEkSaat(a, b, s.h, s.hs); }
+  function fiyat(p, y, ek) { return Math.round(Math.min(p * carpan((y || 0) + (ek || 0)), p + 600) / 100) * 100; }
   function uzun(p, km, y) { var pay = Math.max(0, Math.min(1, (150 - km) / 100)); return Math.round(p * (1 + (y > 0 ? 0.2 : y === 0 ? 0.1 : 0) * pay) / 100 + 1e-9) * 100; }
   function bantAd(y) { return y > 0 ? "yoğun saat" : y < 0 ? "en uygun saat" : "normal saat"; }
 
@@ -53,16 +65,17 @@
     document.querySelectorAll(".bantYazi").forEach(function (el) { el.textContent = "şu an " + bantAd(y) + (y ? " (" + (y > 0 ? "+" : "−") + "%" + Math.abs(y) + ")" : ""); });
     document.querySelectorAll("[data-p]").forEach(function (el) {
       if (el.id === "ornek" || !el.getAttribute("data-p")) return;
-      var u = +el.getAttribute("data-u") || 0, p = u ? uzun(+el.getAttribute("data-p"), u, y) : fiyat(+el.getAttribute("data-p"), y), hedef = el.querySelector("b") || el, yazi = tl(p);
+      var u = +el.getAttribute("data-u") || 0, p = u ? uzun(+el.getAttribute("data-p"), u, y) : fiyat(+el.getAttribute("data-p"), y, yonEk(el.getAttribute("data-a"), el.getAttribute("data-b"))), hedef = el.querySelector("b") || el, yazi = tl(p);
       if (hedef.textContent !== yazi) { hedef.textContent = yazi; if (yeni) { hedef.classList.remove("yeni"); void hedef.offsetWidth; hedef.classList.add("yeni"); } }
       if (el.tagName === "A" && el.classList.contains("satir")) el.href = wa(hizli(el.getAttribute("data-ad"), gorunen(el.getAttribute("data-b")), p));
     });
     var o = $("ornek");
     if (o && o.getAttribute("data-p")) {
       var b = +o.getAttribute("data-p"), ys = SAAT.map(function (x) { return x.y; }), en = Math.min.apply(null, ys), ec = Math.max.apply(null, ys);
-      o.innerHTML = "Örnek: " + esc(o.getAttribute("data-ad")) + " → " + esc(gorunen(o.getAttribute("data-b"))) +
-        " en uygun saatte <b>" + tl(fiyat(b, en)) + "</b>, normal saatte <b>" + tl(fiyat(b, 0)) + "</b>, yoğun saatte <b>" + tl(fiyat(b, ec)) + "</b>." +
-        " Şu an: <b>" + tl(fiyat(b, y)) + "</b>";
+      var oa = o.getAttribute("data-a"), ob = o.getAttribute("data-b"), yk = Math.max(yonEkSaat(oa, ob, 7, false), yonEkSaat(oa, ob, 17, false), ec);
+      o.innerHTML = "Örnek: " + esc(o.getAttribute("data-ad")) + " → " + esc(gorunen(ob)) +
+        " en uygun saatte <b>" + tl(fiyat(b, en)) + "</b>, normal saatte <b>" + tl(fiyat(b, 0)) + "</b>, yoğun saatte <b>" + tl(fiyat(b, 0, yk)) + "</b>." +
+        " Şu an: <b>" + tl(fiyat(b, y, yonEk(oa, ob))) + "</b>";
     }
     serit();
   }

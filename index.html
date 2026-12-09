@@ -731,23 +731,68 @@ function istSaat(z) { // Istanbul saati ve hafta sonu mu
 // 90 km alti: liste fiyati NORMAL saattir; uygun %10 dusuk, yogun %10 yuksek.
 // 90 km ve ustu (r[6] = 1): fiyat UYGUN saattir; normal +%10, yogun +%20, ama bu fark
 // 50 km'den sonra kayarak azalir ve 150 km'de biter: pay = (150 - km) / 100.
+// 09.12.2026: hafta ici yogun saatte zam sadece trafigin yogun oldugu YONE gelir (YON KURALI, asagida).
+// Hafta sonu eski duzen: 06-09 ve 16-21 +%10. Gece 21-06 her gun %10 dusuk.
 function saatFark(z) {
-  var h = istSaat(z).h;
-  return { y: (h >= 21 || h < 6) ? -10 : (h >= 9 && h < 16) ? 0 : 10, a: h };
+  var s = istSaat(z), h = s.h;
+  return { y: (h >= 21 || h < 6) ? -10 : !s.hs ? 0 : (h >= 9 && h < 16) ? 0 : 10, a: h, hs: s.hs };
 }
 function uzunPay(km) { return Math.max(0, Math.min(1, (150 - km) / 100)); }
+
+// --- YON KURALI (hafta ici, 90 km alti): sabah 06-10 sehre dogru, aksam 16-21 sehirden disari yogun ---
+// Bolge: [yaka E=Avrupa A=Anadolu, halka 3=dis 2=orta 1=merkez]
+var BOLGE = {"Esenyurt":["E",3],"Beylikdüzü":["E",3],"Büyükçekmece":["E",3],"Avcılar":["E",3],"Başakşehir":["E",3],"Arnavutköy":["E",3],"Silivri":["E",3],"Çatalca":["E",3],"İstanbul Havalimanı":["E",3],"Bağcılar":["E",2],"Küçükçekmece":["E",2],"Bahçelievler":["E",2],"Esenler":["E",2],"Güngören":["E",2],"Bakırköy":["E",2],"Gaziosmanpaşa":["E",2],"Bayrampaşa":["E",2],"Sultangazi":["E",2],"Eyüpsultan":["E",2],"Fatih":["E",1],"Zeytinburnu":["E",1],"Beyoğlu":["E",1],"Şişli":["E",1],"Beşiktaş":["E",1],"Kağıthane":["E",1],"Sarıyer":["E",1],"Sultanbeyli":["A",3],"Pendik":["A",3],"Tuzla":["A",3],"Sancaktepe":["A",3],"Çekmeköy":["A",3],"Şile":["A",3],"Beykoz":["A",3],"Sabiha Gökçen":["A",3],"Gebze":["A",3],"Darıca":["A",3],"Çayırova":["A",3],"Dilovası":["A",3],"Ümraniye":["A",2],"Maltepe":["A",2],"Kartal":["A",2],"Ataşehir":["A",2],"Kadıköy":["A",1],"Üsküdar":["A",1]};
+var SEMT_IL = {"Acarkent":"Beykoz","Acıbadem":"Üsküdar","Adnan Kahveci":"Beylikdüzü","Akatlar":"Beşiktaş","Akevler":"Esenyurt","Aksaray":"Fatih","Akçaburgaz":"Esenyurt","Alemdağ":"Çekmeköy","Alibeyköy":"Eyüpsultan","Alkent 2000":"Büyükçekmece","Altunizade":"Üsküdar","Altıntepsi":"Bayrampaşa","Altınşehir":"Ümraniye","Ambarlı":"Avcılar","Ardıçlı":"Esenyurt","Armağanevler":"Ümraniye","Ataköy":"Bakırköy","Atalar":"Kartal","Ayazağa":"Sarıyer","Aydınlı":"Tuzla","Aydıntepe":"Tuzla","Ağva":"Şile","Bahçeköy":"Sarıyer","Bahçeşehir":"Başakşehir","Balat":"Fatih","Balmumcu":"Beşiktaş","Baltalimanı":"Sarıyer","Bağlarçeşme":"Esenyurt","Başıbüyük":"Maltepe","Bebek":"Beşiktaş","Beyazıt":"Fatih","Beykent":"Büyükçekmece","Beylerbeyi":"Üsküdar","Bolluca":"Arnavutköy","Bomonti":"Şişli","Bostancı":"Kadıköy","Bulgurlu":"Üsküdar","Caddebostan":"Kadıköy","Cankurtaran":"Fatih","Cebeci":"Sultangazi","Celaliye":"Büyükçekmece","Cennet":"Küçükçekmece","Cerrahpaşa":"Fatih","Cevahir":"Şişli","Cevizli":"Maltepe","Cevizlibağ":"Zeytinburnu","Cihangir":"Beyoğlu","Davutpaşa":"Esenler","Demirkapı":"Bağcılar","Denizköşkler":"Avcılar","Dereağzı":"Beylikdüzü","Değirmenköy":"Silivri","Dolapdere":"Beyoğlu","Dudullu":"Ümraniye","Edirnekapı":"Fatih","Eminönü":"Fatih","Emirgan":"Sarıyer","Erenköy":"Kadıköy","Esatpaşa":"Ataşehir","Esenkent":"Maltepe","Esenler Otogarı":"Esenler","Esenyalı":"Pendik","Etiler":"Beşiktaş","Fenerbahçe":"Kadıköy","Feneryolu":"Kadıköy","Ferhatpaşa":"Ataşehir","Feriköy":"Şişli","Fikirtepe":"Kadıköy","Firuzköy":"Avcılar","Florya":"Bakırköy","Forum İstanbul":"Bayrampaşa","Fulya":"Şişli","Fındıkzade":"Fatih","Galata":"Beyoğlu","Gayrettepe":"Beşiktaş","Gazi":"Sultangazi","Göktürk":"Eyüpsultan","Göztepe":"Kadıköy","Gülsuyu":"Maltepe","Gültepe":"Kağıthane","Gümüşpala":"Avcılar","Gümüşyaka":"Silivri","Güneşli":"Bağcılar","Gürpınar":"Beylikdüzü","Güvercintepe":"Başakşehir","Güzelce":"Büyükçekmece","Güzeltepe":"Eyüpsultan","Güzelyalı":"Pendik","Habipler":"Sultangazi","Hadımköy":"Arnavutköy","Halkalı":"Küçükçekmece","Haramidere":"Esenyurt","Haraççı":"Arnavutköy","Harbiye":"Şişli","Harem":"Üsküdar","Hasanpaşa":"Kadıköy","Haseki":"Fatih","Hasköy":"Beyoğlu","Haznedar":"Güngören","Ihlamurkuyu":"Ümraniye","Kalamış":"Kadıköy","Kamiloba":"Büyükçekmece","Kanarya":"Küçükçekmece","Kanlıca":"Beykoz","Karadeniz":"Gaziosmanpaşa","Karagümrük":"Fatih","Karaköy":"Beyoğlu","Karayolları":"Gaziosmanpaşa","Kasımpaşa":"Beyoğlu","Kavacık":"Beykoz","Kavaklı":"Beylikdüzü","Kayaşehir":"Başakşehir","Kaynarca":"Pendik","Kayışdağı":"Ataşehir","Kemerburgaz":"Eyüpsultan","Kilyos":"Sarıyer","Kirazlı":"Bağcılar","Kireçburnu":"Sarıyer","Kocamustafapaşa":"Fatih","Kocasinan":"Bahçelievler","Kozyatağı":"Kadıköy","Koşuyolu":"Kadıköy","Kumburgaz":"Büyükçekmece","Kumkapı":"Fatih","Kurtköy":"Pendik","Kurtuluş":"Şişli","Kuruçeşme":"Beşiktaş","Kuzguncuk":"Üsküdar","Kuştepe":"Şişli","Küçükbakkalköy":"Ataşehir","Küçükköy":"Gaziosmanpaşa","Küçükyalı":"Maltepe","Kıraç":"Esenyurt","Kısıklı":"Üsküdar","Laleli":"Fatih","Levent":"Beşiktaş","Mahmutbey":"Bağcılar","Marmara Park":"Esenyurt","Maslak":"Sarıyer","Mecidiyeköy":"Şişli","Mehterçeşme":"Esenyurt","Merdivenköy":"Kadıköy","Merter":"Güngören","Mimaroba":"Büyükçekmece","Mimarsinan":"Büyükçekmece","Nişantaşı":"Şişli","Nurtepe":"Kağıthane","Okmeydanı":"Şişli","Orhanlı":"Tuzla","Ortaköy":"Beşiktaş","Osmanbey":"Şişli","Paşabahçe":"Beykoz","Piyalepaşa":"Beyoğlu","Polonezköy":"Beykoz","Poyrazköy":"Beykoz","Rami":"Eyüpsultan","Riva":"Beykoz","Rumelikavağı":"Sarıyer","Saadetdere":"Esenyurt","Samandıra":"Sancaktepe","Samatya":"Fatih","Sarıgazi":"Sancaktepe","Sefaköy":"Küçükçekmece","Selimpaşa":"Silivri","Seyrantepe":"Kağıthane","Sinanoba":"Büyükçekmece","Sirkeci":"Fatih","Soğanlı":"Bahçelievler","Soğanlık":"Kartal","Suadiye":"Kadıköy","Sultanahmet":"Fatih","Sultançiftliği":"Sultangazi","Sütlüce":"Beyoğlu","Taksim":"Beyoğlu","Talatpaşa":"Esenyurt","Tarabya":"Sarıyer","Tarlabaşı":"Beyoğlu","Tayakadın":"Arnavutköy","Taşdelen":"Çekmeköy","Taşoluk":"Arnavutköy","Tepecik":"Büyükçekmece","Tepeören":"Tuzla","Tepeüstü":"Ümraniye","Teşvikiye":"Şişli","Topkapı":"Fatih","Topselvi":"Kartal","Topçular":"Eyüpsultan","Tozkoparan":"Güngören","Ulus":"Beşiktaş","Unkapanı":"Fatih","Uskumruköy":"Sarıyer","Vatan":"Fatih","Velibaba":"Pendik","Yakacık":"Kartal","Yakuplu":"Beylikdüzü","Yamanevler":"Ümraniye","Yenibosna":"Bahçelievler","Yenidoğan":"Sancaktepe","Yenikapı":"Fatih","Yenisahra":"Ataşehir","Yeşilkent":"Esenyurt","Yeşilköy":"Bakırköy","Yeşilova":"Küçükçekmece","Yeşilpınar":"Eyüpsultan","Yeşilyurt":"Bakırköy","Yıldıztabya":"Gaziosmanpaşa","Zekeriyaköy":"Sarıyer","Zincirlikuyu":"Beşiktaş","Ziya Gökalp":"Başakşehir","Zümrütevler":"Maltepe","Çakmak":"Ümraniye","Çamlıca":"Üsküdar","Çamçeşme":"Pendik","Çapa":"Fatih","Çağlayan":"Kağıthane","Çeliktepe":"Kağıthane","Çengelköy":"Üsküdar","Çobançeşme":"Bahçelievler","Çubuklu":"Beykoz","Ünalan":"Üsküdar","İdealtepe":"Maltepe","İkitelli":"Başakşehir","İmrahor":"Arnavutköy","İncirli":"Bakırköy","İsmetpaşa":"Sultangazi","İstinye":"Sarıyer","İçerenköy":"Ataşehir","İçmeler":"Tuzla","Şahintepe":"Başakşehir","Şerifali":"Ümraniye","Şifa":"Tuzla","Şirinevler":"Bahçelievler","Şişhane":"Beyoğlu","Moda":"Kadıköy","Söğütlüçeşme":"Kadıköy","Nispetiye":"Beşiktaş"}; // listedeki semt -> ilcesi
+var YON_TAVAN = 600;    // yon zammi hicbir yolda 600 TL'yi gecmez
+function ilceAdi(ad) { return BOLGE[ad] ? ad : SEMT_IL[ad] || ""; }
+function enYakinIlce(lat, lon) { // koordinattan en yakin ilce (bolge tablosundaki)
+  var en = "", ek = 1e9;
+  Object.keys(BOLGE).forEach(function (k) { var s = SABIT[k]; if (!s) return; var d = kusUcusu({ lat: lat, lon: lon }, { lat: s[0], lon: s[1] }); if (d < ek) { ek = d; en = k; } });
+  return ek < 25 ? en : "";
+}
+function yonEk(r, z) { // yuzde olarak yon zammi (0 = yok)
+  if (!r || r[6] || (r[4] && r[4] >= UZUN_SINIR)) return 0;
+  var s = istSaat(z), h = s.h, o = BOLGE[r[7]], d = BOLGE[r[8]];
+  if (s.hs || !o || !d) return 0;
+  var sabah = h >= 6 && h < 10, aksam = h >= 16 && h < 21;
+  if (!sabah && !aksam) return 0;
+  if (o[0] !== d[0]) return 20; // Bogaz gecisi
+  var fark = sabah ? o[1] - d[1] : d[1] - o[1]; // + ise yogun yonde
+  if (fark >= 2) return 50;
+  if (fark === 1) return 30;
+  if (fark === 0 && o[1] <= 2) return 10; // ayni bolge (orta/merkez); dis-dis arasi zam yok
+  return 0;
+}
 function carpan(r) {
   var y = saatFark().y;
   if (r && r[6]) return 1 + (y > 0 ? 0.20 : y === 0 ? 0.10 : 0) * uzunPay(r[4]);
-  return 1 + y / 100;
+  return 1 + (y + yonEk(r)) / 100;
 }
+function zamli(p, r) { var x = p * carpan(r); return Math.min(x, p + YON_TAVAN); }
 function yuz(x) { return Math.round(x / 100 + 1e-9) * 100; }
-function saatli(p, r) { return Math.max(EN_AZ["Ekonomik Binek"], yuz(p * carpan(r))); }
+function saatli(p, r) { return Math.max(EN_AZ["Ekonomik Binek"], yuz(zamli(p, r))); }
 function saatYazi(p, r) { // sadece fiyat gercekten degistiyse yazar
   var y = saatFark().y, s = saatli(p, r);
   if (s === p) return "";
   if (s < p) return " · 🌙 uygun saat fiyatı";
+  if (yonEk(r) > 0) return " · 🚦 yoğun saat, trafiğin yoğun olduğu yön";
   return y > 0 ? " · 🚦 yoğun saat fiyatı" : " · gündüz fiyatı";
+}
+// listedeki guzergaha yon bilgisi ekle: r[7] = nereden ilcesi, r[8] = nereye ilcesi
+function yonEkle(r, a) {
+  if (!r || r[7] != null) return r;
+  var A = eslesme(a || ""), ters = (A[r[1]] || 0) > (A[r[0]] || 0);
+  var x = r.slice(); x[7] = ilceAdi(ters ? r[1] : r[0]); x[8] = ilceAdi(ters ? r[0] : r[1]);
+  return x;
+}
+// km ile hesaplananlara Bogaz gecisi ve merkez ucu eklemesi
+var KM_KOPRU = 150, KM_MERKEZ = 50;
+function kmEk(o, d) {
+  var A = BOLGE[o], B = BOLGE[d], ek = 0;
+  if (A && B && A[0] !== B[0]) ek += KM_KOPRU;
+  if (A && A[1] === 1) ek += KM_MERKEZ;
+  if (B && B[1] === 1) ek += KM_MERKEZ;
+  return ek;
 }
 
 // --- 90 km ve ustu: kilometre fiyati kayarak duser (sicrama yok), sonuc 100 TL'ye yuvarlanir ---
@@ -766,17 +811,8 @@ function uzunFiyat(km) { return yuz(km * uzunBirim(km)); }
 // "fiyat": o km'ye kadar sabit ucret. "km": o araliktaki her km icin eklenen ucret (kademeli).
 // Tolga'nin tarifesi (10 Kasim) %10-15 zamli, yuvarlak rakamlarla. Sonuc 100 TL'ye yuvarlanir.
 // Or: 20 km = 400 + 7 x 45 + 5 x 40 = 915 -> 900 TL ; 40 km = 1.115 + 10 x 34 + 5 x 30 = 1.605 -> 1.600 TL
-var KM_VARSAYILAN = [
-  { kadar: 8, fiyat: 400 },   // 8 km'ye kadar 400 TL (350 + %14)
-  { kadar: 15, km: 45 },      // 8-15 km arasi her km 45 TL (40 + %12,5)
-  { kadar: 25, km: 40 },      // 15-25 km: 40 TL (35 + %14)
-  { kadar: 35, km: 34 },      // 25-35 km: 34 TL (30 + %13)
-  { kadar: 50, km: 30 },      // 35-50 km: 30 TL (27 + %11)
-  { kadar: 100, km: 28 },     // 50-100 km: 28 TL (25 + %12)
-  { kadar: 200, km: 26 },     // 100-200 km: 26 TL (23 + %13)
-  { kadar: 400, km: 24 },     // 200-400 km: 24 TL (21 + %14)
-  { kadar: 1000, km: 22 },    // 400-1000 km: 22 TL (20 + %10)
-  { kadar: 1e9, km: 21 }      // 1000 km ustu: 21 TL (19 + %10,5)
+var KM_VARSAYILAN = [ // 09.12.2026: ilanlardan ölçüldü (fiyatlar.txt "KM TARİFESİ" varsa o geçerli)
+  { kadar: 8, fiyat: 600 }, { kadar: 20, km: 11 }, { kadar: 40, km: 22 }, { kadar: 60, km: 20 }, { kadar: 120, km: 22 }, { kadar: 1e9, km: 24 }
 ];
 var KM_TARIFE = KM_VARSAYILAN;
 function kmFiyat(km) {
@@ -1003,7 +1039,8 @@ function tahminEt(on) {
       if (!y[0] || !y[1]) throw 0;
       return yolKm(y[0], y[1]).then(function (km) {
         km = Math.max(1, Math.round(km));
-        t.r = km >= UZUN_SINIR ? [yerAdi(y[0]), yerAdi(y[1]), uzunFiyat(km), 0, km, 0, 1] : [yerAdi(y[0]), yerAdi(y[1]), kmFiyat(km), 0, km];
+        var o = enYakinIlce(y[0].lat, y[0].lon), d = enYakinIlce(y[1].lat, y[1].lon);
+        t.r = km >= UZUN_SINIR ? [yerAdi(y[0]), yerAdi(y[1]), uzunFiyat(km), 0, km, 0, 1] : [yerAdi(y[0]), yerAdi(y[1]), yuz(kmFiyat(km) + kmEk(o, d)), 0, km, 0, 0, o, d];
         t.durum = "tamam";
       });
     }).catch(function () { t.durum = "yok"; delete TBELLEK[k]; })
@@ -1185,9 +1222,9 @@ function rota(on) { // listedeki fiyat (haritadan secilen yerde sadece yerin ken
   if (KONUM[on] || a.length < 2 || b.length < 2) return null;
   if (secimVar(on + "_nereden")) a = SECIM[on + "_nereden"].ad;
   if (secimVar(on + "_nereye")) b = SECIM[on + "_nereye"].ad;
-  return fiyatBul(a, b);
+  return yonEkle(fiyatBul(a, b), a);
 }
-function aracFiyat(arac, taban, r) { return Math.max(EN_AZ[arac] || 0, yuz(taban * (1 + ARAC[arac]) * carpan(r))); }
+function aracFiyat(arac, taban, r) { return Math.max(EN_AZ[arac] || 0, yuz(zamli(taban, r) * (1 + ARAC[arac]))); }
 var TICARI_YAZI = "Taksimetreye göre %" + TICARI_INDIRIM + " indirimli";
 // İstanbul dışı (şehirlerarası) güzergâh mı? Ücretli yol notu sadece bunlarda çıkar
 function disMi(r) { return !!(r && (r[5] || GENEL[r[0]] != null || GENEL[r[1]] != null || (r[4] && r[4] >= 60 && !(IST[r[0]] && IST[r[1]])))); }

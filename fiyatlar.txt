@@ -1,849 +1,1002 @@
-FİYAT LİSTESİ (İstanbul ve şehir dışı) - 04.12.2026
-Hesap: güzergâhın gruplardaki ilanları alınır; artıdan (+) sonraki rakam alınmaz (1000+200 → 1000). Vito, minibüs, doblo / geniş araç, gidiş-dönüş, uğramalı ve beklemeli ilanlar hiç sayılmaz
-(alt satıra yazılmış "VİTO" da dahil; sonu görünmeyen yarım ilan metinleri kullanılmadı). Güzergâhın ortadaki fiyatının %15 altı ile %15 üstü arasındaki ilanların ORTALAMASI + %20, 100 TL'ye yuvarlanır;
-daha pahalı ve çok ucuz (uç) ilanlar sayılmaz. Kaynak: 15278 ilan (14.11 - 04.12.2026). İlçe arası en az 5, şehir dışı en az 3 ilan; azsa aşağıdaki KM TARİFESİ kullanılır. Semtin kendi en az 3 ilanı (ya da birbirine yakın 2 ilanı) yoksa ilçesinin fiyatı yazılır.
-Km tarifesiyle hesaplananlarda: Boğaz geçişi (Avrupa - Anadolu, 35 km altı) +200 TL eklidir (bu km tarifesi sadece 90 km altındaki yollar içindir). Fiyat iki yönde de geçerli. Vito, minibüs, doblo / geniş araç, gidiş-dönüş, uğramalı ve beklemeli işler bu fiyata dahil değildir.
-Aşağıdaki fiyatlar NORMAL saat (09:00-16:00) fiyatıdır. Uygun saatte (21:00-06:00) %10 düşük, yoğun saatte (06:00-09:00 ve 16:00-21:00) %10 yüksektir; sonra 100 TL'ye yuvarlanır.
+FİYAT LİSTESİ (İstanbul ve şehir dışı) - 09.12.2026
+Hesap (09.12.2026): grup ilanlarından (17.308 ilan, 9.11 - 9.12.2026). Vito/minibüs olduğu yazılmamış uç ilanlar ayıklandı: güzergâhın ortadaki fiyatının 1,6 katından, ya da aynı güzergâhta aynı saat dilimindeki fiyatın 1,35 katından pahalı ilanlar sayılmaz (yazılı Vito, minibüs, doblo, gidiş-dönüş, uğramalı, beklemeli ilanlar zaten sayılmaz).
+Güzergâhın TABAN fiyatı: ortadaki fiyatın %15 altı-üstü arasındaki ilanlarda en sık verilen fiyat (açıkça öndeyse; değilse bu ilanların ortalaması, hangisi düşükse). Müşteri fiyatı = taban + %15, 100 TL'ye yuvarlanır (en az taban + 100 TL). İlçe arası en az 5 ilan; azsa KM TARİFESİ kullanılır. Yeni veride 5 ilanı olmayan ilçe çiftlerinde 04.12 listesindeki fiyat kalır. Semtler: ilçe fiyatı yazılanlar yeni ilçe fiyatını aldı; kendi fiyatı olanlar ilçe fiyatındaki değişim oranında güncellendi. Şehir dışı bölümleri 04.12 listesindendir.
+Km tarifesiyle hesaplananlarda: Boğaz geçişi (Avrupa - Anadolu) +150 TL, merkez ilçelere (Fatih, Zeytinburnu, Beyoğlu, Şişli, Beşiktaş, Kağıthane, Kadıköy, Üsküdar) giden ya da oradan gelen her uç için +50 TL eklenir (bu km tarifesi sadece 90 km altındaki yollar içindir). Vito, minibüs, doblo / geniş araç, gidiş-dönüş, uğramalı ve beklemeli işler bu fiyata dahil değildir.
+Aşağıdaki fiyatlar NORMAL saat fiyatıdır. Gece (21:00-06:00) %10 düşüktür. Hafta sonu: 06:00-09:00 ve 16:00-21:00 %10 yüksektir.
+YÖN KURALI (hafta içi, 90 km altı; 09.12.2026): Trafik sabah şehre doğru, akşam şehirden dışarı doğru yoğundur. Bölgeler — Avrupa DIŞ: Esenyurt, Beylikdüzü, Büyükçekmece, Avcılar, Başakşehir, Arnavutköy, Silivri, Çatalca, İstanbul Havalimanı; Avrupa ORTA: Bağcılar, Küçükçekmece, Bahçelievler, Esenler, Güngören, Bakırköy, Gaziosmanpaşa, Bayrampaşa, Sultangazi, Eyüpsultan; Avrupa MERKEZ: Fatih, Zeytinburnu, Beyoğlu, Şişli, Beşiktaş, Kağıthane, Sarıyer; Anadolu DIŞ: Sultanbeyli, Pendik, Tuzla, Sancaktepe, Çekmeköy, Şile, Beykoz, Sabiha Gökçen, Gebze, Darıca, Çayırova, Dilovası; Anadolu ORTA: Ümraniye, Maltepe, Kartal, Ataşehir; Anadolu MERKEZ: Kadıköy, Üsküdar.
+Sabah 06:00-10:00: dıştan merkeze +%50, dıştan ortaya ya da ortadan merkeze +%30, aynı bölge içinde (orta ya da merkez) +%10, ters yönde (şehirden dışarı) ve dış-dış arası (havalimanı dahil) zam yok. Akşam 16:00-21:00 aynı kural ters yönde: merkezden dışa +%50, merkezden ortaya ya da ortadan dışa +%30, aynı bölge (orta/merkez) +%10, şehre doğru zam yok. Boğaz geçişi (Avrupa - Anadolu) sabah ve akşam iki yönde +%20. Bu zam hiçbir yolda 600 TL'yi geçmez. 10:00-16:00 liste fiyatı, 21:00-06:00 %10 düşük. 90 km ve üstü yollarda bu kural uygulanmaz (kendi kilometre kuralı geçerli).
 90 KM VE ÜSTÜ YOLLAR (07.12.2026): liste fiyatı yerine kilometre kuralı geçerlidir. Fiyat = yol km x kilometre fiyatı; kilometre fiyatı kayarak düşer: 40 km 27,5 TL, 250 km 22 TL, 350 km 22 TL, 500 km 20 TL, 1000 km ve üstü 18 TL (aradaki mesafeler orantıyla). Bu, uygun saat fiyatıdır; normal saatte %10, yoğun saatte %20 fazlasının (150 - km) / 100 kadarı eklenir, 150 km ve üstünde saat farkı yoktur. Sonuç 100 TL'ye yuvarlanır. Otoyol ve köprü ücretleri fiyata dahil değildir.
 Geniş ilçelerde (Silivri, Çatalca, Arnavutköy, Büyükçekmece, Esenyurt, Beylikdüzü, Başakşehir, Eyüpsultan, Sarıyer, Beykoz, Şile, Pendik, Tuzla) mahalle sorulur; söylenmezse ilçe ortası fiyatı tek fiyat olarak verilir.
 
-===== SAAT FARKI (% - 07.12.2026: liste fiyatı NORMAL saattir; uygun saat %10 düşük, yoğun saat %10 yüksek) =====
+===== SAAT FARKI (% - 09.12.2026: liste fiyatı NORMAL saattir; hafta içi yoğun saatte zam YÖN KURALI ile yalnız trafiğin yoğun olduğu yöne gelir) =====
 hafta içi 00-06 -10
-hafta içi 06-09 +10
-hafta içi 09-16 +0
-hafta içi 16-21 +10
-hafta içi 21-23 -10
-hafta içi 23-24 -10
+hafta içi 06-10 +0
+hafta içi 10-16 +0
+hafta içi 16-21 +0
+hafta içi 21-24 -10
 hafta sonu 00-06 -10
 hafta sonu 06-09 +10
 hafta sonu 09-16 +0
 hafta sonu 16-21 +10
-hafta sonu 21-23 -10
-hafta sonu 23-24 -10
+hafta sonu 21-24 -10
 
-===== KM TARİFESİ (yol mesafesine göre - 26.11.2026) =====
-(Kademeli: her km kendi aralığının fiyatından sayılır. Sonra saat farkı eklenir, 100 TL'ye yuvarlanır.)
+===== KM TARİFESİ (yol mesafesine göre - 09.12.2026; ilanlardan ölçüldü) =====
+(Kademeli: her km kendi aralığının fiyatından sayılır. Boğaz geçişi ve merkez ucu eklemesi üstteki açıklamada. Sonra saat farkı eklenir, 100 TL'ye yuvarlanır.)
 0-8 km 600
-8-20 km km başı 18
-20-60 km km başı 24
-60-120 km km başı 20
+8-20 km km başı 11
+20-40 km km başı 22
+40-60 km km başı 20
+60-120 km km başı 22
 120-200 km km başı 24
-200-400 km km başı 30
-400-1000 km km başı 22
-1000 km üstü km başı 20
 
-===== İLÇE - İLÇE (535 güzergâh) =====
-İstanbul Havalimanı - Arnavutköy 900
-İstanbul Havalimanı - Ataşehir 1600
-İstanbul Havalimanı - Avcılar 1400
-İstanbul Havalimanı - Bağcılar 1400
-İstanbul Havalimanı - Bahçelievler 1400
-İstanbul Havalimanı - Bakırköy 1500
-İstanbul Havalimanı - Başakşehir 1400
-İstanbul Havalimanı - Bayrampaşa 1400
-İstanbul Havalimanı - Beşiktaş 1500
-İstanbul Havalimanı - Beykoz 1700
-İstanbul Havalimanı - Beylikdüzü 1500
-İstanbul Havalimanı - Beyoğlu 1500
-İstanbul Havalimanı - Büyükçekmece 1700
-İstanbul Havalimanı - Esenler 1400
-İstanbul Havalimanı - Esenler Otogarı 1500
-İstanbul Havalimanı - Esenyurt 1500
-İstanbul Havalimanı - Eyüpsultan 1400
-İstanbul Havalimanı - Fatih 1500
-İstanbul Havalimanı - Gaziosmanpaşa 1400
-İstanbul Havalimanı - Güngören 1400
-İstanbul Havalimanı - Kadıköy 1700
-İstanbul Havalimanı - Kağıthane 1300
-İstanbul Havalimanı - Kartal 2000
-İstanbul Havalimanı - Küçükçekmece 1400
-İstanbul Havalimanı - Maltepe 1800
-İstanbul Havalimanı - Pendik 2200
-İstanbul Havalimanı - Sabiha Gökçen 2500
-İstanbul Havalimanı - Sancaktepe 1900
-İstanbul Havalimanı - Sarıyer 1400
-İstanbul Havalimanı - Silivri 1900
-İstanbul Havalimanı - Sultangazi 1200
-İstanbul Havalimanı - Şile 2700
-İstanbul Havalimanı - Şişli 1400
-İstanbul Havalimanı - Tuzla 2200
-İstanbul Havalimanı - Ümraniye 1700
-İstanbul Havalimanı - Üsküdar 1800
-İstanbul Havalimanı - Zeytinburnu 1400
-Sabiha Gökçen - Arnavutköy 2400
-Sabiha Gökçen - Ataşehir 1000
-Sabiha Gökçen - Avcılar 2100
-Sabiha Gökçen - Bağcılar 1700
-Sabiha Gökçen - Bahçelievler 1800
-Sabiha Gökçen - Bakırköy 1800
-Sabiha Gökçen - Başakşehir 2000
-Sabiha Gökçen - Bayrampaşa 1600
-Sabiha Gökçen - Beşiktaş 1500
-Sabiha Gökçen - Beykoz 1500
-Sabiha Gökçen - Beylikdüzü 2300
-Sabiha Gökçen - Beyoğlu 1600
-Sabiha Gökçen - Büyükçekmece 2400
-Sabiha Gökçen - Çekmeköy 1000
-Sabiha Gökçen - Esenler 1800
-Sabiha Gökçen - Esenyurt 2200
-Sabiha Gökçen - Eyüpsultan 1500
-Sabiha Gökçen - Fatih 1800
-Sabiha Gökçen - Gaziosmanpaşa 1600
-Sabiha Gökçen - Kadıköy 1100
-Sabiha Gökçen - Kağıthane 1500
-Sabiha Gökçen - Kartal 800
-Sabiha Gökçen - Küçükçekmece 1900
-Sabiha Gökçen - Maltepe 900
-Sabiha Gökçen - Pendik 700
-Sabiha Gökçen - Sancaktepe 800
-Sabiha Gökçen - Sarıyer 1700
-Sabiha Gökçen - Sultanbeyli 700
-Sabiha Gökçen - Şile 2700
-Sabiha Gökçen - Şişli 1500
-Sabiha Gökçen - Tuzla 800
-Sabiha Gökçen - Ümraniye 1100
-Sabiha Gökçen - Üsküdar 1300
-Sabiha Gökçen - Zeytinburnu 1700
-Esenler Otogarı - Arnavutköy 1100
-Esenler Otogarı - Avcılar 900
-Esenler Otogarı - Bağcılar 600
-Esenler Otogarı - Bahçelievler 600
-Esenler Otogarı - Başakşehir 700
-Esenler Otogarı - Beşiktaş 800
-Esenler Otogarı - Beylikdüzü 1000
-Esenler Otogarı - Büyükçekmece 1200
-Esenler Otogarı - Esenyurt 900
-Esenler Otogarı - Küçükçekmece 700
-Esenler Otogarı - Sultangazi 600
-Esenler Otogarı - Şişli 700
-Arnavutköy - Ataşehir 1600
-Arnavutköy - Avcılar 1000
-Arnavutköy - Bağcılar 900
-Arnavutköy - Bahçelievler 1000
-Arnavutköy - Başakşehir 800
+===== İLÇE - İLÇE (692 güzergâh) =====
+Arnavutköy - Ataşehir 1400
+Arnavutköy - Avcılar 900
+Arnavutköy - Bahçelievler 900
 Arnavutköy - Bayrampaşa 900
-Arnavutköy - Beylikdüzü 1000
-Arnavutköy - Beyoğlu 1100
-Arnavutköy - Büyükçekmece 1100
-Arnavutköy - Çatalca 1300
-Arnavutköy - Esenler 900
+Arnavutköy - Bağcılar 800
+Arnavutköy - Başakşehir 700
+Arnavutköy - Beylikdüzü 900
+Arnavutköy - Beyoğlu 1300
+Arnavutköy - Beşiktaş 1100
+Arnavutköy - Büyükçekmece 1000
+Arnavutköy - Çatalca 1200
+Arnavutköy - Çekmeköy 900
+Arnavutköy - Esenler 1100
+Arnavutköy - Esenler Otogarı 1100
 Arnavutköy - Esenyurt 900
-Arnavutköy - Fatih 1200
-Arnavutköy - Gaziosmanpaşa 900
-Arnavutköy - Küçükçekmece 1100
-Arnavutköy - Pendik 1900
-Arnavutköy - Sarıyer 1200
-Arnavutköy - Sultangazi 800
-Arnavutköy - Şişli 1200
-Arnavutköy - Ümraniye 1600
-Ataşehir - Bağcılar 1300
+Arnavutköy - Eyüpsultan 1200
+Arnavutköy - Fatih 1000
+Arnavutköy - Gaziosmanpaşa 800
+Arnavutköy - Güngören 1100
+Arnavutköy - İstanbul Havalimanı 900
+Arnavutköy - Küçükçekmece 900
+Arnavutköy - Pendik 1800
+Arnavutköy - Sabiha Gökçen 2400
+Arnavutköy - Sarıyer 1400
+Arnavutköy - Şişli 1000
+Arnavutköy - Sultanbeyli 2400
+Arnavutköy - Sultangazi 700
+Arnavutköy - Tuzla 2600
+Arnavutköy - Ümraniye 1400
+Arnavutköy - Zeytinburnu 1200
+Ataşehir - Avcılar 1500
 Ataşehir - Bahçelievler 1200
-Ataşehir - Başakşehir 1500
-Ataşehir - Bayrampaşa 1200
-Ataşehir - Beşiktaş 900
+Ataşehir - Bakırköy 1200
+Ataşehir - Bayrampaşa 1100
+Ataşehir - Bağcılar 1200
+Ataşehir - Başakşehir 1400
 Ataşehir - Beykoz 800
-Ataşehir - Beylikdüzü 1800
-Ataşehir - Beyoğlu 1000
+Ataşehir - Beylikdüzü 1700
+Ataşehir - Beyoğlu 900
+Ataşehir - Beşiktaş 900
+Ataşehir - Çayırova 1100
 Ataşehir - Çekmeköy 700
-Ataşehir - Esenler 1000
-Ataşehir - Esenyurt 1600
-Ataşehir - Fatih 1100
+Ataşehir - Darıca 1100
+Ataşehir - Esenler 1100
+Ataşehir - Esenyurt 1500
+Ataşehir - Fatih 1000
+Ataşehir - Gebze 1200
+Ataşehir - İstanbul Havalimanı 1500
 Ataşehir - Kadıköy 600
-Ataşehir - Kağıthane 900
 Ataşehir - Kartal 700
-Ataşehir - Küçükçekmece 1400
+Ataşehir - Kağıthane 900
+Ataşehir - Küçükçekmece 1200
 Ataşehir - Maltepe 600
 Ataşehir - Pendik 800
+Ataşehir - Sabiha Gökçen 900
 Ataşehir - Sancaktepe 600
-Ataşehir - Sarıyer 1000
+Ataşehir - Sarıyer 900
+Ataşehir - Şile 1700
+Ataşehir - Şişli 800
 Ataşehir - Sultanbeyli 700
-Ataşehir - Şişli 900
-Ataşehir - Tuzla 1000
+Ataşehir - Tuzla 900
 Ataşehir - Ümraniye 600
 Ataşehir - Üsküdar 700
-Ataşehir - Zeytinburnu 1100
-Avcılar - Bağcılar 800
+Ataşehir - Zeytinburnu 1000
 Avcılar - Bahçelievler 700
 Avcılar - Bakırköy 700
-Avcılar - Başakşehir 700
 Avcılar - Bayrampaşa 800
-Avcılar - Beşiktaş 1200
+Avcılar - Bağcılar 800
+Avcılar - Başakşehir 700
 Avcılar - Beylikdüzü 600
-Avcılar - Beyoğlu 1100
+Avcılar - Beyoğlu 1000
+Avcılar - Beşiktaş 1100
 Avcılar - Büyükçekmece 700
 Avcılar - Çatalca 1400
+Avcılar - Çekmeköy 1600
 Avcılar - Esenler 800
+Avcılar - Esenler Otogarı 900
 Avcılar - Esenyurt 600
 Avcılar - Eyüpsultan 1000
-Avcılar - Fatih 800
-Avcılar - Gaziosmanpaşa 900
-Avcılar - Güngören 800
-Avcılar - Kadıköy 1400
+Avcılar - Fatih 900
+Avcılar - Gaziosmanpaşa 800
+Avcılar - Güngören 700
+Avcılar - İstanbul Havalimanı 1400
+Avcılar - Kadıköy 1500
 Avcılar - Kağıthane 1000
 Avcılar - Küçükçekmece 600
+Avcılar - Maltepe 1600
+Avcılar - Sabiha Gökçen 2100
+Avcılar - Sancaktepe 1600
 Avcılar - Sarıyer 1400
 Avcılar - Silivri 1300
-Avcılar - Sultanbeyli 2000
-Avcılar - Sultangazi 1000
-Avcılar - Şişli 1100
+Avcılar - Şişli 1000
+Avcılar - Sultanbeyli 1700
+Avcılar - Sultangazi 800
+Avcılar - Tuzla 2100
 Avcılar - Ümraniye 1500
-Avcılar - Üsküdar 1600
+Avcılar - Üsküdar 1500
 Avcılar - Zeytinburnu 800
-Bağcılar - Başakşehir 700
-Bağcılar - Beşiktaş 800
-Bağcılar - Beykoz 1200
-Bağcılar - Beylikdüzü 900
-Bağcılar - Beyoğlu 800
-Bağcılar - Büyükçekmece 1000
-Bağcılar - Esenler 600
-Bağcılar - Esenyurt 900
-Bağcılar - Eyüpsultan 900
-Bağcılar - Fatih 700
-Bağcılar - Gaziosmanpaşa 700
-Bağcılar - Güngören 600
-Bağcılar - Kadıköy 1300
-Bağcılar - Kağıthane 800
-Bağcılar - Küçükçekmece 600
-Bağcılar - Maltepe 1400
-Bağcılar - Sarıyer 900
-Bağcılar - Silivri 1700
-Bağcılar - Sultangazi 700
-Bağcılar - Şişli 800
-Bağcılar - Tuzla 1800
-Bağcılar - Ümraniye 1200
-Bağcılar - Üsküdar 1200
-Bağcılar - Zeytinburnu 600
-Bahçelievler - Bağcılar 600
 Bahçelievler - Bakırköy 600
-Bahçelievler - Başakşehir 800
-Bahçelievler - Bayrampaşa 700
-Bahçelievler - Beşiktaş 900
+Bahçelievler - Bayrampaşa 600
+Bahçelievler - Bağcılar 600
+Bahçelievler - Başakşehir 700
+Bahçelievler - Beykoz 1400
 Bahçelievler - Beylikdüzü 900
-Bahçelievler - Beyoğlu 800
+Bahçelievler - Beyoğlu 700
+Bahçelievler - Beşiktaş 800
 Bahçelievler - Büyükçekmece 1100
+Bahçelievler - Çekmeköy 1200
 Bahçelievler - Esenler 600
+Bahçelievler - Esenler Otogarı 600
 Bahçelievler - Esenyurt 800
+Bahçelievler - Eyüpsultan 800
 Bahçelievler - Fatih 700
 Bahçelievler - Gaziosmanpaşa 700
+Bahçelievler - İstanbul Havalimanı 1400
 Bahçelievler - Kadıköy 1200
-Bahçelievler - Kağıthane 800
+Bahçelievler - Kartal 1500
+Bahçelievler - Kağıthane 700
 Bahçelievler - Küçükçekmece 600
 Bahçelievler - Maltepe 1300
-Bahçelievler - Pendik 1600
-Bahçelievler - Sancaktepe 1500
-Bahçelievler - Sarıyer 1100
+Bahçelievler - Pendik 1500
+Bahçelievler - Sabiha Gökçen 1700
+Bahçelievler - Sancaktepe 1400
+Bahçelievler - Sarıyer 1000
+Bahçelievler - Silivri 1600
+Bahçelievler - Şişli 700
 Bahçelievler - Sultanbeyli 1400
 Bahçelievler - Sultangazi 700
-Bahçelievler - Şişli 700
 Bahçelievler - Ümraniye 1200
 Bahçelievler - Üsküdar 1100
 Bahçelievler - Zeytinburnu 600
+Bakırköy - Bayrampaşa 700
 Bakırköy - Bağcılar 600
 Bakırköy - Başakşehir 800
-Bakırköy - Beşiktaş 1000
+Bakırköy - Beykoz 1400
 Bakırköy - Beylikdüzü 900
-Bakırköy - Beyoğlu 800
-Bakırköy - Büyükçekmece 1000
+Bakırköy - Beyoğlu 700
+Bakırköy - Beşiktaş 800
+Bakırköy - Büyükçekmece 900
 Bakırköy - Çekmeköy 1400
 Bakırköy - Esenler 600
-Bakırköy - Esenyurt 900
+Bakırköy - Esenyurt 800
+Bakırköy - Eyüpsultan 800
 Bakırköy - Fatih 700
 Bakırköy - Gaziosmanpaşa 700
-Bakırköy - Güngören 700
-Bakırköy - Kağıthane 800
+Bakırköy - Güngören 600
+Bakırköy - İstanbul Havalimanı 1400
+Bakırköy - Kadıköy 1400
+Bakırköy - Kağıthane 700
 Bakırköy - Küçükçekmece 600
-Bakırköy - Sarıyer 800
+Bakırköy - Sabiha Gökçen 1800
+Bakırköy - Sarıyer 900
+Bakırköy - Silivri 2000
+Bakırköy - Şişli 700
 Bakırköy - Sultangazi 800
-Bakırköy - Şişli 800
-Bakırköy - Tuzla 1800
-Başakşehir - Beşiktaş 1200
-Başakşehir - Beykoz 1500
-Başakşehir - Beylikdüzü 800
-Başakşehir - Beyoğlu 900
-Başakşehir - Büyükçekmece 800
-Başakşehir - Çekmeköy 1600
-Başakşehir - Esenler 700
-Başakşehir - Esenyurt 700
-Başakşehir - Eyüpsultan 1000
-Başakşehir - Fatih 900
-Başakşehir - Gaziosmanpaşa 700
-Başakşehir - Güngören 800
-Başakşehir - Kadıköy 1600
-Başakşehir - Kağıthane 1000
-Başakşehir - Küçükçekmece 700
-Başakşehir - Maltepe 1600
-Başakşehir - Pendik 1700
-Başakşehir - Sarıyer 1100
-Başakşehir - Silivri 1300
-Başakşehir - Sultanbeyli 1800
-Başakşehir - Sultangazi 700
-Başakşehir - Şişli 900
-Başakşehir - Tuzla 2000
-Başakşehir - Üsküdar 1400
-Başakşehir - Zeytinburnu 800
+Bakırköy - Tuzla 1600
+Bakırköy - Ümraniye 1300
+Bakırköy - Zeytinburnu 600
 Bayrampaşa - Bağcılar 600
-Bayrampaşa - Başakşehir 800
-Bayrampaşa - Beşiktaş 800
+Bayrampaşa - Başakşehir 700
 Bayrampaşa - Beykoz 1000
-Bayrampaşa - Beylikdüzü 1000
+Bayrampaşa - Beylikdüzü 900
 Bayrampaşa - Beyoğlu 700
+Bayrampaşa - Beşiktaş 800
+Bayrampaşa - Esenler 600
 Bayrampaşa - Esenyurt 900
 Bayrampaşa - Eyüpsultan 800
 Bayrampaşa - Fatih 600
-Bayrampaşa - Gaziosmanpaşa 500
+Bayrampaşa - Gaziosmanpaşa 700
 Bayrampaşa - Güngören 500
+Bayrampaşa - İstanbul Havalimanı 1300
 Bayrampaşa - Kadıköy 1200
-Bayrampaşa - Kağıthane 700
+Bayrampaşa - Kağıthane 600
 Bayrampaşa - Küçükçekmece 700
+Bayrampaşa - Maltepe 1600
+Bayrampaşa - Sabiha Gökçen 1500
 Bayrampaşa - Sarıyer 800
+Bayrampaşa - Şişli 700
 Bayrampaşa - Sultangazi 600
+Bayrampaşa - Tuzla 1600
 Bayrampaşa - Ümraniye 1100
-Bayrampaşa - Üsküdar 1100
-Beşiktaş - Büyükçekmece 1400
-Beşiktaş - Çekmeköy 1100
-Beşiktaş - Esenyurt 1200
-Beşiktaş - Eyüpsultan 700
-Beşiktaş - Fatih 700
-Beşiktaş - Gaziosmanpaşa 800
-Beşiktaş - Güngören 800
-Beşiktaş - Kadıköy 900
-Beşiktaş - Kağıthane 600
-Beşiktaş - Küçükçekmece 1000
-Beşiktaş - Maltepe 1000
-Beşiktaş - Pendik 1300
-Beşiktaş - Sancaktepe 1200
-Beşiktaş - Sarıyer 700
-Beşiktaş - Sultanbeyli 1200
-Beşiktaş - Sultangazi 800
-Beşiktaş - Şişli 600
-Beşiktaş - Tuzla 1600
-Beşiktaş - Ümraniye 900
-Beşiktaş - Zeytinburnu 600
+Bayrampaşa - Üsküdar 1000
+Bağcılar - Başakşehir 700
+Bağcılar - Beykoz 1100
+Bağcılar - Beylikdüzü 800
+Bağcılar - Beyoğlu 700
+Bağcılar - Beşiktaş 800
+Bağcılar - Büyükçekmece 900
+Bağcılar - Çatalca 1600
+Bağcılar - Çekmeköy 1500
+Bağcılar - Esenler 600
+Bağcılar - Esenler Otogarı 600
+Bağcılar - Esenyurt 800
+Bağcılar - Eyüpsultan 800
+Bağcılar - Fatih 700
+Bağcılar - Gaziosmanpaşa 700
+Bağcılar - Gebze 2100
+Bağcılar - Güngören 600
+Bağcılar - İstanbul Havalimanı 1400
+Bağcılar - Kadıköy 1200
+Bağcılar - Kartal 1400
+Bağcılar - Kağıthane 700
+Bağcılar - Küçükçekmece 600
+Bağcılar - Maltepe 1400
+Bağcılar - Pendik 1700
+Bağcılar - Sabiha Gökçen 1600
+Bağcılar - Sarıyer 800
+Bağcılar - Silivri 1700
+Bağcılar - Şişli 700
+Bağcılar - Sultanbeyli 1500
+Bağcılar - Sultangazi 700
+Bağcılar - Tuzla 1700
+Bağcılar - Ümraniye 1200
+Bağcılar - Üsküdar 1100
+Bağcılar - Zeytinburnu 600
+Başakşehir - Beykoz 1400
+Başakşehir - Beylikdüzü 800
+Başakşehir - Beyoğlu 800
+Başakşehir - Beşiktaş 1100
+Başakşehir - Büyükçekmece 600
+Başakşehir - Çatalca 1500
+Başakşehir - Çekmeköy 1500
+Başakşehir - Esenler 700
+Başakşehir - Esenler Otogarı 700
+Başakşehir - Esenyurt 700
+Başakşehir - Eyüpsultan 900
+Başakşehir - Fatih 800
+Başakşehir - Gaziosmanpaşa 700
+Başakşehir - Gebze 2000
+Başakşehir - Güngören 800
+Başakşehir - İstanbul Havalimanı 1400
+Başakşehir - Kadıköy 1600
+Başakşehir - Kartal 1800
+Başakşehir - Kağıthane 900
+Başakşehir - Küçükçekmece 700
+Başakşehir - Maltepe 1500
+Başakşehir - Pendik 1700
+Başakşehir - Sabiha Gökçen 2100
+Başakşehir - Sarıyer 1000
+Başakşehir - Silivri 1500
+Başakşehir - Şişli 900
+Başakşehir - Sultanbeyli 1600
+Başakşehir - Sultangazi 700
+Başakşehir - Tuzla 1900
+Başakşehir - Ümraniye 1400
+Başakşehir - Üsküdar 1400
+Başakşehir - Zeytinburnu 800
 Beykoz - Beylikdüzü 1700
-Beykoz - Beyoğlu 1100
+Beykoz - Beyoğlu 1000
+Beykoz - Beşiktaş 1200
 Beykoz - Çekmeköy 900
-Beykoz - Esenyurt 1700
+Beykoz - Esenler 1100
+Beykoz - Esenyurt 1600
 Beykoz - Fatih 1100
-Beykoz - Kadıköy 1200
-Beykoz - Kağıthane 900
+Beykoz - Gaziosmanpaşa 1000
+Beykoz - Gebze 1700
+Beykoz - İstanbul Havalimanı 1500
+Beykoz - Kadıköy 800
 Beykoz - Kartal 900
-Beykoz - Maltepe 900
-Beykoz - Pendik 1300
+Beykoz - Kağıthane 900
+Beykoz - Maltepe 800
+Beykoz - Pendik 1200
+Beykoz - Sabiha Gökçen 1400
+Beykoz - Sancaktepe 1000
+Beykoz - Sarıyer 900
+Beykoz - Şişli 1000
 Beykoz - Sultanbeyli 1100
 Beykoz - Sultangazi 1100
-Beykoz - Şişli 1000
+Beykoz - Tuzla 1500
 Beykoz - Ümraniye 900
-Beykoz - Üsküdar 800
-Beylikdüzü - Beşiktaş 1200
+Beykoz - Üsküdar 700
 Beylikdüzü - Beyoğlu 1100
+Beylikdüzü - Beşiktaş 1200
 Beylikdüzü - Büyükçekmece 600
-Beylikdüzü - Çatalca 1000
-Beylikdüzü - Esenler 1000
+Beylikdüzü - Çatalca 900
+Beylikdüzü - Esenler 900
+Beylikdüzü - Esenler Otogarı 1000
 Beylikdüzü - Esenyurt 600
-Beylikdüzü - Eyüpsultan 1100
-Beylikdüzü - Fatih 1100
-Beylikdüzü - Gaziosmanpaşa 1000
-Beylikdüzü - Güngören 900
-Beylikdüzü - Kadıköy 1600
-Beylikdüzü - Kağıthane 1200
-Beylikdüzü - Küçükçekmece 800
+Beylikdüzü - Eyüpsultan 1000
+Beylikdüzü - Fatih 1000
+Beylikdüzü - Gaziosmanpaşa 900
+Beylikdüzü - Gebze 2800
+Beylikdüzü - Güngören 800
+Beylikdüzü - İstanbul Havalimanı 1400
+Beylikdüzü - Kadıköy 1500
+Beylikdüzü - Kartal 1700
+Beylikdüzü - Kağıthane 1100
+Beylikdüzü - Küçükçekmece 700
+Beylikdüzü - Maltepe 1600
 Beylikdüzü - Pendik 2000
-Beylikdüzü - Sancaktepe 1900
-Beylikdüzü - Sarıyer 1300
+Beylikdüzü - Sabiha Gökçen 2100
+Beylikdüzü - Sancaktepe 1700
+Beylikdüzü - Sarıyer 1200
 Beylikdüzü - Silivri 1100
-Beylikdüzü - Sultangazi 1000
 Beylikdüzü - Şişli 1200
-Beylikdüzü - Üsküdar 1600
+Beylikdüzü - Sultanbeyli 1800
+Beylikdüzü - Sultangazi 1000
+Beylikdüzü - Üsküdar 1500
 Beylikdüzü - Zeytinburnu 900
 Beyoğlu - Beşiktaş 700
-Beyoğlu - Büyükçekmece 1600
-Beyoğlu - Çekmeköy 1200
+Beyoğlu - Büyükçekmece 1500
+Beyoğlu - Çayırova 1500
+Beyoğlu - Çekmeköy 1100
+Beyoğlu - Darıca 1800
 Beyoğlu - Esenler 700
-Beyoğlu - Esenyurt 1200
+Beyoğlu - Esenyurt 1100
 Beyoğlu - Eyüpsultan 600
-Beyoğlu - Fatih 700
-Beyoğlu - Gaziosmanpaşa 800
+Beyoğlu - Fatih 600
+Beyoğlu - Gaziosmanpaşa 700
+Beyoğlu - Gebze 1500
+Beyoğlu - İstanbul Havalimanı 1400
 Beyoğlu - Kadıköy 900
-Beyoğlu - Kağıthane 700
 Beyoğlu - Kartal 1200
+Beyoğlu - Kağıthane 700
 Beyoğlu - Küçükçekmece 900
 Beyoğlu - Maltepe 1100
 Beyoğlu - Pendik 1400
-Beyoğlu - Sancaktepe 1100
+Beyoğlu - Sabiha Gökçen 1400
+Beyoğlu - Sancaktepe 1000
 Beyoğlu - Sarıyer 800
 Beyoğlu - Silivri 2100
+Beyoğlu - Şişli 600
+Beyoğlu - Sultanbeyli 1700
 Beyoğlu - Sultangazi 800
-Beyoğlu - Şişli 500
 Beyoğlu - Tuzla 1400
-Beyoğlu - Ümraniye 1000
+Beyoğlu - Ümraniye 900
+Beyoğlu - Üsküdar 900
 Beyoğlu - Zeytinburnu 700
-Büyükçekmece - Çatalca 900
-Büyükçekmece - Esenler 1200
+Beşiktaş - Büyükçekmece 1400
+Beşiktaş - Çekmeköy 900
+Beşiktaş - Esenler 700
+Beşiktaş - Esenler Otogarı 800
+Beşiktaş - Esenyurt 1100
+Beşiktaş - Eyüpsultan 800
+Beşiktaş - Fatih 700
+Beşiktaş - Gaziosmanpaşa 800
+Beşiktaş - Gebze 1700
+Beşiktaş - Güngören 700
+Beşiktaş - İstanbul Havalimanı 1400
+Beşiktaş - Kadıköy 800
+Beşiktaş - Kartal 1200
+Beşiktaş - Kağıthane 600
+Beşiktaş - Küçükçekmece 900
+Beşiktaş - Maltepe 900
+Beşiktaş - Pendik 1200
+Beşiktaş - Sabiha Gökçen 1400
+Beşiktaş - Sancaktepe 900
+Beşiktaş - Sarıyer 700
+Beşiktaş - Silivri 1000
+Beşiktaş - Şişli 600
+Beşiktaş - Sultanbeyli 1100
+Beşiktaş - Sultangazi 800
+Beşiktaş - Tuzla 1500
+Beşiktaş - Ümraniye 900
+Beşiktaş - Üsküdar 800
+Beşiktaş - Zeytinburnu 800
+Büyükçekmece - Çatalca 800
+Büyükçekmece - Esenler 1100
+Büyükçekmece - Esenler Otogarı 1200
 Büyükçekmece - Esenyurt 600
-Büyükçekmece - Fatih 1200
+Büyükçekmece - Fatih 1100
 Büyükçekmece - Gaziosmanpaşa 1200
-Büyükçekmece - Kağıthane 1300
-Büyükçekmece - Küçükçekmece 800
-Büyükçekmece - Sarıyer 1700
+Büyükçekmece - Güngören 900
+Büyükçekmece - İstanbul Havalimanı 1500
+Büyükçekmece - Kağıthane 1200
+Büyükçekmece - Küçükçekmece 900
+Büyükçekmece - Pendik 2600
+Büyükçekmece - Sabiha Gökçen 2300
+Büyükçekmece - Sarıyer 1600
 Büyükçekmece - Silivri 800
-Büyükçekmece - Şişli 1500
-Büyükçekmece - Zeytinburnu 1300
+Büyükçekmece - Şişli 1200
+Büyükçekmece - Sultangazi 900
+Büyükçekmece - Zeytinburnu 1200
+Çatalca - İstanbul Havalimanı 1400
 Çatalca - Şişli 1800
+Çekmeköy - İstanbul Havalimanı 1700
 Çekmeköy - Şile 1600
-Çekmeköy - Şişli 1100
+Çekmeköy - Şişli 1000
 Çekmeköy - Ümraniye 600
 Çekmeköy - Üsküdar 700
-Esenler - Esenyurt 900
+Darıca - Çayırova 800
+Darıca - Dilovası 800
+Darıca - Gebze 500
+Darıca - Kadıköy 1200
+Darıca - Kartal 800
+Darıca - Maltepe 900
+Darıca - Pendik 700
+Darıca - Sabiha Gökçen 800
+Darıca - Sancaktepe 1000
+Darıca - Tuzla 600
+Darıca - Ümraniye 1200
+Dilovası - Gebze 700
+Dilovası - Pendik 1200
+Dilovası - Sancaktepe 1500
+Esenler - Çatalca 1600
+Esenler - Esenyurt 800
+Esenler - Eyüpsultan 700
 Esenler - Fatih 700
-Esenler - Kadıköy 1200
+Esenler - Gaziosmanpaşa 700
+Esenler - Güngören 700
+Esenler - İstanbul Havalimanı 1400
+Esenler - Kadıköy 1100
+Esenler - Kartal 1300
 Esenler - Kağıthane 700
 Esenler - Küçükçekmece 700
+Esenler - Pendik 1500
+Esenler - Sabiha Gökçen 1700
+Esenler - Sancaktepe 1300
 Esenler - Sarıyer 800
 Esenler - Silivri 2000
-Esenler - Sultangazi 600
 Esenler - Şişli 700
-Esenler - Ümraniye 1200
+Esenler - Sultanbeyli 700
+Esenler - Sultangazi 600
+Esenler - Tuzla 1500
+Esenler - Ümraniye 900
+Esenler - Üsküdar 1200
 Esenler - Zeytinburnu 600
-Esenyurt - Çatalca 1000
-Esenyurt - Çekmeköy 1800
-Esenyurt - Eyüpsultan 1100
-Esenyurt - Fatih 1000
+Esenler Otogarı - Esenyurt 900
+Esenler Otogarı - İstanbul Havalimanı 1500
+Esenler Otogarı - Küçükçekmece 700
+Esenler Otogarı - Şişli 700
+Esenler Otogarı - Sultangazi 600
+Esenyurt - Çatalca 900
+Esenyurt - Çekmeköy 1700
+Esenyurt - Eyüpsultan 900
+Esenyurt - Fatih 900
 Esenyurt - Gaziosmanpaşa 900
+Esenyurt - Gebze 2300
 Esenyurt - Güngören 900
-Esenyurt - Kadıköy 1600
+Esenyurt - İstanbul Havalimanı 1400
+Esenyurt - Kadıköy 1500
+Esenyurt - Kartal 1700
 Esenyurt - Kağıthane 1100
-Esenyurt - Kartal 1900
 Esenyurt - Küçükçekmece 700
-Esenyurt - Maltepe 1800
-Esenyurt - Pendik 2000
-Esenyurt - Sancaktepe 1800
-Esenyurt - Sarıyer 1300
+Esenyurt - Maltepe 1700
+Esenyurt - Pendik 1800
+Esenyurt - Sabiha Gökçen 2100
+Esenyurt - Sancaktepe 1700
+Esenyurt - Sarıyer 1200
 Esenyurt - Silivri 1200
-Esenyurt - Sultanbeyli 1900
+Esenyurt - Şişli 1100
+Esenyurt - Sultanbeyli 1700
 Esenyurt - Sultangazi 900
-Esenyurt - Şişli 1200
 Esenyurt - Ümraniye 1600
-Esenyurt - Üsküdar 1600
+Esenyurt - Üsküdar 1500
 Esenyurt - Zeytinburnu 900
-Eyüpsultan - Çekmeköy 1500
+Eyüpsultan - Çekmeköy 1400
+Eyüpsultan - Fatih 700
+Eyüpsultan - Gaziosmanpaşa 700
+Eyüpsultan - İstanbul Havalimanı 1300
 Eyüpsultan - Kadıköy 1200
 Eyüpsultan - Kartal 1400
-Eyüpsultan - Küçükçekmece 800
-Eyüpsultan - Pendik 1700
+Eyüpsultan - Kağıthane 800
+Eyüpsultan - Küçükçekmece 700
+Eyüpsultan - Pendik 1600
+Eyüpsultan - Sabiha Gökçen 1400
 Eyüpsultan - Sarıyer 800
+Eyüpsultan - Şişli 700
 Eyüpsultan - Sultanbeyli 1200
 Eyüpsultan - Sultangazi 600
-Eyüpsultan - Şişli 700
-Eyüpsultan - Tuzla 1700
-Fatih - Çekmeköy 1200
+Eyüpsultan - Tuzla 1600
+Eyüpsultan - Ümraniye 1200
+Eyüpsultan - Üsküdar 900
+Eyüpsultan - Zeytinburnu 700
+Fatih - Çekmeköy 1000
 Fatih - Gaziosmanpaşa 700
+Fatih - Gebze 1800
 Fatih - Güngören 700
-Fatih - Kadıköy 1000
-Fatih - Kağıthane 600
+Fatih - İstanbul Havalimanı 1400
+Fatih - Kadıköy 900
 Fatih - Kartal 1300
-Fatih - Küçükçekmece 800
+Fatih - Kağıthane 700
+Fatih - Küçükçekmece 700
 Fatih - Maltepe 1200
-Fatih - Pendik 1400
+Fatih - Pendik 1300
+Fatih - Sabiha Gökçen 1700
 Fatih - Sancaktepe 1200
-Fatih - Sarıyer 900
-Fatih - Silivri 1900
-Fatih - Sultanbeyli 1200
-Fatih - Sultangazi 800
+Fatih - Sarıyer 800
+Fatih - Silivri 1700
 Fatih - Şişli 600
-Fatih - Tuzla 1500
-Fatih - Ümraniye 1100
-Fatih - Üsküdar 1000
+Fatih - Sultanbeyli 1200
+Fatih - Sultangazi 700
+Fatih - Tuzla 1400
+Fatih - Ümraniye 1000
+Fatih - Üsküdar 900
 Fatih - Zeytinburnu 600
+Gaziosmanpaşa - Çatalca 1500
+Gaziosmanpaşa - Çekmeköy 1200
+Gaziosmanpaşa - İstanbul Havalimanı 1300
 Gaziosmanpaşa - Kadıköy 1200
+Gaziosmanpaşa - Kartal 1400
 Gaziosmanpaşa - Kağıthane 600
-Gaziosmanpaşa - Kartal 1500
-Gaziosmanpaşa - Küçükçekmece 700
-Gaziosmanpaşa - Pendik 1500
+Gaziosmanpaşa - Küçükçekmece 800
+Gaziosmanpaşa - Pendik 1400
+Gaziosmanpaşa - Sabiha Gökçen 1500
 Gaziosmanpaşa - Sarıyer 800
-Gaziosmanpaşa - Silivri 1800
-Gaziosmanpaşa - Sultanbeyli 1500
-Gaziosmanpaşa - Sultangazi 600
+Gaziosmanpaşa - Silivri 1700
 Gaziosmanpaşa - Şişli 700
-Gaziosmanpaşa - Ümraniye 1100
+Gaziosmanpaşa - Sultanbeyli 1500
+Gaziosmanpaşa - Sultangazi 500
+Gaziosmanpaşa - Ümraniye 900
 Gaziosmanpaşa - Zeytinburnu 700
+Gebze - Çayırova 500
+Gebze - Kadıköy 1200
+Gebze - Kartal 800
+Gebze - Maltepe 800
+Gebze - Pendik 700
+Gebze - Sabiha Gökçen 900
+Gebze - Sancaktepe 900
+Gebze - Sarıyer 1700
+Gebze - Şişli 1700
+Gebze - Sultanbeyli 900
+Gebze - Tuzla 700
+Gebze - Ümraniye 1000
+Gebze - Üsküdar 1500
+Gebze - Zeytinburnu 1800
+Güngören - İstanbul Havalimanı 1300
 Güngören - Küçükçekmece 600
 Güngören - Maltepe 1300
-Güngören - Sarıyer 1300
-Kadıköy - Çekmeköy 800
-Kadıköy - Kağıthane 1000
+Güngören - Pendik 1700
+Güngören - Sabiha Gökçen 1400
+Güngören - Sarıyer 800
+Güngören - Sultangazi 700
+Güngören - Zeytinburnu 500
+İstanbul Havalimanı - Şile 2500
+İstanbul Havalimanı - Şişli 1400
+Kadıköy - Çayırova 1000
+Kadıköy - Çekmeköy 700
+Kadıköy - İstanbul Havalimanı 1700
 Kadıköy - Kartal 800
-Kadıköy - Küçükçekmece 1300
-Kadıköy - Maltepe 700
+Kadıköy - Kağıthane 900
+Kadıköy - Küçükçekmece 1400
+Kadıköy - Maltepe 600
 Kadıköy - Pendik 900
+Kadıköy - Sabiha Gökçen 1000
 Kadıköy - Sancaktepe 700
 Kadıköy - Sarıyer 1100
-Kadıköy - Silivri 2800
+Kadıköy - Şile 2700
+Kadıköy - Silivri 2500
+Kadıköy - Şişli 800
 Kadıköy - Sultanbeyli 800
-Kadıköy - Sultangazi 1200
-Kadıköy - Şişli 900
-Kadıköy - Tuzla 1100
-Kadıköy - Ümraniye 600
+Kadıköy - Sultangazi 1100
+Kadıköy - Tuzla 1000
+Kadıköy - Ümraniye 700
 Kadıköy - Üsküdar 600
-Kağıthane - Çekmeköy 1100
-Kağıthane - Küçükçekmece 900
-Kağıthane - Maltepe 1100
-Kağıthane - Pendik 1200
-Kağıthane - Sancaktepe 1200
-Kağıthane - Silivri 1900
-Kağıthane - Sultanbeyli 1100
-Kağıthane - Şişli 500
-Kağıthane - Ümraniye 1000
-Kağıthane - Üsküdar 900
-Kağıthane - Zeytinburnu 700
+Kadıköy - Zeytinburnu 1100
+Kartal - Çayırova 800
 Kartal - Çekmeköy 700
+Kartal - İstanbul Havalimanı 1800
+Kartal - Kağıthane 1200
 Kartal - Maltepe 600
 Kartal - Pendik 600
+Kartal - Sabiha Gökçen 800
 Kartal - Sancaktepe 700
-Kartal - Sarıyer 1500
+Kartal - Sarıyer 1200
+Kartal - Şişli 1100
 Kartal - Sultanbeyli 600
-Kartal - Sultangazi 1600
-Kartal - Şişli 1200
+Kartal - Sultangazi 1500
 Kartal - Tuzla 700
 Kartal - Ümraniye 700
-Kartal - Üsküdar 800
-Küçükçekmece - Maltepe 1400
-Küçükçekmece - Sancaktepe 1500
+Kartal - Üsküdar 700
+Kağıthane - Çatalca 2200
+Kağıthane - Çekmeköy 1000
+Kağıthane - İstanbul Havalimanı 1400
+Kağıthane - Küçükçekmece 900
+Kağıthane - Maltepe 1000
+Kağıthane - Pendik 1200
+Kağıthane - Sabiha Gökçen 1400
+Kağıthane - Sancaktepe 1200
+Kağıthane - Sarıyer 800
+Kağıthane - Silivri 2200
+Kağıthane - Şişli 600
+Kağıthane - Sultanbeyli 1100
+Kağıthane - Sultangazi 700
+Kağıthane - Ümraniye 900
+Kağıthane - Üsküdar 800
+Kağıthane - Zeytinburnu 700
+Küçükçekmece - Çatalca 1300
+Küçükçekmece - Çekmeköy 1600
+Küçükçekmece - İstanbul Havalimanı 1400
+Küçükçekmece - Maltepe 1500
+Küçükçekmece - Pendik 1600
+Küçükçekmece - Sabiha Gökçen 1700
+Küçükçekmece - Sancaktepe 1400
 Küçükçekmece - Sarıyer 1100
-Küçükçekmece - Silivri 1600
+Küçükçekmece - Silivri 1500
+Küçükçekmece - Şişli 900
 Küçükçekmece - Sultanbeyli 1500
 Küçükçekmece - Sultangazi 700
-Küçükçekmece - Şişli 900
-Küçükçekmece - Tuzla 1900
+Küçükçekmece - Tuzla 1800
 Küçükçekmece - Ümraniye 1300
+Küçükçekmece - Üsküdar 1200
 Küçükçekmece - Zeytinburnu 700
-Maltepe - Çekmeköy 800
+Maltepe - Çayırova 900
+Maltepe - Çekmeköy 900
+Maltepe - İstanbul Havalimanı 1700
 Maltepe - Pendik 700
+Maltepe - Sabiha Gökçen 800
 Maltepe - Sancaktepe 700
 Maltepe - Sarıyer 1200
+Maltepe - Şişli 1000
 Maltepe - Sultanbeyli 700
-Maltepe - Şişli 1100
+Maltepe - Sultangazi 1200
 Maltepe - Tuzla 700
 Maltepe - Ümraniye 700
-Maltepe - Üsküdar 800
-Pendik - Çekmeköy 900
+Maltepe - Üsküdar 700
+Maltepe - Zeytinburnu 1100
+Pendik - Çayırova 700
+Pendik - Çekmeköy 800
+Pendik - İstanbul Havalimanı 2200
+Pendik - Sabiha Gökçen 700
 Pendik - Sancaktepe 700
-Pendik - Sarıyer 1400
+Pendik - Sarıyer 1500
+Pendik - Şile 2100
+Pendik - Şişli 1200
 Pendik - Sultanbeyli 600
-Pendik - Sultangazi 1600
-Pendik - Şişli 1300
+Pendik - Sultangazi 1500
 Pendik - Tuzla 600
-Pendik - Ümraniye 900
-Pendik - Üsküdar 900
-Sancaktepe - Sultanbeyli 500
-Sancaktepe - Şişli 1200
-Sancaktepe - Tuzla 900
+Pendik - Ümraniye 800
+Pendik - Üsküdar 800
+Sabiha Gökçen - Çayırova 800
+Sabiha Gökçen - Çekmeköy 800
+Sabiha Gökçen - İstanbul Havalimanı 2200
+Sabiha Gökçen - Sancaktepe 800
+Sabiha Gökçen - Sarıyer 1600
+Sabiha Gökçen - Şile 2100
+Sabiha Gökçen - Silivri 3000
+Sabiha Gökçen - Şişli 1400
+Sabiha Gökçen - Sultanbeyli 700
+Sabiha Gökçen - Sultangazi 1600
+Sabiha Gökçen - Tuzla 800
+Sabiha Gökçen - Ümraniye 900
+Sabiha Gökçen - Üsküdar 1400
+Sabiha Gökçen - Zeytinburnu 1700
+Sancaktepe - Çekmeköy 600
+Sancaktepe - İstanbul Havalimanı 1700
+Sancaktepe - Sarıyer 1300
+Sancaktepe - Şişli 1100
+Sancaktepe - Sultanbeyli 600
+Sancaktepe - Sultangazi 1400
+Sancaktepe - Tuzla 800
 Sancaktepe - Ümraniye 700
-Sancaktepe - Üsküdar 800
+Sancaktepe - Üsküdar 700
+Sarıyer - Çekmeköy 1100
+Sarıyer - İstanbul Havalimanı 1400
+Sarıyer - Silivri 2300
+Sarıyer - Şişli 700
+Sarıyer - Sultanbeyli 1400
 Sarıyer - Sultangazi 800
-Sarıyer - Şişli 800
-Sarıyer - Üsküdar 1000
-Sarıyer - Zeytinburnu 1400
-Silivri - Çatalca 1100
-Silivri - Sultangazi 1900
+Sarıyer - Tuzla 1600
+Sarıyer - Ümraniye 1000
+Sarıyer - Üsküdar 900
+Sarıyer - Zeytinburnu 1100
+Silivri - Çatalca 900
+Silivri - İstanbul Havalimanı 1700
 Silivri - Şişli 1900
+Silivri - Sultangazi 1700
+Silivri - Üsküdar 2600
 Silivri - Zeytinburnu 2000
+Sultanbeyli - Çayırova 900
 Sultanbeyli - Çekmeköy 600
-Sultanbeyli - Sultangazi 1500
+Sultanbeyli - İstanbul Havalimanı 1800
 Sultanbeyli - Şişli 1200
+Sultanbeyli - Sultangazi 1500
 Sultanbeyli - Tuzla 800
-Sultanbeyli - Ümraniye 800
+Sultanbeyli - Ümraniye 700
 Sultanbeyli - Üsküdar 800
-Sultangazi - Şişli 700
-Sultangazi - Ümraniye 1200
-Sultangazi - Üsküdar 1100
+Sultangazi - Çekmeköy 1400
+Sultangazi - İstanbul Havalimanı 1200
+Sultangazi - Şişli 800
+Sultangazi - Tuzla 1600
+Sultangazi - Ümraniye 1100
+Sultangazi - Üsküdar 900
 Sultangazi - Zeytinburnu 700
-Tuzla - Çekmeköy 1000
+Tuzla - Çayırova 600
+Tuzla - Çekmeköy 900
+Tuzla - İstanbul Havalimanı 2300
 Tuzla - Şişli 1400
 Tuzla - Ümraniye 900
 Tuzla - Üsküdar 1200
-Tuzla - Zeytinburnu 1800
-Ümraniye - Şile 1800
-Ümraniye - Şişli 1000
+Tuzla - Zeytinburnu 1700
+Ümraniye - İstanbul Havalimanı 1600
+Ümraniye - Şile 1700
+Ümraniye - Şişli 900
 Ümraniye - Üsküdar 700
-Üsküdar - Şile 1900
+Üsküdar - İstanbul Havalimanı 1600
+Üsküdar - Şile 1700
 Üsküdar - Şişli 900
-Zeytinburnu - Ümraniye 1100
+Zeytinburnu - Çekmeköy 1400
+Zeytinburnu - İstanbul Havalimanı 1400
+Zeytinburnu - Şişli 700
+Zeytinburnu - Ümraniye 1000
 
-===== SEMT (2775 güzergâh) =====
-İstanbul Havalimanı - Akçaburgaz 1400
-İstanbul Havalimanı - Aksaray 1600
-İstanbul Havalimanı - Alibeyköy 1400
-İstanbul Havalimanı - Alkent 2000 1700
-İstanbul Havalimanı - Altınşehir 1300
-İstanbul Havalimanı - Ataköy 1500
-İstanbul Havalimanı - Atalar 2000
+===== SEMT (2774 güzergâh) =====
+İstanbul Havalimanı - Aksaray 1500
+İstanbul Havalimanı - Alibeyköy 1300
+İstanbul Havalimanı - Alkent 2000 1500
+İstanbul Havalimanı - Altınşehir 1200
+İstanbul Havalimanı - Ataköy 1400
+İstanbul Havalimanı - Atalar 1800
 İstanbul Havalimanı - Ayazağa 1400
-İstanbul Havalimanı - Aydınlı 3200
+İstanbul Havalimanı - Aydınlı 3300
 İstanbul Havalimanı - Bahçeşehir 1400
 İstanbul Havalimanı - Baltalimanı 1400
-İstanbul Havalimanı - Beykent 1600
+İstanbul Havalimanı - Beykent 1400
 İstanbul Havalimanı - Bolluca 900
 İstanbul Havalimanı - Bomonti 1400
-İstanbul Havalimanı - Cankurtaran 1500
+İstanbul Havalimanı - Cankurtaran 1400
 İstanbul Havalimanı - Cennet 1600
 İstanbul Havalimanı - Cevizlibağ 1400
-İstanbul Havalimanı - Çağlayan 1300
-İstanbul Havalimanı - Çapa 1500
-İstanbul Havalimanı - Çeliktepe 1300
-İstanbul Havalimanı - Çengelköy 1800
+İstanbul Havalimanı - Çağlayan 1400
+İstanbul Havalimanı - Çapa 1400
+İstanbul Havalimanı - Çeliktepe 1400
+İstanbul Havalimanı - Çengelköy 1600
 İstanbul Havalimanı - Davutpaşa 1400
-İstanbul Havalimanı - Değirmenköy 1900
-İstanbul Havalimanı - Dudullu 1800
-İstanbul Havalimanı - Etiler 1500
+İstanbul Havalimanı - Değirmenköy 1700
+İstanbul Havalimanı - Dudullu 1700
+İstanbul Havalimanı - Etiler 1400
 İstanbul Havalimanı - Fikirtepe 1700
 İstanbul Havalimanı - Firuzköy 1400
-İstanbul Havalimanı - Florya 1600
+İstanbul Havalimanı - Florya 1500
 İstanbul Havalimanı - Fulya 1400
-İstanbul Havalimanı - Gayrettepe 1500
+İstanbul Havalimanı - Gayrettepe 1400
 İstanbul Havalimanı - Gazi 1200
-İstanbul Havalimanı - Göktürk 1000
+İstanbul Havalimanı - Göktürk 900
 İstanbul Havalimanı - Güneşli 1400
-İstanbul Havalimanı - Gürpınar 1400
+İstanbul Havalimanı - Gürpınar 1300
 İstanbul Havalimanı - Güvercintepe 1400
-İstanbul Havalimanı - Güzelce 1600
+İstanbul Havalimanı - Güzelce 1400
 İstanbul Havalimanı - Hadımköy 1200
 İstanbul Havalimanı - Halkalı 1400
-İstanbul Havalimanı - Haramidere 1500
+İstanbul Havalimanı - Haramidere 1400
 İstanbul Havalimanı - İkitelli 1400
 İstanbul Havalimanı - Kanarya 1400
-İstanbul Havalimanı - Karayolları 1400
-İstanbul Havalimanı - Kasımpaşa 1500
-İstanbul Havalimanı - Kavacık 1700
-İstanbul Havalimanı - Kavaklı 1700
+İstanbul Havalimanı - Karayolları 1300
+İstanbul Havalimanı - Kasımpaşa 1400
+İstanbul Havalimanı - Kavacık 1500
+İstanbul Havalimanı - Kavaklı 1600
 İstanbul Havalimanı - Kayaşehir 1400
 İstanbul Havalimanı - Kaynarca 2200
-İstanbul Havalimanı - Kıraç 1500
-İstanbul Havalimanı - Kocamustafapaşa 1500
-İstanbul Havalimanı - Kumburgaz 1500
-İstanbul Havalimanı - Kumkapı 1500
+İstanbul Havalimanı - Kıraç 1400
+İstanbul Havalimanı - Kocamustafapaşa 1400
+İstanbul Havalimanı - Kumburgaz 1300
+İstanbul Havalimanı - Kumkapı 1400
 İstanbul Havalimanı - Kurtköy 2200
 İstanbul Havalimanı - Kurtuluş 1400
-İstanbul Havalimanı - Kuruçeşme 1500
-İstanbul Havalimanı - Küçükköy 1400
-İstanbul Havalimanı - Laleli 1500
-İstanbul Havalimanı - Levent 1500
+İstanbul Havalimanı - Kuruçeşme 1400
+İstanbul Havalimanı - Küçükköy 1300
+İstanbul Havalimanı - Laleli 1400
+İstanbul Havalimanı - Levent 1400
 İstanbul Havalimanı - Mahmutbey 1400
-İstanbul Havalimanı - Marmara Park 1400
+İstanbul Havalimanı - Marmara Park 1300
 İstanbul Havalimanı - Maslak 1400
 İstanbul Havalimanı - Mecidiyeköy 1400
-İstanbul Havalimanı - Merter 1400
-İstanbul Havalimanı - Mimaroba 1700
+İstanbul Havalimanı - Merter 1300
+İstanbul Havalimanı - Mimaroba 1500
 İstanbul Havalimanı - Nişantaşı 1400
 İstanbul Havalimanı - Okmeydanı 1400
-İstanbul Havalimanı - Ortaköy 1500
-İstanbul Havalimanı - Riva 1700
+İstanbul Havalimanı - Ortaköy 1400
+İstanbul Havalimanı - Riva 1500
 İstanbul Havalimanı - Rumelikavağı 1400
-İstanbul Havalimanı - Samandıra 1900
+İstanbul Havalimanı - Samandıra 1700
 İstanbul Havalimanı - Sefaköy 1500
-İstanbul Havalimanı - Selimpaşa 1800
-İstanbul Havalimanı - Seyrantepe 1300
-İstanbul Havalimanı - Sirkeci 2000
+İstanbul Havalimanı - Selimpaşa 1600
+İstanbul Havalimanı - Seyrantepe 1400
+İstanbul Havalimanı - Sirkeci 1900
 İstanbul Havalimanı - Suadiye 1800
-İstanbul Havalimanı - Sultanahmet 1500
+İstanbul Havalimanı - Sultanahmet 1400
 İstanbul Havalimanı - Sultançiftliği 1200
-İstanbul Havalimanı - Sütlüce 1500
+İstanbul Havalimanı - Sütlüce 1400
 İstanbul Havalimanı - Şahintepe 1300
 İstanbul Havalimanı - Şirinevler 1400
-İstanbul Havalimanı - Taksim 1500
+İstanbul Havalimanı - Taksim 1400
 İstanbul Havalimanı - Tarabya 1400
 İstanbul Havalimanı - Taşoluk 800
 İstanbul Havalimanı - Teşvikiye 1400
-İstanbul Havalimanı - Topkapı 1500
-İstanbul Havalimanı - Yakacık 1900
-İstanbul Havalimanı - Yakuplu 1500
-İstanbul Havalimanı - Yamanevler 1700
+İstanbul Havalimanı - Topkapı 1400
+İstanbul Havalimanı - Yakacık 1700
+İstanbul Havalimanı - Yakuplu 1400
+İstanbul Havalimanı - Yamanevler 1600
 İstanbul Havalimanı - Yenibosna 1400
-İstanbul Havalimanı - Yenikapı 1500
-İstanbul Havalimanı - Yeşilkent 1500
-İstanbul Havalimanı - Yeşilköy 1500
-İstanbul Havalimanı - Yeşilpınar 1400
-Sabiha Gökçen - Acarkent 1500
-Sabiha Gökçen - Ağva 2700
-Sabiha Gökçen - Akçaburgaz 2200
-Sabiha Gökçen - Aksaray 1800
-Sabiha Gökçen - Alemdağ 900
-Sabiha Gökçen - Alibeyköy 1400
-Sabiha Gökçen - Altınşehir 1700
-Sabiha Gökçen - Altunizade 1300
+İstanbul Havalimanı - Yenikapı 1400
+İstanbul Havalimanı - Yeşilkent 1400
+İstanbul Havalimanı - Yeşilköy 1400
+İstanbul Havalimanı - Yeşilpınar 1300
+Sabiha Gökçen - Acarkent 1400
+Sabiha Gökçen - Ağva 2100
+Sabiha Gökçen - Akçaburgaz 2100
+Sabiha Gökçen - Aksaray 1700
+Sabiha Gökçen - Alemdağ 700
+Sabiha Gökçen - Alibeyköy 1300
+Sabiha Gökçen - Altınşehir 1400
+Sabiha Gökçen - Altunizade 1400
 Sabiha Gökçen - Ataköy 1800
 Sabiha Gökçen - Aydınlı 700
-Sabiha Gökçen - Bahçeşehir 2300
-Sabiha Gökçen - Balat 1800
-Sabiha Gökçen - Baltalimanı 1700
-Sabiha Gökçen - Başıbüyük 900
-Sabiha Gökçen - Beyazıt 1900
-Sabiha Gökçen - Bomonti 1500
-Sabiha Gökçen - Bostancı 1100
-Sabiha Gökçen - Cankurtaran 1800
-Sabiha Gökçen - Cennet 1900
-Sabiha Gökçen - Cihangir 1600
-Sabiha Gökçen - Çağlayan 1500
+Sabiha Gökçen - Bahçeşehir 2400
+Sabiha Gökçen - Balat 1700
+Sabiha Gökçen - Baltalimanı 1600
+Sabiha Gökçen - Başıbüyük 800
+Sabiha Gökçen - Beyazıt 1800
+Sabiha Gökçen - Bomonti 1400
+Sabiha Gökçen - Bostancı 1000
+Sabiha Gökçen - Cankurtaran 1700
+Sabiha Gökçen - Cennet 1700
+Sabiha Gökçen - Cihangir 1400
+Sabiha Gökçen - Çağlayan 1400
 Sabiha Gökçen - Çamçeşme 700
-Sabiha Gökçen - Çapa 2600
-Sabiha Gökçen - Dolapdere 1600
-Sabiha Gökçen - Dudullu 1100
-Sabiha Gökçen - Edirnekapı 1800
-Sabiha Gökçen - Eminönü 1600
-Sabiha Gökçen - Erenköy 1100
-Sabiha Gökçen - Esatpaşa 1000
+Sabiha Gökçen - Çapa 2500
+Sabiha Gökçen - Dolapdere 1400
+Sabiha Gökçen - Dudullu 900
+Sabiha Gökçen - Edirnekapı 1700
+Sabiha Gökçen - Eminönü 1500
+Sabiha Gökçen - Erenköy 1000
+Sabiha Gökçen - Esatpaşa 900
 Sabiha Gökçen - Esenyalı 700
-Sabiha Gökçen - Etiler 1600
-Sabiha Gökçen - Fenerbahçe 1100
-Sabiha Gökçen - Feneryolu 1200
-Sabiha Gökçen - Fikirtepe 1200
-Sabiha Gökçen - Fulya 1500
-Sabiha Gökçen - Galata 1600
-Sabiha Gökçen - Göztepe 1200
-Sabiha Gökçen - Güneşli 1500
-Sabiha Gökçen - Gürpınar 2400
-Sabiha Gökçen - Güzeltepe 1400
+Sabiha Gökçen - Etiler 1500
+Sabiha Gökçen - Fenerbahçe 1000
+Sabiha Gökçen - Feneryolu 1100
+Sabiha Gökçen - Fikirtepe 1100
+Sabiha Gökçen - Fulya 1400
+Sabiha Gökçen - Galata 1400
+Sabiha Gökçen - Göztepe 1100
+Sabiha Gökçen - Güneşli 1400
+Sabiha Gökçen - Gürpınar 2200
+Sabiha Gökçen - Güzeltepe 1300
 Sabiha Gökçen - Hadımköy 2300
-Sabiha Gökçen - Halkalı 2000
-Sabiha Gökçen - Harem 1300
-Sabiha Gökçen - İçerenköy 1000
+Sabiha Gökçen - Halkalı 1800
+Sabiha Gökçen - Harem 1400
+Sabiha Gökçen - İçerenköy 900
 Sabiha Gökçen - İçmeler 700
-Sabiha Gökçen - İkitelli 1700
-Sabiha Gökçen - İstinye 1700
-Sabiha Gökçen - Kalamış 1100
-Sabiha Gökçen - Karadeniz 1600
-Sabiha Gökçen - Karaköy 1900
-Sabiha Gökçen - Kasımpaşa 1600
-Sabiha Gökçen - Kavacık 1200
-Sabiha Gökçen - Kavaklı 2400
-Sabiha Gökçen - Kayışdağı 1000
+Sabiha Gökçen - İkitelli 1800
+Sabiha Gökçen - İstinye 1600
+Sabiha Gökçen - Kalamış 1000
+Sabiha Gökçen - Karadeniz 1500
+Sabiha Gökçen - Karaköy 1700
+Sabiha Gökçen - Kasımpaşa 1400
+Sabiha Gökçen - Kavacık 1100
+Sabiha Gökçen - Kavaklı 2200
+Sabiha Gökçen - Kayışdağı 900
 Sabiha Gökçen - Kaynarca 700
-Sabiha Gökçen - Kıraç 2300
-Sabiha Gökçen - Kilyos 1700
-Sabiha Gökçen - Kirazlı 1700
-Sabiha Gökçen - Kocamustafapaşa 1800
-Sabiha Gökçen - Kozyatağı 1100
-Sabiha Gökçen - Kumkapı 1800
+Sabiha Gökçen - Kıraç 2200
+Sabiha Gökçen - Kilyos 1600
+Sabiha Gökçen - Kirazlı 1600
+Sabiha Gökçen - Kocamustafapaşa 1700
+Sabiha Gökçen - Kozyatağı 1000
+Sabiha Gökçen - Kumkapı 1700
 Sabiha Gökçen - Kurtköy 500
-Sabiha Gökçen - Kurtuluş 1600
-Sabiha Gökçen - Kuştepe 1500
-Sabiha Gökçen - Küçükköy 1600
-Sabiha Gökçen - Küçükyalı 900
-Sabiha Gökçen - Laleli 2500
-Sabiha Gökçen - Levent 1500
-Sabiha Gökçen - Maslak 1700
-Sabiha Gökçen - Mecidiyeköy 1400
+Sabiha Gökçen - Kurtuluş 1500
+Sabiha Gökçen - Kuştepe 1400
+Sabiha Gökçen - Küçükköy 1500
+Sabiha Gökçen - Küçükyalı 800
+Sabiha Gökçen - Laleli 2400
+Sabiha Gökçen - Levent 1400
+Sabiha Gökçen - Maslak 1600
+Sabiha Gökçen - Mecidiyeköy 1300
 Sabiha Gökçen - Merter 2000
-Sabiha Gökçen - Mimaroba 2400
-Sabiha Gökçen - Nişantaşı 1500
-Sabiha Gökçen - Okmeydanı 1500
-Sabiha Gökçen - Ortaköy 1500
-Sabiha Gökçen - Piyalepaşa 1600
-Sabiha Gökçen - Riva 1600
+Sabiha Gökçen - Mimaroba 2300
+Sabiha Gökçen - Nişantaşı 1400
+Sabiha Gökçen - Okmeydanı 1400
+Sabiha Gökçen - Ortaköy 1400
+Sabiha Gökçen - Piyalepaşa 1400
+Sabiha Gökçen - Riva 1500
 Sabiha Gökçen - Samandıra 800
 Sabiha Gökçen - Sarıgazi 900
-Sabiha Gökçen - Sefaköy 1900
-Sabiha Gökçen - Seyrantepe 1500
-Sabiha Gökçen - Sirkeci 1800
+Sabiha Gökçen - Sefaköy 1700
+Sabiha Gökçen - Seyrantepe 1400
+Sabiha Gökçen - Sirkeci 1700
 Sabiha Gökçen - Söğütlüçeşme 1100
-Sabiha Gökçen - Suadiye 1100
-Sabiha Gökçen - Sultanahmet 1900
-Sabiha Gökçen - Sütlüce 1600
-Sabiha Gökçen - Şahintepe 1800
+Sabiha Gökçen - Suadiye 1000
+Sabiha Gökçen - Sultanahmet 1800
+Sabiha Gökçen - Sütlüce 1400
+Sabiha Gökçen - Şahintepe 1900
 Sabiha Gökçen - Şifa 800
-Sabiha Gökçen - Şirinevler 1800
-Sabiha Gökçen - Taksim 1600
-Sabiha Gökçen - Taşdelen 1000
+Sabiha Gökçen - Şirinevler 1700
+Sabiha Gökçen - Taksim 1400
+Sabiha Gökçen - Taşdelen 800
 Sabiha Gökçen - Tepeören 800
-Sabiha Gökçen - Teşvikiye 1500
-Sabiha Gökçen - Topkapı 1800
-Sabiha Gökçen - Ulus 1500
-Sabiha Gökçen - Ünalan 1100
-Sabiha Gökçen - Yakuplu 2300
-Sabiha Gökçen - Yenibosna 1800
+Sabiha Gökçen - Teşvikiye 1400
+Sabiha Gökçen - Topkapı 1700
+Sabiha Gökçen - Ulus 1400
+Sabiha Gökçen - Ünalan 1200
+Sabiha Gökçen - Yakuplu 2100
+Sabiha Gökçen - Yenibosna 1700
 Sabiha Gökçen - Yenidoğan 900
-Sabiha Gökçen - Yenikapı 1800
-Sabiha Gökçen - Yeşilkent 2200
-Esenler Otogarı - Akçaburgaz 900
+Sabiha Gökçen - Yenikapı 1700
+Sabiha Gökçen - Yeşilkent 2100
+Esenler Otogarı - Akçaburgaz 800
 Esenler Otogarı - Aksaray 600
 Esenler Otogarı - Alibeyköy 900
-Esenler Otogarı - Altınşehir 800
+Esenler Otogarı - Altınşehir 600
 Esenler Otogarı - Ambarlı 900
 Esenler Otogarı - Bahçeşehir 800
-Esenler Otogarı - Beykent 1000
+Esenler Otogarı - Beykent 900
 Esenler Otogarı - Cebeci 600
 Esenler Otogarı - Denizköşkler 900
-Esenler Otogarı - Dudullu 600
+Esenler Otogarı - Dudullu 400
 Esenler Otogarı - Etiler 800
 Esenler Otogarı - Gazi 600
 Esenler Otogarı - Gümüşpala 900
 Esenler Otogarı - Güneşli 600
-Esenler Otogarı - Gürpınar 1100
+Esenler Otogarı - Gürpınar 1000
 Esenler Otogarı - Güvercintepe 700
-Esenler Otogarı - Hadımköy 1200
+Esenler Otogarı - Hadımköy 1500
 Esenler Otogarı - Halkalı 700
-Esenler Otogarı - Haramidere 1000
+Esenler Otogarı - Haramidere 900
 Esenler Otogarı - Harem 700
 Esenler Otogarı - İkitelli 700
 Esenler Otogarı - İsmetpaşa 600
 Esenler Otogarı - Kanarya 700
 Esenler Otogarı - Kavacık 1000
-Esenler Otogarı - Kavaklı 1000
-Esenler Otogarı - Kıraç 900
+Esenler Otogarı - Kavaklı 900
+Esenler Otogarı - Kıraç 800
 Esenler Otogarı - Kocasinan 600
 Esenler Otogarı - Kurtuluş 700
 Esenler Otogarı - Kuruçeşme 800
 Esenler Otogarı - Levent 900
-Esenler Otogarı - Marmara Park 900
+Esenler Otogarı - Marmara Park 800
 Esenler Otogarı - Mecidiyeköy 800
-Esenler Otogarı - Mehterçeşme 900
-Esenler Otogarı - Mimarsinan 1200
-Esenler Otogarı - Saadetdere 800
+Esenler Otogarı - Mehterçeşme 800
+Esenler Otogarı - Mimarsinan 1100
+Esenler Otogarı - Saadetdere 700
 Esenler Otogarı - Sefaköy 700
 Esenler Otogarı - Soğanlı 600
 Esenler Otogarı - Sultançiftliği 700
 Esenler Otogarı - Şahintepe 800
 Esenler Otogarı - Şirinevler 600
-Esenler Otogarı - Tepecik 1300
+Esenler Otogarı - Tepecik 1200
 Esenler Otogarı - Topkapı 900
 Esenler Otogarı - Ulus 800
-Esenler Otogarı - Yakuplu 900
+Esenler Otogarı - Yakuplu 800
 Esenler Otogarı - Yenibosna 800
 Acarkent - Ataşehir 800
 Acarkent - Fatih 1100
 Acarkent - Kağıthane 1000
-Acarkent - Kalamış 1200
+Acarkent - Kalamış 800
 Acarkent - Kartal 900
 Acarkent - Şişli 1000
 Acıbadem - Ataşehir 700
-Acıbadem - Çeliktepe 900
-Acıbadem - Esenyurt 1600
+Acıbadem - Çeliktepe 800
+Acıbadem - Esenyurt 1500
 Acıbadem - Kadıköy 600
-Acıbadem - Maltepe 800
-Acıbadem - Maslak 1000
+Acıbadem - Maltepe 700
+Acıbadem - Maslak 900
 Adnan Kahveci - Ambarlı 600
-Adnan Kahveci - Kağıthane 1000
-Ağva - Ümraniye 2300
-Ağva - Üsküdar 1900
-Akatlar - Kalamış 900
-Akçaburgaz - Ataşehir 1600
+Adnan Kahveci - Kağıthane 900
+Ağva - Ümraniye 2200
+Ağva - Üsküdar 1700
+Akatlar - Kalamış 800
+Akçaburgaz - Ataşehir 1500
 Akçaburgaz - Avcılar 600
-Akçaburgaz - Bağcılar 900
+Akçaburgaz - Bağcılar 800
 Akçaburgaz - Bahçelievler 800
 Akçaburgaz - Bahçeşehir 700
-Akçaburgaz - Bakırköy 1200
+Akçaburgaz - Bakırköy 1100
 Akçaburgaz - Başakşehir 800
 Akçaburgaz - Bayrampaşa 900
 Akçaburgaz - Beykent 500
 Akçaburgaz - Beylikdüzü 500
 Akçaburgaz - Celaliye 1000
-Akçaburgaz - Çapa 1000
-Akçaburgaz - Çatalca 1000
+Akçaburgaz - Çapa 900
+Akçaburgaz - Çatalca 900
 Akçaburgaz - Esenkent 400
-Akçaburgaz - Esenler 900
+Akçaburgaz - Esenler 800
 Akçaburgaz - Firuzköy 600
 Akçaburgaz - Gaziosmanpaşa 900
-Akçaburgaz - Göktürk 1400
-Akçaburgaz - Güneşli 1000
+Akçaburgaz - Göktürk 1100
+Akçaburgaz - Güneşli 900
 Akçaburgaz - Gürpınar 600
 Akçaburgaz - Güzelce 600
 Akçaburgaz - Habipler 900
@@ -852,227 +1005,227 @@ Akçaburgaz - İkitelli 1000
 Akçaburgaz - Kağıthane 1100
 Akçaburgaz - Kumburgaz 600
 Akçaburgaz - Küçükçekmece 900
-Akçaburgaz - Levent 1200
-Akçaburgaz - Okmeydanı 1200
-Akçaburgaz - Ortaköy 1400
-Akçaburgaz - Pendik 2000
-Akçaburgaz - Sancaktepe 1800
-Akçaburgaz - Sarıyer 1300
+Akçaburgaz - Levent 1100
+Akçaburgaz - Okmeydanı 1100
+Akçaburgaz - Ortaköy 1300
+Akçaburgaz - Pendik 1800
+Akçaburgaz - Sancaktepe 1700
+Akçaburgaz - Sarıyer 1200
 Akçaburgaz - Silivri 1200
-Akçaburgaz - Suadiye 1600
+Akçaburgaz - Suadiye 1500
 Akçaburgaz - Sultangazi 900
-Akçaburgaz - Şişli 1200
+Akçaburgaz - Şişli 1100
 Akçaburgaz - Ümraniye 1600
-Akçaburgaz - Üsküdar 1500
+Akçaburgaz - Üsküdar 1400
 Akçaburgaz - Yakuplu 600
-Akçaburgaz - Zekeriyaköy 1300
+Akçaburgaz - Zekeriyaköy 1200
 Akçaburgaz - Zeytinburnu 900
 Akevler - Güngören 900
-Akevler - Mecidiyeköy 1200
-Aksaray - Akçaburgaz 1000
-Aksaray - Arnavutköy 1200
-Aksaray - Ataşehir 1100
-Aksaray - Avcılar 1000
-Aksaray - Aydınlı 1500
+Akevler - Mecidiyeköy 1100
+Aksaray - Akçaburgaz 900
+Aksaray - Arnavutköy 1000
+Aksaray - Ataşehir 1000
+Aksaray - Avcılar 1100
+Aksaray - Aydınlı 1400
 Aksaray - Bağcılar 700
 Aksaray - Bahçelievler 700
-Aksaray - Başakşehir 1000
-Aksaray - Beykent 1200
+Aksaray - Başakşehir 900
+Aksaray - Beykent 1100
 Aksaray - Beykoz 1100
-Aksaray - Beylikdüzü 1100
-Aksaray - Bolluca 1200
-Aksaray - Cebeci 1000
-Aksaray - Çekmeköy 1200
-Aksaray - Dudullu 1100
-Aksaray - Esenyurt 1000
-Aksaray - Firuzköy 800
+Aksaray - Beylikdüzü 1000
+Aksaray - Bolluca 1000
+Aksaray - Cebeci 900
+Aksaray - Çekmeköy 1000
+Aksaray - Dudullu 1000
+Aksaray - Esenyurt 900
+Aksaray - Firuzköy 900
 Aksaray - Florya 700
-Aksaray - Gazi 800
+Aksaray - Gazi 700
 Aksaray - Gaziosmanpaşa 700
 Aksaray - Güneşli 700
 Aksaray - Güngören 700
-Aksaray - Hadımköy 1500
-Aksaray - Halkalı 800
-Aksaray - İkitelli 700
-Aksaray - İmrahor 1200
-Aksaray - Kadıköy 1000
-Aksaray - Kanarya 800
+Aksaray - Hadımköy 1200
+Aksaray - Halkalı 700
+Aksaray - İkitelli 600
+Aksaray - İmrahor 1000
+Aksaray - Kadıköy 900
+Aksaray - Kanarya 700
 Aksaray - Karadeniz 700
-Aksaray - Kayaşehir 800
-Aksaray - Kayışdağı 1000
-Aksaray - Kıraç 1000
-Aksaray - Küçükçekmece 800
+Aksaray - Kayaşehir 700
+Aksaray - Kayışdağı 900
+Aksaray - Kıraç 900
+Aksaray - Küçükçekmece 700
 Aksaray - Mahmutbey 700
 Aksaray - Maltepe 1200
-Aksaray - Orhanlı 1500
-Aksaray - Pendik 1400
-Aksaray - Saadetdere 1000
+Aksaray - Orhanlı 1400
+Aksaray - Pendik 1300
+Aksaray - Saadetdere 900
 Aksaray - Sancaktepe 1200
-Aksaray - Sarıyer 900
-Aksaray - Sefaköy 700
+Aksaray - Sarıyer 800
+Aksaray - Sefaköy 600
 Aksaray - Soğanlı 700
 Aksaray - Sultanbeyli 1300
-Aksaray - Sultangazi 800
+Aksaray - Sultangazi 700
 Aksaray - Şirinevler 700
-Aksaray - Şişhane 700
-Aksaray - Taksim 700
-Aksaray - Tuzla 1500
-Aksaray - Ünalan 1000
-Aksaray - Üsküdar 1000
-Aksaray - Yakuplu 1100
+Aksaray - Şişhane 600
+Aksaray - Taksim 600
+Aksaray - Tuzla 1400
+Aksaray - Ünalan 900
+Aksaray - Üsküdar 900
+Aksaray - Yakuplu 1000
 Aksaray - Yenibosna 700
 Alemdağ - Ataköy 1400
 Alemdağ - Ataşehir 700
-Alemdağ - Aydınlı 1000
-Alemdağ - Başakşehir 1600
-Alemdağ - Beyoğlu 1200
-Alemdağ - Cevizli 800
+Alemdağ - Aydınlı 900
+Alemdağ - Başakşehir 1500
+Alemdağ - Beyoğlu 1100
+Alemdağ - Cevizli 900
 Alemdağ - Cevizlibağ 1500
-Alemdağ - Esenyurt 1800
-Alemdağ - Etiler 1100
-Alemdağ - Fulya 1100
-Alemdağ - Göktürk 1500
-Alemdağ - Göztepe 800
+Alemdağ - Esenyurt 1700
+Alemdağ - Etiler 900
+Alemdağ - Fulya 1000
+Alemdağ - Göktürk 1400
+Alemdağ - Göztepe 700
 Alemdağ - Halkalı 1900
-Alemdağ - Kadıköy 800
+Alemdağ - Kadıköy 700
 Alemdağ - Kartal 700
 Alemdağ - Kayışdağı 700
-Alemdağ - Levent 1400
-Alemdağ - Nişantaşı 1100
-Alemdağ - Pendik 900
+Alemdağ - Levent 1100
+Alemdağ - Nişantaşı 1000
+Alemdağ - Pendik 800
 Alemdağ - Silivri 2800
 Alemdağ - Sultanbeyli 600
 Alemdağ - Şile 1600
-Alemdağ - Şişhane 1200
-Alemdağ - Şişli 1300
-Alemdağ - Taksim 1200
+Alemdağ - Şişhane 1100
+Alemdağ - Şişli 1200
+Alemdağ - Taksim 1100
 Alemdağ - Ümraniye 700
 Alemdağ - Yenisahra 700
 Alibeyköy - Arnavutköy 1300
 Alibeyköy - Avcılar 1000
-Alibeyköy - Bağcılar 900
+Alibeyköy - Bağcılar 800
 Alibeyköy - Bahçeköy 800
-Alibeyköy - Bahçeşehir 1000
-Alibeyköy - Beşiktaş 700
-Alibeyköy - Beylikdüzü 1100
+Alibeyköy - Bahçeşehir 900
+Alibeyköy - Beşiktaş 800
+Alibeyköy - Beylikdüzü 1000
 Alibeyköy - Emirgan 800
 Alibeyköy - Erenköy 1300
-Alibeyköy - Esenyurt 1000
+Alibeyköy - Esenyurt 800
 Alibeyköy - Gazi 500
-Alibeyköy - Gürpınar 1200
-Alibeyköy - Halkalı 800
-Alibeyköy - İkitelli 1000
+Alibeyköy - Gürpınar 1100
+Alibeyköy - Halkalı 700
+Alibeyköy - İkitelli 900
 Alibeyköy - Kadıköy 1200
 Alibeyköy - Kartal 1300
-Alibeyköy - Küçükçekmece 800
-Alibeyköy - Levent 700
+Alibeyköy - Küçükçekmece 700
+Alibeyköy - Levent 800
 Alibeyköy - Maslak 800
 Alibeyköy - Mecidiyeköy 700
 Alibeyköy - Okmeydanı 700
-Alibeyköy - Pendik 1800
+Alibeyköy - Pendik 1700
 Alibeyköy - Sarıyer 800
-Alibeyköy - Sefaköy 700
+Alibeyköy - Sefaköy 600
 Alibeyköy - Sultanbeyli 1200
 Alibeyköy - Sultangazi 700
-Alibeyköy - Şahintepe 1000
+Alibeyköy - Şahintepe 900
 Alibeyköy - Şişli 700
 Alibeyköy - Taksim 600
 Alibeyköy - Üsküdar 1100
-Alibeyköy - Yakuplu 1100
+Alibeyköy - Yakuplu 1000
 Alibeyköy - Zekeriyaköy 800
-Alkent 2000 - Bakırköy 2400
-Alkent 2000 - Başakşehir 800
+Alkent 2000 - Bakırköy 2200
+Alkent 2000 - Başakşehir 600
 Alkent 2000 - Beylikdüzü 600
-Alkent 2000 - Çatalca 2400
-Alkent 2000 - Esenler 1200
+Alkent 2000 - Çatalca 2100
+Alkent 2000 - Esenler 1100
 Alkent 2000 - Esenyurt 2400
 Alkent 2000 - Etiler 1700
-Alkent 2000 - Güneşli 1000
+Alkent 2000 - Güneşli 900
 Alkent 2000 - Gürpınar 600
-Alkent 2000 - İkitelli 800
-Alkent 2000 - Kağıthane 1300
+Alkent 2000 - İkitelli 600
+Alkent 2000 - Kağıthane 1200
 Alkent 2000 - Kıraç 600
 Alkent 2000 - Marmara Park 2400
-Alkent 2000 - Maslak 1700
-Alkent 2000 - Mecidiyeköy 1500
-Alkent 2000 - Nişantaşı 1500
+Alkent 2000 - Maslak 1600
+Alkent 2000 - Mecidiyeköy 1200
+Alkent 2000 - Nişantaşı 1200
 Alkent 2000 - Pendik 2800
 Alkent 2000 - Selimpaşa 800
-Alkent 2000 - Zekeriyaköy 2300
+Alkent 2000 - Zekeriyaköy 2200
 Altınşehir - Büyükçekmece 900
-Altınşehir - Esenler 700
+Altınşehir - Esenler 500
 Altınşehir - Esenyurt 600
-Altınşehir - Fikirtepe 1300
+Altınşehir - Fikirtepe 1500
 Altınşehir - Sefaköy 700
-Altınşehir - Sultangazi 800
+Altınşehir - Sultangazi 700
 Altınşehir - Şirinevler 700
 Altınşehir - Tuzla 2200
 Altınşehir - Üsküdar 1300
-Altıntepsi - Yenibosna 700
+Altıntepsi - Yenibosna 600
 Altunizade - Ataşehir 700
-Altunizade - Bağcılar 1200
+Altunizade - Bağcılar 1100
 Altunizade - Bahçelievler 1100
-Altunizade - Beykoz 800
+Altunizade - Beykoz 700
 Altunizade - Çekmeköy 700
 Altunizade - Dudullu 600
-Altunizade - Esenyurt 1800
-Altunizade - Saadetdere 1600
+Altunizade - Esenyurt 1700
+Altunizade - Saadetdere 1500
 Altunizade - Şişli 1000
 Altunizade - Ümraniye 700
-Altunizade - Yenikapı 1100
+Altunizade - Yenikapı 1000
 Ambarlı - Bahçeşehir 700
 Ambarlı - Beykent 700
 Ambarlı - Esenyurt 600
 Ambarlı - Güneşli 800
 Ambarlı - Güvercintepe 700
-Ambarlı - Kasımpaşa 1100
+Ambarlı - Kasımpaşa 1000
 Ambarlı - Kavaklı 600
 Ambarlı - Kumburgaz 700
-Ambarlı - Okmeydanı 1100
+Ambarlı - Okmeydanı 1000
 Ambarlı - Saadetdere 500
 Ambarlı - Zeytinburnu 900
 Ardıçlı - Bahçeşehir 700
-Armağanevler - Kurtköy 900
+Armağanevler - Kurtköy 800
 Arnavutköy - Bağlarçeşme 900
-Arnavutköy - Bahçeşehir 1000
-Arnavutköy - Beyazıt 1200
-Arnavutköy - Demirkapı 900
-Arnavutköy - Dolapdere 1000
-Arnavutköy - Eminönü 1200
-Arnavutköy - Gazi 700
-Arnavutköy - Güneşli 900
-Arnavutköy - Gürpınar 1000
-Arnavutköy - Güvercintepe 700
-Arnavutköy - Güzelce 1100
-Arnavutköy - Halkalı 1100
-Arnavutköy - İkitelli 900
-Arnavutköy - İstinye 1200
-Arnavutköy - Karayolları 700
-Arnavutköy - Kavaklı 1000
-Arnavutköy - Kayaşehir 600
-Arnavutköy - Kayışdağı 1600
+Arnavutköy - Bahçeşehir 900
+Arnavutköy - Beyazıt 1000
+Arnavutköy - Demirkapı 800
+Arnavutköy - Dolapdere 1200
+Arnavutköy - Eminönü 1000
+Arnavutköy - Gazi 600
+Arnavutköy - Güneşli 800
+Arnavutköy - Gürpınar 900
+Arnavutköy - Güvercintepe 600
+Arnavutköy - Güzelce 1000
+Arnavutköy - Halkalı 900
+Arnavutköy - İkitelli 800
+Arnavutköy - İstinye 1400
+Arnavutköy - Karayolları 600
+Arnavutköy - Kavaklı 900
+Arnavutköy - Kayaşehir 500
+Arnavutköy - Kayışdağı 1400
 Arnavutköy - Kıraç 1000
-Arnavutköy - Kirazlı 900
-Arnavutköy - Kireçburnu 1200
-Arnavutköy - Kurtköy 1900
-Arnavutköy - Küçükköy 800
-Arnavutköy - Mahmutbey 900
+Arnavutköy - Kirazlı 800
+Arnavutköy - Kireçburnu 1400
+Arnavutköy - Kurtköy 1800
+Arnavutköy - Küçükköy 700
+Arnavutköy - Mahmutbey 800
 Arnavutköy - Marmara Park 1100
-Arnavutköy - Mecidiyeköy 1100
-Arnavutköy - Okmeydanı 1200
+Arnavutköy - Mecidiyeköy 900
+Arnavutköy - Okmeydanı 1000
 Arnavutköy - Saadetdere 900
 Arnavutköy - Sarıgazi 1700
-Arnavutköy - Sefaköy 1000
-Arnavutköy - Sinanoba 1100
-Arnavutköy - Sirkeci 1100
+Arnavutköy - Sefaköy 800
+Arnavutköy - Sinanoba 1000
+Arnavutköy - Sirkeci 900
 Arnavutköy - Suadiye 1800
-Arnavutköy - Sultanahmet 1200
-Arnavutköy - Sütlüce 1100
-Arnavutköy - Şirinevler 1000
-Arnavutköy - Taksim 1100
-Arnavutköy - Yakuplu 1000
-Arnavutköy - Yenibosna 900
-Arnavutköy - Yenikapı 1200
+Arnavutköy - Sultanahmet 1000
+Arnavutköy - Sütlüce 1300
+Arnavutköy - Şirinevler 900
+Arnavutköy - Taksim 1300
+Arnavutköy - Yakuplu 900
+Arnavutköy - Yenibosna 800
+Arnavutköy - Yenikapı 1000
 Atakent - Bahçeşehir 600
 Atakent - Başakşehir 600
 Atakent - Beylikdüzü 800
@@ -1080,422 +1233,422 @@ Atakent - Beyoğlu 900
 Atakent - Rami 600
 Ataköy - Avcılar 700
 Ataköy - Bahçeşehir 800
-Ataköy - Beşiktaş 800
+Ataköy - Beşiktaş 600
 Ataköy - Beylikdüzü 900
 Ataköy - Cennet 600
 Ataköy - Çobançeşme 600
-Ataköy - Esenyurt 800
-Ataköy - Etiler 1000
+Ataköy - Esenyurt 700
+Ataköy - Etiler 800
 Ataköy - Fatih 700
 Ataköy - Gazi 900
 Ataköy - Gümüşpala 700
 Ataköy - İkitelli 800
-Ataköy - Kasımpaşa 800
-Ataköy - Kuruçeşme 900
+Ataköy - Kasımpaşa 700
+Ataköy - Kuruçeşme 700
 Ataköy - Küçükçekmece 600
-Ataköy - Marmara Park 900
-Ataköy - Nişantaşı 800
-Ataköy - Saadetdere 900
-Ataköy - Sinanoba 1000
-Ataköy - Tuzla 1800
+Ataköy - Marmara Park 800
+Ataköy - Nişantaşı 700
+Ataköy - Saadetdere 800
+Ataköy - Sinanoba 900
+Ataköy - Tuzla 1600
 Ataköy - Ümraniye 1300
 Atalar - Beyoğlu 1400
 Atalar - Kaynarca 600
 Atalar - Kurtköy 600
-Atalar - Maslak 1400
+Atalar - Maslak 1100
 Atalar - Ümraniye 700
-Ataşehir - Aydınlı 1100
-Ataşehir - Bahçeşehir 1600
+Ataşehir - Aydınlı 1000
+Ataşehir - Bahçeşehir 1500
 Ataşehir - Bostancı 700
 Ataşehir - Çağlayan 1000
 Ataşehir - Çengelköy 700
 Ataşehir - Dudullu 600
-Ataşehir - Eminönü 1100
-Ataşehir - Fulya 1300
+Ataşehir - Eminönü 1000
+Ataşehir - Fulya 1200
 Ataşehir - Gazi 1100
-Ataşehir - Gürpınar 1800
+Ataşehir - Gürpınar 1700
 Ataşehir - Güzelyalı 800
-Ataşehir - Hadımköy 1600
-Ataşehir - Haramidere 1200
+Ataşehir - Hadımköy 1400
+Ataşehir - Haramidere 1100
 Ataşehir - Harem 700
-Ataşehir - İkitelli 1200
-Ataşehir - İstinye 1000
+Ataşehir - İkitelli 1100
+Ataşehir - İstinye 900
 Ataşehir - Kalamış 600
-Ataşehir - Karaköy 1300
+Ataşehir - Karaköy 1200
 Ataşehir - Kaynarca 800
-Ataşehir - Kıraç 1600
-Ataşehir - Kumkapı 1100
+Ataşehir - Kıraç 1500
+Ataşehir - Kumkapı 1000
 Ataşehir - Kurtköy 800
-Ataşehir - Kuştepe 900
+Ataşehir - Kuştepe 800
 Ataşehir - Levent 1100
-Ataşehir - Marmara Park 1600
+Ataşehir - Marmara Park 1500
 Ataşehir - Moda 600
-Ataşehir - Nişantaşı 800
-Ataşehir - Okmeydanı 900
+Ataşehir - Nişantaşı 700
+Ataşehir - Okmeydanı 800
 Ataşehir - Ortaköy 900
 Ataşehir - Riva 1500
 Ataşehir - Samandıra 600
-Ataşehir - Sefaköy 1400
+Ataşehir - Sefaköy 1200
 Ataşehir - Seyrantepe 900
 Ataşehir - Soğanlı 1300
-Ataşehir - Sütlüce 1000
-Ataşehir - Taksim 1300
+Ataşehir - Sütlüce 900
+Ataşehir - Taksim 1200
 Ataşehir - Taşdelen 700
-Ataşehir - Taşoluk 1600
-Ataşehir - Topkapı 1100
+Ataşehir - Taşoluk 1400
+Ataşehir - Topkapı 1000
 Ataşehir - Yenibosna 1200
-Ataşehir - Yenikapı 1100
-Ataşehir - Zekeriyaköy 1000
+Ataşehir - Yenikapı 1000
+Ataşehir - Zekeriyaköy 900
 Ataşehir - Zümrütevler 700
 Avcılar - Bağlarçeşme 600
 Avcılar - Bahçeşehir 700
-Avcılar - Balat 800
+Avcılar - Balat 900
 Avcılar - Beykent 600
 Avcılar - Bizimkent 600
-Avcılar - Bomonti 1100
+Avcılar - Bomonti 1000
 Avcılar - Cennet 800
 Avcılar - Çağlayan 1000
 Avcılar - Çakmak 900
-Avcılar - Çapa 900
-Avcılar - Çengelköy 1600
-Avcılar - Dolapdere 1100
+Avcılar - Çapa 1000
+Avcılar - Çengelköy 1500
+Avcılar - Dolapdere 1000
 Avcılar - Dudullu 1600
-Avcılar - Eminönü 800
-Avcılar - Etiler 1200
+Avcılar - Eminönü 900
+Avcılar - Etiler 1100
 Avcılar - Florya 600
-Avcılar - Gazi 1000
+Avcılar - Gazi 800
 Avcılar - Güneşli 700
 Avcılar - Gürpınar 600
 Avcılar - Güvercintepe 700
-Avcılar - Habipler 1000
-Avcılar - Hadımköy 800
+Avcılar - Habipler 800
+Avcılar - Hadımköy 700
 Avcılar - Halkalı 700
 Avcılar - Haramidere 600
 Avcılar - İkitelli 800
-Avcılar - İmrahor 1000
+Avcılar - İmrahor 900
 Avcılar - Kamiloba 700
 Avcılar - Kanarya 600
 Avcılar - Kavaklı 600
 Avcılar - Kıraç 600
 Avcılar - Kirazlı 800
 Avcılar - Kumburgaz 1000
-Avcılar - Kuruçeşme 1200
-Avcılar - Levent 1200
+Avcılar - Kuruçeşme 1100
+Avcılar - Levent 1100
 Avcılar - Mahmutbey 700
 Avcılar - Marmara Park 600
 Avcılar - Maslak 1400
-Avcılar - Mecidiyeköy 1100
+Avcılar - Mecidiyeköy 1000
 Avcılar - Mehterçeşme 600
 Avcılar - Mimaroba 700
 Avcılar - Mimarsinan 700
-Avcılar - Nişantaşı 1100
-Avcılar - Okmeydanı 1100
-Avcılar - Ortaköy 1200
-Avcılar - Samatya 800
+Avcılar - Nişantaşı 1000
+Avcılar - Okmeydanı 1000
+Avcılar - Ortaköy 1100
+Avcılar - Samatya 900
 Avcılar - Sefaköy 600
 Avcılar - Selimpaşa 1300
 Avcılar - Seyrantepe 1000
-Avcılar - Sirkeci 1000
+Avcılar - Sirkeci 1100
 Avcılar - Şirinevler 800
-Avcılar - Taksim 1100
+Avcılar - Taksim 1000
 Avcılar - Talatpaşa 700
 Avcılar - Tepecik 700
-Avcılar - Topkapı 800
+Avcılar - Topkapı 900
 Avcılar - Yakuplu 600
 Avcılar - Yenibosna 700
 Avcılar - Yeşilkent 600
 Avcılar - Yeşilköy 900
 Avcılar - Yeşilpınar 1000
 Avcılar - Yeşilyurt 700
-Ayazağa - Bağcılar 900
-Ayazağa - Bakırköy 900
+Ayazağa - Bağcılar 800
+Ayazağa - Bakırköy 1000
 Ayazağa - Bayrampaşa 800
-Ayazağa - Beylikdüzü 1300
+Ayazağa - Beylikdüzü 1200
 Ayazağa - Bostancı 1100
 Ayazağa - Esenler 800
-Ayazağa - Esenyurt 1300
+Ayazağa - Esenyurt 1200
 Ayazağa - Halkalı 1000
 Ayazağa - Kemerburgaz 800
 Ayazağa - Küçükçekmece 1100
-Ayazağa - Mecidiyeköy 700
-Ayazağa - Mimarsinan 1700
+Ayazağa - Mecidiyeköy 600
+Ayazağa - Mimarsinan 1600
 Ayazağa - Sultanbeyli 1700
 Ayazağa - Sultangazi 800
-Ayazağa - Şişli 800
+Ayazağa - Şişli 700
 Ayazağa - Taksim 800
-Ayazağa - Yakuplu 1200
-Aydınlı - Bağcılar 1800
-Aydınlı - Çekmeköy 1000
+Ayazağa - Yakuplu 1100
+Aydınlı - Bağcılar 1700
+Aydınlı - Çekmeköy 900
 Aydınlı - Dudullu 900
-Aydınlı - Eyüpsultan 1700
-Aydınlı - Kadıköy 1100
+Aydınlı - Eyüpsultan 1600
+Aydınlı - Kadıköy 1000
 Aydınlı - Kartal 700
 Aydınlı - Kaynarca 600
 Aydınlı - Kurtköy 600
 Aydınlı - Maltepe 700
 Aydınlı - Pendik 600
-Aydınlı - Sancaktepe 800
-Aydınlı - Sefaköy 1900
+Aydınlı - Sancaktepe 700
+Aydınlı - Sefaköy 1800
 Aydınlı - Sultanbeyli 800
 Aydınlı - Şerifali 900
 Aydınlı - Üsküdar 1200
 Aydınlı - Yakacık 700
-Aydıntepe - Beşiktaş 1600
+Aydıntepe - Beşiktaş 1500
 Bağcılar - Bebek 800
 Bağcılar - Beyazıt 700
-Bağcılar - Beykent 900
-Bağcılar - Bulgurlu 1200
-Bağcılar - Çağlayan 800
+Bağcılar - Beykent 800
+Bağcılar - Bulgurlu 1100
+Bağcılar - Çağlayan 700
 Bağcılar - Dudullu 1200
-Bağcılar - Esatpaşa 1600
-Bağcılar - Fikirtepe 1300
+Bağcılar - Esatpaşa 1500
+Bağcılar - Fikirtepe 1200
 Bağcılar - Firuzköy 800
 Bağcılar - Florya 600
 Bağcılar - Forum İstanbul 600
-Bağcılar - Fulya 800
+Bağcılar - Fulya 700
 Bağcılar - Gazi 700
 Bağcılar - Göztepe 600
 Bağcılar - Gümüşyaka 1700
-Bağcılar - Gürpınar 900
+Bağcılar - Gürpınar 800
 Bağcılar - Güvercintepe 700
-Bağcılar - Hadımköy 1200
+Bağcılar - Hadımköy 1100
 Bağcılar - Halkalı 600
-Bağcılar - Haramidere 900
+Bağcılar - Haramidere 800
 Bağcılar - İkitelli 600
-Bağcılar - İstinye 1000
+Bağcılar - İstinye 900
 Bağcılar - Kanarya 600
-Bağcılar - Kasımpaşa 800
-Bağcılar - Kavacık 1200
-Bağcılar - Kıraç 900
-Bağcılar - Kumburgaz 1500
+Bağcılar - Kasımpaşa 700
+Bağcılar - Kavacık 1100
+Bağcılar - Kıraç 800
+Bağcılar - Kumburgaz 1400
 Bağcılar - Kumkapı 900
-Bağcılar - Kurtuluş 800
+Bağcılar - Kurtuluş 700
 Bağcılar - Kuruçeşme 1000
 Bağcılar - Küçükköy 600
 Bağcılar - Levent 800
-Bağcılar - Marmara Park 900
-Bağcılar - Maslak 900
-Bağcılar - Mecidiyeköy 800
-Bağcılar - Mimaroba 1200
-Bağcılar - Nişantaşı 800
-Bağcılar - Nurtepe 700
-Bağcılar - Okmeydanı 800
+Bağcılar - Marmara Park 800
+Bağcılar - Maslak 800
+Bağcılar - Mecidiyeköy 700
+Bağcılar - Mimaroba 1100
+Bağcılar - Nişantaşı 700
+Bağcılar - Nurtepe 600
+Bağcılar - Okmeydanı 700
 Bağcılar - Ortaköy 800
-Bağcılar - Osmanbey 800
-Bağcılar - Poyrazköy 1900
-Bağcılar - Riva 1200
+Bağcılar - Osmanbey 700
+Bağcılar - Poyrazköy 1700
+Bağcılar - Riva 1100
 Bağcılar - Sarıgazi 1700
 Bağcılar - Sefaköy 600
 Bağcılar - Selimpaşa 1700
 Bağcılar - Sirkeci 700
 Bağcılar - Şahintepe 700
 Bağcılar - Şirinevler 600
-Bağcılar - Taksim 800
-Bağcılar - Topçular 1000
+Bağcılar - Taksim 700
+Bağcılar - Topçular 900
 Bağcılar - Ulus 800
-Bağcılar - Yakuplu 900
+Bağcılar - Yakuplu 800
 Bağcılar - Yenibosna 500
 Bağcılar - Yenikapı 700
-Bağcılar - Yenisahra 1300
-Bağcılar - Yeşilkent 900
+Bağcılar - Yenisahra 1200
+Bağcılar - Yeşilkent 800
 Bağcılar - Yeşilköy 600
 Bağcılar - Yıldıztabya 700
 Bağlarçeşme - Beykent 600
-Bağlarçeşme - Eyüpsultan 1100
+Bağlarçeşme - Eyüpsultan 900
 Bağlarçeşme - Hadımköy 900
 Bağlarçeşme - Kavaklı 600
-Bağlarçeşme - Taksim 1200
+Bağlarçeşme - Taksim 1100
 Bahçeköy - Bayrampaşa 800
-Bahçeköy - Güngören 1300
-Bahçeköy - Haseki 900
-Bahçeköy - Kartal 1500
+Bahçeköy - Güngören 800
+Bahçeköy - Haseki 800
+Bahçeköy - Kartal 1200
 Bahçeköy - Küçükköy 800
-Bahçeköy - Şirinevler 1100
-Bahçelievler - Bahçeşehir 900
+Bahçeköy - Şirinevler 1000
+Bahçelievler - Bahçeşehir 800
 Bahçelievler - Beykent 800
 Bahçelievler - Bostancı 1200
 Bahçelievler - Caddebostan 1200
 Bahçelievler - Celaliye 1100
 Bahçelievler - Cennet 600
-Bahçelievler - Etiler 900
+Bahçelievler - Etiler 800
 Bahçelievler - Florya 600
 Bahçelievler - Gazi 700
-Bahçelievler - Güvercintepe 800
-Bahçelievler - Hadımköy 1000
+Bahçelievler - Güvercintepe 700
+Bahçelievler - Hadımköy 900
 Bahçelievler - Halkalı 600
-Bahçelievler - İkitelli 600
-Bahçelievler - Karaköy 800
-Bahçelievler - Kasımpaşa 800
-Bahçelievler - Kayaşehir 800
+Bahçelievler - İkitelli 500
+Bahçelievler - Karaköy 700
+Bahçelievler - Kasımpaşa 700
+Bahçelievler - Kayaşehir 700
 Bahçelievler - Kayışdağı 1200
 Bahçelievler - Kıraç 900
 Bahçelievler - Kumburgaz 1500
-Bahçelievler - Kurtköy 1500
+Bahçelievler - Kurtköy 1400
 Bahçelievler - Kurtuluş 700
-Bahçelievler - Maslak 1100
+Bahçelievler - Maslak 1000
 Bahçelievler - Mehterçeşme 800
 Bahçelievler - Mimaroba 1100
 Bahçelievler - Mimarsinan 1100
 Bahçelievler - Samatya 700
 Bahçelievler - Sefaköy 600
-Bahçelievler - Seyrantepe 800
+Bahçelievler - Seyrantepe 700
 Bahçelievler - Suadiye 1200
-Bahçelievler - Taksim 800
+Bahçelievler - Taksim 700
 Bahçelievler - Topkapı 700
 Bahçelievler - Yakuplu 900
 Bahçelievler - Yeşilköy 600
 Bahçelievler - Yeşilpınar 700
 Bahçeşehir - Bağcılar 800
 Bahçeşehir - Bakırköy 900
-Bahçeşehir - Balat 900
-Bahçeşehir - Bayrampaşa 900
-Bahçeşehir - Bebek 1200
-Bahçeşehir - Beşiktaş 1200
-Bahçeşehir - Beykent 600
-Bahçeşehir - Beykoz 1500
+Bahçeşehir - Balat 800
+Bahçeşehir - Bayrampaşa 800
+Bahçeşehir - Bebek 1100
+Bahçeşehir - Beşiktaş 1100
+Bahçeşehir - Beykent 400
+Bahçeşehir - Beykoz 1400
 Bahçeşehir - Beylikdüzü 600
-Bahçeşehir - Beyoğlu 900
+Bahçeşehir - Beyoğlu 800
 Bahçeşehir - Bomonti 900
-Bahçeşehir - Büyükçekmece 800
+Bahçeşehir - Büyükçekmece 600
 Bahçeşehir - Caddebostan 1600
-Bahçeşehir - Celaliye 1000
+Bahçeşehir - Celaliye 800
 Bahçeşehir - Cevizlibağ 800
-Bahçeşehir - Çağlayan 1100
-Bahçeşehir - Çapa 1100
+Bahçeşehir - Çağlayan 1000
+Bahçeşehir - Çapa 1000
 Bahçeşehir - Çatalca 1000
-Bahçeşehir - Çekmeköy 1600
-Bahçeşehir - Dolapdere 900
-Bahçeşehir - Eminönü 900
+Bahçeşehir - Çekmeköy 1500
+Bahçeşehir - Dolapdere 800
+Bahçeşehir - Eminönü 800
 Bahçeşehir - Esenler 800
 Bahçeşehir - Esenyurt 600
-Bahçeşehir - Eyüpsultan 1000
-Bahçeşehir - Fatih 1100
+Bahçeşehir - Eyüpsultan 900
+Bahçeşehir - Fatih 1000
 Bahçeşehir - Firuzköy 700
 Bahçeşehir - Florya 900
-Bahçeşehir - Galata 900
+Bahçeşehir - Galata 800
 Bahçeşehir - Gazi 1000
 Bahçeşehir - Gaziosmanpaşa 900
-Bahçeşehir - Göktürk 1200
+Bahçeşehir - Göktürk 1100
 Bahçeşehir - Güneşli 700
 Bahçeşehir - Güngören 800
 Bahçeşehir - Gürpınar 800
 Bahçeşehir - Habipler 700
-Bahçeşehir - Hadımköy 800
+Bahçeşehir - Hadımköy 700
 Bahçeşehir - Halkalı 800
-Bahçeşehir - İçerenköy 1500
-Bahçeşehir - İstinye 1100
+Bahçeşehir - İçerenköy 1400
+Bahçeşehir - İstinye 1000
 Bahçeşehir - Kadıköy 1700
-Bahçeşehir - Kağıthane 1100
-Bahçeşehir - Karagümrük 1000
-Bahçeşehir - Kavacık 1500
-Bahçeşehir - Kemerburgaz 1400
+Bahçeşehir - Kağıthane 1000
+Bahçeşehir - Karagümrük 900
+Bahçeşehir - Kavacık 1400
+Bahçeşehir - Kemerburgaz 1300
 Bahçeşehir - Kıraç 600
-Bahçeşehir - Kumburgaz 800
-Bahçeşehir - Kuruçeşme 1300
+Bahçeşehir - Kumburgaz 600
+Bahçeşehir - Kuruçeşme 1200
 Bahçeşehir - Küçükçekmece 900
-Bahçeşehir - Levent 1200
-Bahçeşehir - Maslak 1100
+Bahçeşehir - Levent 1100
+Bahçeşehir - Maslak 1000
 Bahçeşehir - Mecidiyeköy 1000
 Bahçeşehir - Mehterçeşme 700
 Bahçeşehir - Merter 800
-Bahçeşehir - Mimaroba 800
+Bahçeşehir - Mimaroba 600
 Bahçeşehir - Nişantaşı 1200
 Bahçeşehir - Okmeydanı 900
-Bahçeşehir - Ortaköy 1200
+Bahçeşehir - Ortaköy 1100
 Bahçeşehir - Pendik 1700
 Bahçeşehir - Sancaktepe 1900
-Bahçeşehir - Sarıyer 1400
+Bahçeşehir - Sarıyer 1300
 Bahçeşehir - Sefaköy 800
-Bahçeşehir - Selimpaşa 1300
-Bahçeşehir - Silivri 1300
-Bahçeşehir - Sultanahmet 900
-Bahçeşehir - Sultanbeyli 2100
+Bahçeşehir - Selimpaşa 1500
+Bahçeşehir - Silivri 1500
+Bahçeşehir - Sultanahmet 800
+Bahçeşehir - Sultanbeyli 1900
 Bahçeşehir - Sultangazi 700
-Bahçeşehir - Şirinevler 800
+Bahçeşehir - Şirinevler 700
 Bahçeşehir - Şişli 1200
-Bahçeşehir - Taksim 1100
-Bahçeşehir - Tarabya 1200
-Bahçeşehir - Tepecik 1100
-Bahçeşehir - Topkapı 1000
-Bahçeşehir - Tuzla 2000
+Bahçeşehir - Taksim 1000
+Bahçeşehir - Tarabya 1100
+Bahçeşehir - Tepecik 800
+Bahçeşehir - Topkapı 900
+Bahçeşehir - Tuzla 1900
 Bahçeşehir - Ünalan 1400
 Bahçeşehir - Üsküdar 1600
 Bahçeşehir - Velibaba 1700
 Bahçeşehir - Yakuplu 600
-Bahçeşehir - Yenibosna 800
+Bahçeşehir - Yenibosna 700
 Bahçeşehir - Yeşilkent 700
 Bahçeşehir - Yeşilköy 800
 Bahçeşehir - Zeytinburnu 1000
-Bakırköy - Bağlarçeşme 900
+Bakırköy - Bağlarçeşme 800
 Bakırköy - Balat 700
-Bakırköy - Beykent 1000
+Bakırköy - Beykent 900
 Bakırköy - Cebeci 800
-Bakırköy - Çağlayan 600
+Bakırköy - Çağlayan 500
 Bakırköy - Eminönü 600
-Bakırköy - Feriköy 600
-Bakırköy - Gayrettepe 700
+Bakırköy - Feriköy 500
+Bakırköy - Gayrettepe 600
 Bakırköy - Gazi 800
-Bakırköy - Gültepe 700
+Bakırköy - Gültepe 600
 Bakırköy - Gümüşyaka 2100
 Bakırköy - Güneşli 700
 Bakırköy - Gürpınar 900
 Bakırköy - Güvercintepe 800
-Bakırköy - Güzelce 1400
+Bakırköy - Güzelce 1300
 Bakırköy - Halkalı 600
-Bakırköy - Hasköy 800
+Bakırköy - Hasköy 700
 Bakırköy - İkitelli 600
-Bakırköy - Karaköy 800
-Bakırköy - Kasımpaşa 800
+Bakırköy - Karaköy 700
+Bakırköy - Kasımpaşa 700
 Bakırköy - Kayaşehir 800
 Bakırköy - Kayışdağı 1600
-Bakırköy - Kıraç 900
-Bakırköy - Kumburgaz 1100
+Bakırköy - Kıraç 800
+Bakırköy - Kumburgaz 1000
 Bakırköy - Kurtköy 1400
-Bakırköy - Kuruçeşme 1100
-Bakırköy - Levent 800
+Bakırköy - Kuruçeşme 900
+Bakırköy - Levent 600
 Bakırköy - Mahmutbey 800
-Bakırköy - Marmara Park 900
-Bakırköy - Maslak 800
-Bakırköy - Mecidiyeköy 700
-Bakırköy - Mimarsinan 1000
-Bakırköy - Okmeydanı 800
-Bakırköy - Ortaköy 1000
-Bakırköy - Saadetdere 900
+Bakırköy - Marmara Park 800
+Bakırköy - Maslak 900
+Bakırköy - Mecidiyeköy 600
+Bakırköy - Mimarsinan 900
+Bakırköy - Okmeydanı 700
+Bakırköy - Ortaköy 800
+Bakırköy - Saadetdere 800
 Bakırköy - Sefaköy 600
 Bakırköy - Sultanahmet 700
 Bakırköy - Şirinevler 600
-Bakırköy - Ulus 1000
+Bakırköy - Ulus 800
 Bakırköy - Yakuplu 900
 Bakırköy - Yenibosna 600
-Bakırköy - Yeşilkent 900
-Balat - Esenyurt 1000
-Balat - Gazi 800
-Balat - Göztepe 1000
+Bakırköy - Yeşilkent 800
+Balat - Esenyurt 900
+Balat - Gazi 700
+Balat - Göztepe 900
 Balat - Güneşli 700
-Balat - Haramidere 1000
+Balat - Haramidere 900
 Balat - Kavacık 1100
-Balat - Kurtköy 1400
+Balat - Kurtköy 1300
 Balat - Samandıra 1200
 Balat - Şişli 600
-Balat - Tuzla 1500
+Balat - Tuzla 1400
 Balmumcu - Sultangazi 800
 Baltalimanı - Bayrampaşa 800
-Baltalimanı - Beylikdüzü 1300
-Baltalimanı - Bomonti 800
+Baltalimanı - Beylikdüzü 1200
+Baltalimanı - Bomonti 700
 Baltalimanı - Bostancı 1100
 Baltalimanı - Esenler 800
-Baltalimanı - Esenyurt 1300
+Baltalimanı - Esenyurt 1200
 Baltalimanı - Gaziosmanpaşa 800
-Baltalimanı - Okmeydanı 800
+Baltalimanı - Okmeydanı 700
 Baltalimanı - Sultangazi 800
 Baltalimanı - Yeşilpınar 800
-Baltalimanı - Zeytinburnu 1400
-Başakşehir - Beykent 800
+Baltalimanı - Zeytinburnu 1100
+Başakşehir - Beykent 600
 Başakşehir - Bostancı 1600
-Başakşehir - Çağlayan 1000
-Başakşehir - Çapa 900
-Başakşehir - Çobançeşme 700
-Başakşehir - Eminönü 1000
+Başakşehir - Çağlayan 900
+Başakşehir - Çapa 800
+Başakşehir - Çobançeşme 600
+Başakşehir - Eminönü 900
 Başakşehir - Firuzköy 700
 Başakşehir - Florya 800
 Başakşehir - Gazi 700
@@ -1503,36 +1656,36 @@ Başakşehir - Göztepe 1600
 Başakşehir - Güneşli 700
 Başakşehir - Gürpınar 800
 Başakşehir - Güzelyalı 1700
-Başakşehir - Hadımköy 1000
+Başakşehir - Hadımköy 900
 Başakşehir - Halkalı 700
-Başakşehir - Kamiloba 800
-Başakşehir - Kasımpaşa 900
+Başakşehir - Kamiloba 600
+Başakşehir - Kasımpaşa 800
 Başakşehir - Kavaklı 800
-Başakşehir - Kemerburgaz 900
+Başakşehir - Kemerburgaz 800
 Başakşehir - Kıraç 900
-Başakşehir - Laleli 900
+Başakşehir - Laleli 800
 Başakşehir - Mecidiyeköy 900
-Başakşehir - Paşabahçe 1500
+Başakşehir - Paşabahçe 1400
 Başakşehir - Sefaköy 700
-Başakşehir - Seyrantepe 1000
-Başakşehir - Soğanlı 800
+Başakşehir - Seyrantepe 900
+Başakşehir - Soğanlı 700
 Başakşehir - Sultançiftliği 700
-Başakşehir - Şirinevler 800
-Başakşehir - Taksim 900
-Başakşehir - Taşdelen 1600
-Başakşehir - Taşoluk 700
-Başakşehir - Yenibosna 800
+Başakşehir - Şirinevler 700
+Başakşehir - Taksim 800
+Başakşehir - Taşdelen 1500
+Başakşehir - Taşoluk 600
+Başakşehir - Yenibosna 700
 Başakşehir - Yeşilkent 700
-Başıbüyük - Bulgurlu 800
-Başıbüyük - Kadıköy 700
+Başıbüyük - Bulgurlu 700
+Başıbüyük - Kadıköy 600
 Başıbüyük - Pendik 700
 Başıbüyük - Şifa 700
-Başıbüyük - Şişli 1100
+Başıbüyük - Şişli 1000
 Başıbüyük - Taksim 1100
 Başıbüyük - Ümraniye 700
 Bayrampaşa - Bolluca 900
 Bayrampaşa - Caddebostan 1200
-Bayrampaşa - Çengelköy 1100
+Bayrampaşa - Çengelköy 1000
 Bayrampaşa - Dolapdere 800
 Bayrampaşa - Dudullu 1100
 Bayrampaşa - Eminönü 700
@@ -1542,7 +1695,7 @@ Bayrampaşa - Gayrettepe 800
 Bayrampaşa - Gazi 600
 Bayrampaşa - Göktürk 900
 Bayrampaşa - Güneşli 600
-Bayrampaşa - Güvercintepe 800
+Bayrampaşa - Güvercintepe 700
 Bayrampaşa - Habipler 600
 Bayrampaşa - Hadımköy 1200
 Bayrampaşa - Halkalı 800
@@ -1550,13 +1703,13 @@ Bayrampaşa - Haramidere 900
 Bayrampaşa - Hasanpaşa 1200
 Bayrampaşa - Haznedar 500
 Bayrampaşa - Ihlamurkuyu 1100
-Bayrampaşa - İkitelli 700
+Bayrampaşa - İkitelli 600
 Bayrampaşa - İsmetpaşa 600
 Bayrampaşa - İstinye 700
-Bayrampaşa - Karayolları 500
+Bayrampaşa - Karayolları 700
 Bayrampaşa - Kavacık 1000
-Bayrampaşa - Kavaklı 1000
-Bayrampaşa - Kayaşehir 800
+Bayrampaşa - Kavaklı 900
+Bayrampaşa - Kayaşehir 700
 Bayrampaşa - Kıraç 1000
 Bayrampaşa - Kumkapı 600
 Bayrampaşa - Kuruçeşme 800
@@ -1570,147 +1723,147 @@ Bayrampaşa - Sefaköy 700
 Bayrampaşa - Selimpaşa 1600
 Bayrampaşa - Suadiye 1200
 Bayrampaşa - Sütlüce 700
-Bayrampaşa - Şahintepe 800
-Bayrampaşa - Şirinevler 600
+Bayrampaşa - Şahintepe 700
+Bayrampaşa - Şirinevler 500
 Bayrampaşa - Taksim 600
 Bayrampaşa - Topkapı 600
-Bayrampaşa - Yakuplu 1000
-Bayrampaşa - Yenibosna 700
+Bayrampaşa - Yakuplu 900
+Bayrampaşa - Yenibosna 600
 Bayrampaşa - Yenikapı 600
-Bayrampaşa - Yenisahra 1200
+Bayrampaşa - Yenisahra 1100
 Bayrampaşa - Yeşilkent 1000
 Bayrampaşa - Yeşilpınar 800
 Bayrampaşa - Zincirlikuyu 800
 Bebek - Çağlayan 600
-Bebek - Esenyurt 1200
+Bebek - Esenyurt 1100
 Bebek - Galata 700
-Bebek - Güngören 800
-Bebek - Kadıköy 900
-Bebek - Maltepe 1000
-Bebek - Merter 800
-Bebek - Sefaköy 1000
-Bebek - Yenibosna 1100
-Beşiktaş - Bostancı 900
-Beşiktaş - Caddebostan 900
+Bebek - Güngören 700
+Bebek - Kadıköy 800
+Bebek - Maltepe 900
+Bebek - Merter 700
+Bebek - Sefaköy 900
+Bebek - Yenibosna 1000
+Beşiktaş - Bostancı 800
+Beşiktaş - Caddebostan 800
 Beşiktaş - Çağlayan 600
 Beşiktaş - Çapa 700
 Beşiktaş - Dudullu 1000
-Beşiktaş - Fikirtepe 900
-Beşiktaş - Florya 1100
+Beşiktaş - Fikirtepe 800
+Beşiktaş - Florya 900
 Beşiktaş - Gazi 800
-Beşiktaş - Göktürk 700
+Beşiktaş - Göktürk 800
 Beşiktaş - Habipler 800
-Beşiktaş - Halkalı 1000
-Beşiktaş - Haznedar 800
-Beşiktaş - İkitelli 1000
-Beşiktaş - Kanarya 1000
+Beşiktaş - Halkalı 900
+Beşiktaş - Haznedar 700
+Beşiktaş - İkitelli 900
+Beşiktaş - Kanarya 900
 Beşiktaş - Karadeniz 800
 Beşiktaş - Karayolları 800
 Beşiktaş - Kavaklı 1200
-Beşiktaş - Kıraç 1400
+Beşiktaş - Kıraç 1300
 Beşiktaş - Kirazlı 800
-Beşiktaş - Kurtköy 1300
+Beşiktaş - Kurtköy 1200
 Beşiktaş - Küçükköy 800
 Beşiktaş - Mahmutbey 900
 Beşiktaş - Mecidiyeköy 600
-Beşiktaş - Mehterçeşme 1200
+Beşiktaş - Mehterçeşme 1100
 Beşiktaş - Okmeydanı 600
-Beşiktaş - Sarıgazi 1200
-Beşiktaş - Sefaköy 1000
-Beşiktaş - Şirinevler 900
+Beşiktaş - Sarıgazi 900
+Beşiktaş - Sefaköy 900
+Beşiktaş - Şirinevler 800
 Beşiktaş - Yakuplu 1200
-Beşiktaş - Yenibosna 900
+Beşiktaş - Yenibosna 800
 Beşiktaş - Yenikapı 700
-Beşiktaş - Yeşilköy 1000
+Beşiktaş - Yeşilköy 800
 Beşiktaş - Zekeriyaköy 700
-Beyazıt - Gürpınar 1100
+Beyazıt - Gürpınar 1000
 Beyazıt - Maltepe 1200
-Beyazıt - Sultangazi 800
+Beyazıt - Sultangazi 700
 Beyazıt - Zeytinburnu 600
 Beykent - Beşiktaş 1300
 Beykent - Beylikdüzü 500
-Beykent - Beyoğlu 1600
-Beykent - Çatalca 900
-Beykent - Esenler 1200
+Beykent - Beyoğlu 1500
+Beykent - Çatalca 800
+Beykent - Esenler 1100
 Beykent - Esenyurt 600
-Beykent - Fatih 1000
-Beykent - Florya 800
-Beykent - Güneşli 900
+Beykent - Fatih 900
+Beykent - Florya 700
+Beykent - Güneşli 800
 Beykent - Gürpınar 600
-Beykent - Hadımköy 1100
-Beykent - Halkalı 1000
-Beykent - İkitelli 800
-Beykent - Kağıthane 1300
-Beykent - Karaköy 1600
+Beykent - Hadımköy 1000
+Beykent - Halkalı 1100
+Beykent - İkitelli 600
+Beykent - Kağıthane 1200
+Beykent - Karaköy 1500
 Beykent - Kıraç 500
-Beykent - Küçükçekmece 700
-Beykent - Mahmutbey 1000
+Beykent - Küçükçekmece 800
+Beykent - Mahmutbey 900
 Beykent - Mehterçeşme 600
-Beykent - Sarıyer 1700
-Beykent - Sefaköy 700
+Beykent - Sarıyer 1600
+Beykent - Sefaköy 800
 Beykent - Silivri 800
-Beykent - Taksim 1200
-Beykoz - Beylerbeyi 800
-Beykoz - Bostancı 900
-Beykoz - Cevizli 900
-Beykoz - Çengelköy 800
+Beykent - Taksim 1100
+Beykoz - Beylerbeyi 700
+Beykoz - Bostancı 600
+Beykoz - Cevizli 800
+Beykoz - Çengelköy 700
 Beykoz - Dudullu 1200
-Beykoz - Erenköy 1200
+Beykoz - Erenköy 800
 Beykoz - Gazi 1100
-Beykoz - Güzelyalı 1300
-Beykoz - Karaköy 1000
-Beykoz - Kayaşehir 1500
-Beykoz - Kaynarca 1300
-Beykoz - Kirazlı 1200
-Beykoz - Kozyatağı 900
-Beykoz - Kurtköy 1300
-Beykoz - Kuzguncuk 800
+Beykoz - Güzelyalı 1200
+Beykoz - Karaköy 900
+Beykoz - Kayaşehir 1400
+Beykoz - Kaynarca 1200
+Beykoz - Kirazlı 1100
+Beykoz - Kozyatağı 600
+Beykoz - Kurtköy 1200
+Beykoz - Kuzguncuk 700
 Beykoz - Mecidiyeköy 1000
-Beykoz - Taksim 1000
+Beykoz - Taksim 900
 Beykoz - Taşdelen 900
 Beykoz - Topkapı 1100
 Beykoz - Yeşilyurt 1500
-Beykoz - Zümrütevler 900
-Beylerbeyi - Fatih 1000
-Beylikdüzü - Bostancı 1600
+Beykoz - Zümrütevler 800
+Beylerbeyi - Fatih 900
+Beylikdüzü - Bostancı 1500
 Beylikdüzü - Celaliye 600
-Beylikdüzü - Cennet 800
+Beylikdüzü - Cennet 700
 Beylikdüzü - Çakmak 500
-Beylikdüzü - Çapa 1100
-Beylikdüzü - Çengelköy 1600
-Beylikdüzü - Edirnekapı 1100
-Beylikdüzü - Eminönü 1100
+Beylikdüzü - Çapa 1000
+Beylikdüzü - Çengelköy 1500
+Beylikdüzü - Edirnekapı 1000
+Beylikdüzü - Eminönü 1000
 Beylikdüzü - Esenkent 500
 Beylikdüzü - Etiler 1200
 Beylikdüzü - Firuzköy 600
 Beylikdüzü - Florya 900
 Beylikdüzü - Galata 1200
 Beylikdüzü - Gazi 1000
-Beylikdüzü - Göktürk 1100
-Beylikdüzü - Gültepe 1400
+Beylikdüzü - Göktürk 1000
+Beylikdüzü - Gültepe 1300
 Beylikdüzü - Gümüşpala 600
 Beylikdüzü - Gümüşyaka 1100
-Beylikdüzü - Güneşli 900
+Beylikdüzü - Güneşli 800
 Beylikdüzü - Güvercintepe 700
 Beylikdüzü - Güzelce 700
-Beylikdüzü - Hadımköy 700
-Beylikdüzü - Halkalı 900
-Beylikdüzü - Haseki 1100
+Beylikdüzü - Hadımköy 600
+Beylikdüzü - Halkalı 800
+Beylikdüzü - Haseki 1000
 Beylikdüzü - İkitelli 900
-Beylikdüzü - Kanarya 700
+Beylikdüzü - Kanarya 600
 Beylikdüzü - Karaköy 1000
-Beylikdüzü - Karayolları 1000
+Beylikdüzü - Karayolları 900
 Beylikdüzü - Kasımpaşa 1100
 Beylikdüzü - Kayaşehir 1000
 Beylikdüzü - Kıraç 400
 Beylikdüzü - Kocasinan 900
 Beylikdüzü - Kumburgaz 700
-Beylikdüzü - Kumkapı 1100
+Beylikdüzü - Kumkapı 1000
 Beylikdüzü - Kurtköy 2000
 Beylikdüzü - Kuruçeşme 1200
 Beylikdüzü - Levent 1200
-Beylikdüzü - Mahmutbey 900
-Beylikdüzü - Maslak 1200
+Beylikdüzü - Mahmutbey 800
+Beylikdüzü - Maslak 1100
 Beylikdüzü - Mecidiyeköy 1200
 Beylikdüzü - Mehterçeşme 600
 Beylikdüzü - Mimaroba 600
@@ -1718,8 +1871,8 @@ Beylikdüzü - Mimarsinan 500
 Beylikdüzü - Nişantaşı 1300
 Beylikdüzü - Okmeydanı 1200
 Beylikdüzü - Ortaköy 1200
-Beylikdüzü - Samatya 1000
-Beylikdüzü - Sefaköy 700
+Beylikdüzü - Samatya 900
+Beylikdüzü - Sefaköy 600
 Beylikdüzü - Selimpaşa 900
 Beylikdüzü - Sinanoba 600
 Beylikdüzü - Şahintepe 800
@@ -1728,507 +1881,507 @@ Beylikdüzü - Taksim 1100
 Beylikdüzü - Tepecik 600
 Beylikdüzü - Teşvikiye 1200
 Beylikdüzü - Ulus 1200
-Beylikdüzü - Vatan 1100
+Beylikdüzü - Vatan 1000
 Beylikdüzü - Yenibosna 900
-Beylikdüzü - Yenidoğan 1900
-Beylikdüzü - Yenikapı 1100
+Beylikdüzü - Yenidoğan 1700
+Beylikdüzü - Yenikapı 1000
 Beylikdüzü - Yeşilkent 600
 Beylikdüzü - Yeşilköy 900
 Beyoğlu - Bostancı 1000
 Beyoğlu - Cennet 900
 Beyoğlu - Çeliktepe 700
-Beyoğlu - Dudullu 1100
+Beyoğlu - Dudullu 1000
 Beyoğlu - Esenyalı 1400
 Beyoğlu - Etiler 700
 Beyoğlu - Gazi 800
-Beyoğlu - Güneşli 900
+Beyoğlu - Güneşli 800
 Beyoğlu - Halkalı 900
-Beyoğlu - İkitelli 900
+Beyoğlu - İkitelli 800
 Beyoğlu - Kavaklı 1100
 Beyoğlu - Kemerburgaz 600
 Beyoğlu - Kurtköy 1500
 Beyoğlu - Kuruçeşme 700
-Beyoğlu - Kuştepe 500
+Beyoğlu - Kuştepe 600
 Beyoğlu - Küçükyalı 1100
-Beyoğlu - Mahmutbey 800
+Beyoğlu - Mahmutbey 700
 Beyoğlu - Ortaköy 900
-Beyoğlu - Samandıra 1400
+Beyoğlu - Samandıra 1300
 Beyoğlu - Sefaköy 900
 Beyoğlu - Sultançiftliği 800
-Beyoğlu - Şirinevler 800
+Beyoğlu - Şirinevler 700
 Beyoğlu - Yakuplu 1100
 Bizimkent - Mimarsinan 600
 Bolluca - Esenyurt 900
-Bolluca - Gaziosmanpaşa 900
-Bolluca - Kayaşehir 800
-Bolluca - Okmeydanı 1200
-Bolluca - Şirinevler 1000
-Bolluca - Şişli 1200
-Bomonti - Esenyurt 1200
-Bomonti - Gazi 700
-Bomonti - Güneşli 800
-Bomonti - Hadımköy 1200
-Bomonti - Kartal 1200
-Bomonti - Sarıyer 800
+Bolluca - Gaziosmanpaşa 800
+Bolluca - Kayaşehir 700
+Bolluca - Okmeydanı 1000
+Bolluca - Şirinevler 900
+Bolluca - Şişli 1000
+Bomonti - Esenyurt 1100
+Bomonti - Gazi 800
+Bomonti - Güneşli 700
+Bomonti - Hadımköy 1000
+Bomonti - Kartal 1100
+Bomonti - Sarıyer 700
 Bomonti - Selimpaşa 1700
 Bomonti - Tuzla 1400
 Bomonti - Yenibosna 800
-Bostancı - Çekmeköy 800
+Bostancı - Çekmeköy 700
 Bostancı - Çengelköy 700
-Bostancı - Eminönü 1100
-Bostancı - Esenyurt 1700
-Bostancı - Fatih 1000
-Bostancı - Feriköy 1100
-Bostancı - Gazi 1200
+Bostancı - Eminönü 1000
+Bostancı - Esenyurt 1600
+Bostancı - Fatih 900
+Bostancı - Feriköy 1000
+Bostancı - Gazi 1100
 Bostancı - Güvercintepe 1600
 Bostancı - Kayışdağı 600
-Bostancı - Kıraç 1800
-Bostancı - Maltepe 700
+Bostancı - Kıraç 1700
+Bostancı - Maltepe 600
 Bostancı - Maslak 1100
-Bostancı - Ortaköy 1200
+Bostancı - Ortaköy 1100
 Bostancı - Pendik 900
 Bostancı - Samandıra 600
 Bostancı - Sancaktepe 700
 Bostancı - Sarıgazi 700
-Bostancı - Sefaköy 1300
+Bostancı - Sefaköy 1400
 Bostancı - Sultanbeyli 700
-Bostancı - Sultangazi 1200
+Bostancı - Sultangazi 1100
 Bostancı - Şirinevler 1200
-Bostancı - Şişli 900
+Bostancı - Şişli 800
 Bostancı - Taksim 900
-Bostancı - Taşdelen 700
-Bostancı - Tepeören 1100
-Bostancı - Tuzla 1100
-Bostancı - Ümraniye 600
+Bostancı - Taşdelen 600
+Bostancı - Tepeören 1000
+Bostancı - Tuzla 1000
+Bostancı - Ümraniye 700
 Bostancı - Yenibosna 1200
 Bulgurlu - Çekmeköy 700
-Bulgurlu - Kurtköy 900
-Bulgurlu - Pendik 900
+Bulgurlu - Kurtköy 800
+Bulgurlu - Pendik 800
 Bulgurlu - Şerifali 700
 Bulgurlu - Ümraniye 700
-Büyükçekmece - Cevizlibağ 1300
-Büyükçekmece - Çapa 1200
+Büyükçekmece - Cevizlibağ 1200
+Büyükçekmece - Çapa 1100
 Büyükçekmece - Dudullu 2000
-Büyükçekmece - Florya 900
-Büyükçekmece - Gültepe 1400
-Büyükçekmece - Güneşli 1100
-Büyükçekmece - Hadımköy 1100
-Büyükçekmece - Halkalı 800
-Büyükçekmece - Kanarya 800
+Büyükçekmece - Florya 800
+Büyükçekmece - Gültepe 1300
+Büyükçekmece - Güneşli 1000
+Büyükçekmece - Hadımköy 1000
+Büyükçekmece - Halkalı 900
+Büyükçekmece - Kanarya 900
 Büyükçekmece - Karayolları 1200
 Büyükçekmece - Kıraç 600
-Büyükçekmece - Kirazlı 1100
+Büyükçekmece - Kirazlı 1000
 Büyükçekmece - Levent 1400
 Büyükçekmece - Mehterçeşme 600
-Büyükçekmece - Nişantaşı 1400
-Büyükçekmece - Samatya 1100
-Büyükçekmece - Sefaköy 900
-Büyükçekmece - Sirkeci 1200
-Büyükçekmece - Şahintepe 1000
+Büyükçekmece - Nişantaşı 1100
+Büyükçekmece - Samatya 1000
+Büyükçekmece - Sefaköy 1000
+Büyükçekmece - Sirkeci 1100
+Büyükçekmece - Şahintepe 800
 Büyükçekmece - Şirinevler 1000
-Büyükçekmece - Taksim 1500
+Büyükçekmece - Taksim 1400
 Büyükçekmece - Yakuplu 600
 Büyükçekmece - Yenibosna 1100
-Büyükçekmece - Yenikapı 1200
-Caddebostan - Çubuklu 1200
+Büyükçekmece - Yenikapı 1100
+Caddebostan - Çubuklu 800
 Caddebostan - Emirgan 1100
-Caddebostan - Esenyurt 1800
+Caddebostan - Esenyurt 1700
 Caddebostan - Kurtköy 900
-Caddebostan - Maltepe 800
+Caddebostan - Maltepe 700
 Caddebostan - Sancaktepe 700
-Caddebostan - Tuzla 1100
+Caddebostan - Tuzla 1000
 Cankurtaran - Gaziosmanpaşa 700
 Cebeci - Esenler 600
 Cebeci - Esenyurt 1000
-Cebeci - Fatih 800
-Cebeci - Gaziosmanpaşa 600
-Cebeci - Hadımköy 800
+Cebeci - Fatih 700
+Cebeci - Gaziosmanpaşa 500
+Cebeci - Hadımköy 700
 Cebeci - Halkalı 800
-Cebeci - Haseki 800
+Cebeci - Haseki 700
 Cebeci - Levent 800
-Cebeci - Osmanbey 800
-Cebeci - Pendik 1600
+Cebeci - Osmanbey 900
+Cebeci - Pendik 1500
 Cebeci - Şahintepe 700
-Cebeci - Şişli 700
+Cebeci - Şişli 800
 Celaliye - Esenyurt 1000
-Celaliye - Fatih 1200
-Celaliye - İkitelli 800
-Celaliye - Mahmutbey 1000
+Celaliye - Fatih 1100
+Celaliye - İkitelli 600
+Celaliye - Mahmutbey 900
 Celaliye - Selimpaşa 1600
 Celaliye - Yenibosna 1100
-Cennet - Cerrahpaşa 800
+Cennet - Cerrahpaşa 700
 Cennet - Dolapdere 900
-Cennet - Eminönü 800
+Cennet - Eminönü 700
 Cennet - Esenyurt 700
-Cennet - Fatih 800
-Cennet - Gaziosmanpaşa 700
+Cennet - Fatih 700
+Cennet - Gaziosmanpaşa 800
 Cennet - Karaköy 900
-Cennet - Kumkapı 800
-Cennet - Merdivenköy 1400
+Cennet - Kumkapı 700
+Cennet - Merdivenköy 1500
 Cennet - Saadetdere 700
 Cennet - Şişli 900
 Cennet - Yeşilköy 600
 Cerrahpaşa - Esenler 700
-Cerrahpaşa - Esenyurt 1200
-Cerrahpaşa - Gazi 800
-Cerrahpaşa - Sefaköy 800
-Cerrahpaşa - Sultangazi 800
-Cevahir - Esenyurt 1200
-Cevahir - Florya 1000
+Cerrahpaşa - Esenyurt 1100
+Cerrahpaşa - Gazi 700
+Cerrahpaşa - Sefaköy 700
+Cerrahpaşa - Sultangazi 700
+Cevahir - Esenyurt 1100
+Cevahir - Florya 900
 Cevahir - Yenibosna 700
 Cevizli - Fatih 1200
-Cevizli - Harem 800
-Cevizli - Kadıköy 700
+Cevizli - Harem 700
+Cevizli - Kadıköy 600
 Cevizli - Kartal 600
 Cevizli - Sancaktepe 700
 Cevizli - Tuzla 700
 Cevizli - Zeytinburnu 1200
-Cevizlibağ - Dudullu 1200
+Cevizlibağ - Dudullu 1100
 Cevizlibağ - Esenyurt 900
 Cevizlibağ - Fatih 600
-Cevizlibağ - Gayrettepe 600
+Cevizlibağ - Gayrettepe 800
 Cevizlibağ - İkitelli 800
-Cevizlibağ - Levent 600
+Cevizlibağ - Levent 800
 Cevizlibağ - Sultangazi 700
 Cevizlibağ - Tarlabaşı 700
-Cevizlibağ - Ümraniye 1100
+Cevizlibağ - Ümraniye 1000
 Cihangir - Fenerbahçe 900
 Cihangir - Gazi 800
 Cihangir - Sarıyer 800
 Cihangir - Zeytinburnu 700
-Çağlayan - Çekmeköy 1200
-Çağlayan - İkitelli 1000
-Çağlayan - Şişli 500
-Çamçeşme - Çekmeköy 900
-Çapa - Çağlayan 600
-Çapa - Çekmeköy 1300
-Çapa - İsmetpaşa 800
-Çapa - Ümraniye 1100
+Çağlayan - Çekmeköy 1100
+Çağlayan - İkitelli 900
+Çağlayan - Şişli 600
+Çamçeşme - Çekmeköy 800
+Çapa - Çağlayan 700
+Çapa - Çekmeköy 1100
+Çapa - İsmetpaşa 700
+Çapa - Ümraniye 1000
 Çatalca - Çağlayan 2300
 Çatalca - Şirinevler 1500
 Çekmeköy - Çengelköy 700
-Çekmeköy - İdealtepe 800
-Çeliktepe - Şirinevler 800
-Çengelköy - Şile 2000
+Çekmeköy - İdealtepe 900
+Çeliktepe - Şirinevler 700
+Çengelköy - Şile 1800
 Çengelköy - Ümraniye 700
 Çubuklu - Şişli 1000
-Çubuklu - Üsküdar 800
+Çubuklu - Üsküdar 700
 Davutpaşa - İkitelli 700
 Değirmenköy - Zeytinburnu 2100
 Demirkapı - Kanarya 600
-Demirkapı - Kıraç 900
-Denizköşkler - Çamlıca 1600
+Demirkapı - Kıraç 800
+Denizköşkler - Çamlıca 1500
 Denizköşkler - Esenyurt 600
 Denizköşkler - Göktürk 1000
-Denizköşkler - Habipler 1000
-Denizköşkler - Harbiye 1100
+Denizköşkler - Habipler 800
+Denizköşkler - Harbiye 1000
 Denizköşkler - Sarıyer 1300
 Denizköşkler - Şirinevler 700
 Dereağzı - Şahintepe 800
-Dolapdere - Dudullu 1000
+Dolapdere - Dudullu 900
 Dolapdere - Kağıthane 700
 Dolapdere - Küçükçekmece 800
 Dolapdere - Levent 700
 Dolapdere - Zekeriyaköy 800
-Dudullu - Çağlayan 1000
+Dudullu - Çağlayan 900
 Dudullu - Çengelköy 700
-Dudullu - Erenköy 600
-Dudullu - Esenler 1200
+Dudullu - Erenköy 700
+Dudullu - Esenler 900
 Dudullu - Esenyurt 1700
-Dudullu - Fatih 1100
-Dudullu - Fikirtepe 600
-Dudullu - Gazi 1200
-Dudullu - Gaziosmanpaşa 1100
-Dudullu - Göztepe 600
+Dudullu - Fatih 1000
+Dudullu - Fikirtepe 700
+Dudullu - Gazi 1100
+Dudullu - Gaziosmanpaşa 900
+Dudullu - Göztepe 700
 Dudullu - Gülsuyu 700
-Dudullu - Hadımköy 1600
+Dudullu - Hadımköy 1400
 Dudullu - İçerenköy 600
-Dudullu - Kadıköy 700
-Dudullu - Kağıthane 1400
+Dudullu - Kadıköy 800
+Dudullu - Kağıthane 1300
 Dudullu - Kanarya 1300
 Dudullu - Kanlıca 900
 Dudullu - Kartal 700
 Dudullu - Kavacık 800
 Dudullu - Kayışdağı 600
-Dudullu - Kaynarca 800
-Dudullu - Kurtköy 900
+Dudullu - Kaynarca 700
+Dudullu - Kurtköy 800
 Dudullu - Levent 900
 Dudullu - Maltepe 600
-Dudullu - Mecidiyeköy 1000
-Dudullu - Pendik 800
+Dudullu - Mecidiyeköy 900
+Dudullu - Pendik 700
 Dudullu - Riva 1300
 Dudullu - Sarıgazi 700
 Dudullu - Silivri 2400
-Dudullu - Sultanbeyli 800
-Dudullu - Şile 1800
-Dudullu - Şişli 1000
-Dudullu - Taksim 900
+Dudullu - Sultanbeyli 700
+Dudullu - Şile 1700
+Dudullu - Şişli 900
+Dudullu - Taksim 800
 Dudullu - Tepeören 900
 Dudullu - Üsküdar 700
-Dudullu - Velibaba 900
+Dudullu - Velibaba 800
 Dudullu - Yakacık 700
 Dudullu - Yenibosna 1200
 Dudullu - Yenidoğan 700
-Dudullu - Yenikapı 1100
-Dudullu - Zeytinburnu 1100
+Dudullu - Yenikapı 1000
+Dudullu - Zeytinburnu 1000
 Edirnekapı - Gaziosmanpaşa 700
-Eminönü - Esenyurt 1000
+Eminönü - Esenyurt 900
 Eminönü - Güneşli 700
-Eminönü - Halkalı 800
-Eminönü - İkitelli 1000
-Eminönü - Kıraç 1000
-Eminönü - Küçükçekmece 1000
+Eminönü - Halkalı 700
+Eminönü - İkitelli 900
+Eminönü - Kıraç 900
+Eminönü - Küçükçekmece 900
 Eminönü - Sancaktepe 1200
-Eminönü - Selimpaşa 1900
-Eminönü - Sultangazi 800
+Eminönü - Selimpaşa 1700
+Eminönü - Sultangazi 700
 Eminönü - Şişli 600
 Eminönü - Zeytinburnu 1000
 Emirgan - Maltepe 1200
 Emirgan - Taksim 600
-Erenköy - Esenyurt 1600
+Erenköy - Esenyurt 1500
 Erenköy - Kartal 800
 Erenköy - Sarıgazi 700
 Erenköy - Sarıyer 1100
 Erenköy - Sultanbeyli 800
 Erenköy - Şirinevler 900
-Erenköy - Tuzla 1100
-Esatpaşa - Esenyurt 1600
+Erenköy - Tuzla 1000
+Esatpaşa - Esenyurt 1500
 Esatpaşa - Göztepe 500
 Esatpaşa - Kaynarca 800
 Esatpaşa - Sancaktepe 600
-Esenkent - Halkalı 700
+Esenkent - Halkalı 800
 Esenler - Çobançeşme 600
 Esenler - Fındıkzade 700
-Esenler - Fikirtepe 1200
+Esenler - Fikirtepe 1100
 Esenler - Forum İstanbul 400
 Esenler - Gazi 600
 Esenler - Göktürk 1100
-Esenler - Göztepe 1200
+Esenler - Göztepe 1100
 Esenler - Gümüşyaka 2400
 Esenler - Güneşli 600
-Esenler - Gürpınar 1000
+Esenler - Gürpınar 900
 Esenler - Güvercintepe 700
 Esenler - Habipler 700
-Esenler - Hadımköy 1000
+Esenler - Hadımköy 1200
 Esenler - Halkalı 600
-Esenler - Haraççı 900
-Esenler - Haramidere 900
-Esenler - Ihlamurkuyu 1200
+Esenler - Haraççı 1100
+Esenler - Haramidere 800
+Esenler - Ihlamurkuyu 900
 Esenler - İkitelli 700
 Esenler - İstinye 800
 Esenler - Kanarya 600
 Esenler - Kayaşehir 700
-Esenler - Kıraç 900
-Esenler - Kumburgaz 1400
+Esenler - Kıraç 800
+Esenler - Kumburgaz 1300
 Esenler - Mahmutbey 600
 Esenler - Maslak 700
 Esenler - Mecidiyeköy 700
-Esenler - Mimaroba 1300
+Esenler - Mimaroba 1200
 Esenler - Okmeydanı 700
-Esenler - Saadetdere 1800
+Esenler - Saadetdere 1600
 Esenler - Sefaköy 700
 Esenler - Selimpaşa 2000
 Esenler - Seyrantepe 700
 Esenler - Şirinevler 600
 Esenler - Taksim 700
-Esenler - Tepecik 1300
+Esenler - Tepecik 1200
 Esenler - Topkapı 700
-Esenler - Yakuplu 1000
+Esenler - Yakuplu 900
 Esenler - Yenibosna 600
 Esenler - Yenikapı 700
-Esenler - Yeşilkent 900
+Esenler - Yeşilkent 800
 Esenler - Yeşilköy 600
 Esenler - Zekeriyaköy 1100
 Esentepe - Kartal 1500
 Esenyalı - Kadıköy 900
 Esenyalı - Kartal 600
-Esenyalı - Küçükköy 1500
+Esenyalı - Küçükköy 1400
 Esenyalı - Maltepe 700
 Esenyalı - Sancaktepe 700
 Esenyalı - Sultanbeyli 600
 Esenyalı - Şifa 500
-Esenyalı - Şişli 1300
+Esenyalı - Şişli 1200
 Esenyalı - Taksim 1400
 Esenyalı - Tuzla 600
 Esenyurt - Çağlayan 1200
 Esenyurt - Çakmak 1600
-Esenyurt - Çapa 1000
-Esenyurt - Çengelköy 1600
-Esenyurt - Çubuklu 1700
-Esenyurt - Etiler 1300
-Esenyurt - Fındıkzade 1000
-Esenyurt - Fikirtepe 1600
+Esenyurt - Çapa 900
+Esenyurt - Çengelköy 1500
+Esenyurt - Çubuklu 1600
+Esenyurt - Etiler 1200
+Esenyurt - Fındıkzade 900
+Esenyurt - Fikirtepe 1500
 Esenyurt - Firuzköy 600
-Esenyurt - Florya 800
-Esenyurt - Fulya 1200
+Esenyurt - Florya 700
+Esenyurt - Fulya 1100
 Esenyurt - Gazi 1000
-Esenyurt - Göktürk 1200
-Esenyurt - Gülsuyu 1800
+Esenyurt - Göktürk 1000
+Esenyurt - Gülsuyu 1700
 Esenyurt - Gümüşyaka 1200
-Esenyurt - Güneşli 800
+Esenyurt - Güneşli 700
 Esenyurt - Gürpınar 500
 Esenyurt - Güvercintepe 700
 Esenyurt - Güzelce 700
-Esenyurt - Güzelyalı 2000
+Esenyurt - Güzelyalı 1800
 Esenyurt - Habipler 1000
 Esenyurt - Hadımköy 800
 Esenyurt - Halkalı 800
-Esenyurt - Harbiye 1200
-Esenyurt - Hasanpaşa 1600
-Esenyurt - İçerenköy 1600
+Esenyurt - Harbiye 1100
+Esenyurt - Hasanpaşa 1500
+Esenyurt - İçerenköy 1500
 Esenyurt - İkitelli 700
 Esenyurt - İmrahor 900
-Esenyurt - İstinye 1200
+Esenyurt - İstinye 1100
 Esenyurt - Kamiloba 900
 Esenyurt - Kanarya 700
-Esenyurt - Karagümrük 1000
-Esenyurt - Karaköy 1200
+Esenyurt - Karagümrük 900
+Esenyurt - Karaköy 1100
 Esenyurt - Karayolları 900
-Esenyurt - Kasımpaşa 1100
-Esenyurt - Kavacık 1500
+Esenyurt - Kasımpaşa 1000
+Esenyurt - Kavacık 1400
 Esenyurt - Kavaklı 600
 Esenyurt - Kayaşehir 800
-Esenyurt - Kayışdağı 1600
-Esenyurt - Kemerburgaz 1400
-Esenyurt - Kirazlı 900
-Esenyurt - Kocamustafapaşa 1000
+Esenyurt - Kayışdağı 1500
+Esenyurt - Kemerburgaz 1100
+Esenyurt - Kirazlı 800
+Esenyurt - Kocamustafapaşa 900
 Esenyurt - Kocasinan 800
 Esenyurt - Kumburgaz 900
-Esenyurt - Kumkapı 1100
-Esenyurt - Kurtköy 2000
-Esenyurt - Kuruçeşme 1200
-Esenyurt - Kuzguncuk 1600
+Esenyurt - Kumkapı 1000
+Esenyurt - Kurtköy 1800
+Esenyurt - Kuruçeşme 1100
+Esenyurt - Kuzguncuk 1500
 Esenyurt - Küçükköy 900
-Esenyurt - Levent 1100
-Esenyurt - Mahmutbey 900
-Esenyurt - Maslak 1200
-Esenyurt - Mecidiyeköy 1200
+Esenyurt - Levent 1000
+Esenyurt - Mahmutbey 800
+Esenyurt - Maslak 1100
+Esenyurt - Mecidiyeköy 1100
 Esenyurt - Merter 900
 Esenyurt - Mimaroba 700
 Esenyurt - Mimarsinan 700
-Esenyurt - Nişantaşı 1300
-Esenyurt - Okmeydanı 1100
-Esenyurt - Ortaköy 1200
-Esenyurt - Rami 1100
-Esenyurt - Riva 2000
-Esenyurt - Samandıra 1700
-Esenyurt - Samatya 1000
-Esenyurt - Sarıgazi 1800
+Esenyurt - Nişantaşı 1200
+Esenyurt - Okmeydanı 1000
+Esenyurt - Ortaköy 1100
+Esenyurt - Rami 900
+Esenyurt - Riva 1900
+Esenyurt - Samandıra 1600
+Esenyurt - Samatya 900
+Esenyurt - Sarıgazi 1700
 Esenyurt - Sefaköy 700
 Esenyurt - Selimpaşa 1000
 Esenyurt - Seyrantepe 1100
 Esenyurt - Sinanoba 600
 Esenyurt - Söğütlüçeşme 1500
-Esenyurt - Sultanahmet 1200
+Esenyurt - Sultanahmet 1100
 Esenyurt - Sultançiftliği 900
 Esenyurt - Şahintepe 600
 Esenyurt - Şirinevler 800
-Esenyurt - Taksim 1200
-Esenyurt - Taşdelen 1800
+Esenyurt - Taksim 1100
+Esenyurt - Taşdelen 1700
 Esenyurt - Tepecik 600
-Esenyurt - Vatan 1000
+Esenyurt - Vatan 900
 Esenyurt - Yakuplu 500
 Esenyurt - Yenibosna 800
-Esenyurt - Yenidoğan 1800
-Esenyurt - Yenikapı 1100
-Esenyurt - Yenisahra 1600
-Esenyurt - Yeşilköy 800
-Esenyurt - Yeşilpınar 900
-Esenyurt - Zincirlikuyu 1200
-Etiler - Çekmeköy 1300
+Esenyurt - Yenidoğan 1700
+Esenyurt - Yenikapı 1000
+Esenyurt - Yenisahra 1500
+Esenyurt - Yeşilköy 700
+Esenyurt - Yeşilpınar 700
+Esenyurt - Zincirlikuyu 1100
+Etiler - Çekmeköy 1100
 Etiler - Fatih 800
-Etiler - Florya 1000
+Etiler - Florya 800
 Etiler - Gazi 800
 Etiler - Gaziosmanpaşa 800
-Etiler - Halkalı 1000
-Etiler - Haramidere 1200
-Etiler - Kadıköy 900
+Etiler - Halkalı 900
+Etiler - Haramidere 1100
+Etiler - Kadıköy 800
 Etiler - Mimaroba 1400
 Etiler - Mimarsinan 1400
-Etiler - Pendik 1200
-Etiler - Sarıgazi 1300
+Etiler - Pendik 1100
+Etiler - Sarıgazi 1000
 Etiler - Sarıyer 700
-Etiler - Sultanbeyli 1200
+Etiler - Sultanbeyli 1100
 Etiler - Sultangazi 800
 Etiler - Taksim 700
 Etiler - Uskumruköy 700
 Etiler - Ümraniye 900
 Etiler - Yakuplu 1200
-Etiler - Yenibosna 1000
-Etiler - Yeşilpınar 800
+Etiler - Yenibosna 900
+Etiler - Yeşilpınar 900
 Eyüpsultan - Çağlayan 600
 Eyüpsultan - Gazi 600
-Eyüpsultan - İkitelli 700
-Eyüpsultan - Kavaklı 1100
-Eyüpsultan - Kıraç 1100
+Eyüpsultan - İkitelli 600
+Eyüpsultan - Kavaklı 1000
+Eyüpsultan - Kıraç 900
 Eyüpsultan - Okmeydanı 700
-Eyüpsultan - Ortaköy 700
+Eyüpsultan - Ortaköy 800
 Eyüpsultan - Taksim 600
 Fatih - Çubuklu 1000
 Fatih - Florya 700
 Fatih - Fulya 600
 Fatih - Gayrettepe 700
-Fatih - Gazi 800
-Fatih - Göztepe 1000
+Fatih - Gazi 700
+Fatih - Göztepe 900
 Fatih - Güneşli 600
-Fatih - Gürpınar 1100
-Fatih - Hadımköy 1200
-Fatih - Halkalı 700
-Fatih - Ihlamurkuyu 1100
-Fatih - İkitelli 900
-Fatih - İstinye 900
-Fatih - Kanarya 800
+Fatih - Gürpınar 1000
+Fatih - Hadımköy 1000
+Fatih - Halkalı 600
+Fatih - Ihlamurkuyu 1000
+Fatih - İkitelli 800
+Fatih - İstinye 800
+Fatih - Kanarya 700
 Fatih - Kavacık 1100
-Fatih - Kayaşehir 900
-Fatih - Kıraç 900
-Fatih - Kurtköy 1400
+Fatih - Kayaşehir 800
+Fatih - Kıraç 800
+Fatih - Kurtköy 1300
 Fatih - Küçükköy 700
 Fatih - Levent 600
-Fatih - Maslak 800
+Fatih - Maslak 700
 Fatih - Mecidiyeköy 600
-Fatih - Mimarsinan 1200
+Fatih - Mimarsinan 1100
 Fatih - Nişantaşı 600
 Fatih - Ortaköy 900
 Fatih - Polonezköy 1100
-Fatih - Sefaköy 600
+Fatih - Sefaköy 500
 Fatih - Şirinevler 600
 Fatih - Ulus 700
-Fatih - Yakuplu 1100
+Fatih - Yakuplu 1000
 Fatih - Yenibosna 700
 Fatih - Yenidoğan 1200
-Fatih - Yeşilkent 1000
+Fatih - Yeşilkent 900
 Fatih - Yeşilköy 900
-Fatih - Ziya Gökalp 900
+Fatih - Ziya Gökalp 800
 Feneryolu - Kartal 600
-Feneryolu - Sultangazi 1200
-Feneryolu - Tuzla 1000
+Feneryolu - Sultangazi 1100
+Feneryolu - Tuzla 900
 Ferhatpaşa - Kartal 700
 Ferhatpaşa - Pendik 700
 Ferhatpaşa - Üsküdar 700
 Feriköy - Gaziosmanpaşa 700
-Feriköy - Kağıthane 500
+Feriköy - Kağıthane 600
 Feriköy - Kayaşehir 900
 Feriköy - Silivri 1900
-Feriköy - Sultangazi 700
-Feriköy - Ümraniye 1000
-Fındıkzade - Güzelce 1200
-Fındıkzade - Halkalı 800
-Fındıkzade - Kağıthane 600
-Fındıkzade - Marmara Park 1000
+Feriköy - Sultangazi 800
+Feriköy - Ümraniye 900
+Fındıkzade - Güzelce 1100
+Fındıkzade - Halkalı 700
+Fındıkzade - Kağıthane 700
+Fındıkzade - Marmara Park 900
 Fındıkzade - Nişantaşı 600
-Fındıkzade - Saadetdere 1000
+Fındıkzade - Saadetdere 900
 Fındıkzade - Sancaktepe 900
-Fındıkzade - Sultangazi 800
-Fındıkzade - Yakuplu 1100
-Fikirtepe - Çekmeköy 800
+Fındıkzade - Sultangazi 700
+Fındıkzade - Yakuplu 1000
+Fikirtepe - Çekmeköy 700
 Fikirtepe - Gaziosmanpaşa 1200
 Fikirtepe - İkitelli 1600
-Fikirtepe - Kağıthane 1000
+Fikirtepe - Kağıthane 900
 Fikirtepe - Kartal 800
 Fikirtepe - Kaynarca 900
-Fikirtepe - Laleli 800
-Fikirtepe - Mahmutbey 1300
-Fikirtepe - Maltepe 700
+Fikirtepe - Laleli 700
+Fikirtepe - Mahmutbey 1200
+Fikirtepe - Maltepe 600
 Fikirtepe - Maslak 1100
 Fikirtepe - Üsküdar 600
 Firuzköy - Gürpınar 600
@@ -2236,125 +2389,125 @@ Firuzköy - Halkalı 600
 Firuzköy - Kanarya 600
 Firuzköy - Kıraç 600
 Firuzköy - Küçükçekmece 600
-Firuzköy - Merter 800
+Firuzköy - Merter 700
 Firuzköy - Sefaköy 600
 Firuzköy - Şahintepe 700
 Firuzköy - Şirinevler 700
-Firuzköy - Şişli 1100
+Firuzköy - Şişli 1000
 Firuzköy - Zeytinburnu 800
-Florya - Çağlayan 800
+Florya - Çağlayan 700
 Florya - Çapa 600
 Florya - Çobançeşme 600
-Florya - Fulya 800
+Florya - Fulya 700
 Florya - Gazi 800
 Florya - Gaziosmanpaşa 700
-Florya - Gültepe 800
+Florya - Gültepe 700
 Florya - Güneşli 700
-Florya - Güngören 700
-Florya - Haramidere 1000
+Florya - Güngören 600
+Florya - Haramidere 900
 Florya - Kadıköy 1600
 Florya - Kanarya 600
-Florya - Kıraç 900
+Florya - Kıraç 800
 Florya - Kocasinan 600
-Florya - Kumburgaz 1400
+Florya - Kumburgaz 1300
 Florya - Küçükçekmece 600
 Florya - Küçükköy 800
-Florya - Mecidiyeköy 800
-Florya - Mehterçeşme 900
-Florya - Mimaroba 900
-Florya - Nişantaşı 800
-Florya - Okmeydanı 800
+Florya - Mecidiyeköy 700
+Florya - Mehterçeşme 800
+Florya - Mimaroba 800
+Florya - Nişantaşı 700
+Florya - Okmeydanı 700
 Florya - Sultanahmet 700
 Florya - Sultangazi 800
 Florya - Şahintepe 800
-Florya - Şişli 1000
-Florya - Taksim 800
+Florya - Şişli 900
+Florya - Taksim 700
 Florya - Yakuplu 700
 Florya - Yenibosna 600
-Florya - Yeşilkent 900
+Florya - Yeşilkent 800
 Forum İstanbul - Gazi 600
 Forum İstanbul - Güngören 500
 Forum İstanbul - İsmetpaşa 600
-Forum İstanbul - Karadeniz 500
-Fulya - Gazi 800
-Fulya - İstinye 600
-Fulya - Kadıköy 900
+Forum İstanbul - Karadeniz 700
+Fulya - Gazi 900
+Fulya - İstinye 500
+Fulya - Kadıköy 800
 Fulya - Karayolları 700
-Fulya - Kayışdağı 900
+Fulya - Kayışdağı 800
 Fulya - Levent 600
-Fulya - Sancaktepe 1200
-Fulya - Sarıyer 800
-Fulya - Seyrantepe 600
+Fulya - Sancaktepe 1100
+Fulya - Sarıyer 700
+Fulya - Seyrantepe 700
 Galata - Göztepe 900
 Galata - Selimpaşa 2100
-Galata - Yenibosna 800
+Galata - Yenibosna 700
 Galata - Zeytinburnu 700
 Gayrettepe - Gazi 800
-Gayrettepe - Güngören 800
-Gayrettepe - Kemerburgaz 600
+Gayrettepe - Güngören 700
+Gayrettepe - Kemerburgaz 700
 Gayrettepe - Kurtuluş 600
-Gayrettepe - Sancaktepe 1200
+Gayrettepe - Sancaktepe 900
 Gayrettepe - Ümraniye 900
-Gayrettepe - Zeytinburnu 900
-Gazi - Çapa 700
+Gayrettepe - Zeytinburnu 1200
+Gazi - Çapa 600
 Gazi - Çekmeköy 1100
-Gazi - Gaziosmanpaşa 600
+Gazi - Gaziosmanpaşa 500
 Gazi - Göktürk 600
 Gazi - Güneşli 700
-Gazi - Hadımköy 1200
+Gazi - Hadımköy 1000
 Gazi - Halkalı 700
-Gazi - Harbiye 700
+Gazi - Harbiye 800
 Gazi - İkitelli 800
 Gazi - İstinye 800
-Gazi - Kadıköy 1100
+Gazi - Kadıköy 1000
 Gazi - Kanarya 700
-Gazi - Karayolları 600
-Gazi - Kartal 1600
+Gazi - Karayolları 500
+Gazi - Kartal 1500
 Gazi - Kasımpaşa 800
 Gazi - Kayaşehir 700
 Gazi - Kemerburgaz 600
-Gazi - Kurtuluş 700
+Gazi - Kurtuluş 800
 Gazi - Küçükçekmece 700
-Gazi - Küçükköy 600
+Gazi - Küçükköy 500
 Gazi - Levent 700
 Gazi - Maltepe 1200
 Gazi - Marmara Park 900
 Gazi - Maslak 800
-Gazi - Mecidiyeköy 700
-Gazi - Nişantaşı 800
-Gazi - Okmeydanı 800
+Gazi - Mecidiyeköy 800
+Gazi - Nişantaşı 900
+Gazi - Okmeydanı 900
 Gazi - Sarıyer 800
 Gazi - Sefaköy 700
-Gazi - Silivri 2000
+Gazi - Silivri 1800
 Gazi - Sultanbeyli 1500
 Gazi - Şirinevler 700
-Gazi - Şişli 600
+Gazi - Şişli 700
 Gazi - Taksim 900
 Gazi - Tuzla 2200
-Gazi - Ümraniye 900
-Gazi - Üsküdar 1100
+Gazi - Ümraniye 800
+Gazi - Üsküdar 900
 Gazi - Yenibosna 800
-Gazi - Yenikapı 800
+Gazi - Yenikapı 700
 Gazi - Yeşilköy 800
 Gazi - Yeşilpınar 600
 Gaziosmanpaşa - Çağlayan 600
 Gaziosmanpaşa - Çeliktepe 600
 Gaziosmanpaşa - Güneşli 700
-Gaziosmanpaşa - Gürpınar 1000
+Gaziosmanpaşa - Gürpınar 900
 Gaziosmanpaşa - Güvercintepe 700
-Gaziosmanpaşa - Habipler 600
-Gaziosmanpaşa - Hadımköy 1200
-Gaziosmanpaşa - Halkalı 600
-Gaziosmanpaşa - Ihlamurkuyu 1100
+Gaziosmanpaşa - Habipler 500
+Gaziosmanpaşa - Hadımköy 1100
+Gaziosmanpaşa - Halkalı 700
+Gaziosmanpaşa - Ihlamurkuyu 900
 Gaziosmanpaşa - İkitelli 600
 Gaziosmanpaşa - Kamiloba 1200
-Gaziosmanpaşa - Kasımpaşa 800
-Gaziosmanpaşa - Kavaklı 1000
-Gaziosmanpaşa - Kaynarca 1500
+Gaziosmanpaşa - Kasımpaşa 700
+Gaziosmanpaşa - Kavaklı 900
+Gaziosmanpaşa - Kaynarca 1400
 Gaziosmanpaşa - Kıraç 900
 Gaziosmanpaşa - Kocasinan 700
 Gaziosmanpaşa - Kumburgaz 1500
-Gaziosmanpaşa - Kurtköy 1500
+Gaziosmanpaşa - Kurtköy 1400
 Gaziosmanpaşa - Kuruçeşme 800
 Gaziosmanpaşa - Kuştepe 700
 Gaziosmanpaşa - Levent 800
@@ -2370,150 +2523,150 @@ Gaziosmanpaşa - Nişantaşı 700
 Gaziosmanpaşa - Ortaköy 800
 Gaziosmanpaşa - Osmanbey 800
 Gaziosmanpaşa - Sarıgazi 1100
-Gaziosmanpaşa - Sefaköy 700
+Gaziosmanpaşa - Sefaköy 800
 Gaziosmanpaşa - Seyrantepe 600
 Gaziosmanpaşa - Suadiye 1200
 Gaziosmanpaşa - Şahintepe 700
 Gaziosmanpaşa - Şirinevler 700
-Gaziosmanpaşa - Şişhane 600
-Gaziosmanpaşa - Taksim 800
+Gaziosmanpaşa - Şişhane 500
+Gaziosmanpaşa - Taksim 700
 Gaziosmanpaşa - Tarabya 800
-Gaziosmanpaşa - Tayakadın 1100
+Gaziosmanpaşa - Tayakadın 1000
 Gaziosmanpaşa - Yenibosna 800
-Göktürk - Çekmeköy 1500
+Göktürk - Çekmeköy 1400
 Göktürk - İstinye 800
 Göktürk - Kadıköy 1200
 Göktürk - Kartal 1400
 Göktürk - Kasımpaşa 600
-Göktürk - Kıraç 1100
+Göktürk - Kıraç 900
 Göktürk - Koşuyolu 1200
-Göktürk - Küçükçekmece 800
+Göktürk - Küçükçekmece 700
 Göktürk - Küçükköy 700
-Göktürk - Levent 900
-Göktürk - Mahmutbey 900
+Göktürk - Levent 1000
+Göktürk - Mahmutbey 800
 Göktürk - Maslak 800
 Göktürk - Mecidiyeköy 700
-Göktürk - Pendik 1700
+Göktürk - Pendik 1600
 Göktürk - Sultangazi 800
 Göktürk - Şişli 700
-Göktürk - Tuzla 1700
-Göktürk - Yakuplu 1100
+Göktürk - Tuzla 1600
+Göktürk - Yakuplu 1000
 Göktürk - Yenibosna 1000
-Göztepe - Çağlayan 1200
-Göztepe - Güneşli 1300
-Göztepe - Kağıthane 1000
+Göztepe - Çağlayan 1100
+Göztepe - Güneşli 1200
+Göztepe - Kağıthane 900
 Göztepe - Kaynarca 900
-Göztepe - Levent 900
-Göztepe - Maltepe 700
+Göztepe - Levent 800
+Göztepe - Maltepe 600
 Göztepe - Sancaktepe 700
 Göztepe - Sarıyer 1100
 Göztepe - Sultanbeyli 800
-Göztepe - Şişli 900
-Göztepe - Tepeören 1000
-Göztepe - Tuzla 800
-Göztepe - Ümraniye 600
-Gülsuyu - Çubuklu 900
+Göztepe - Şişli 800
+Göztepe - Tepeören 900
+Göztepe - Tuzla 700
+Göztepe - Ümraniye 700
+Gülsuyu - Çubuklu 800
 Gülsuyu - Güngören 1300
-Gülsuyu - Kadıköy 900
-Gülsuyu - Kavacık 900
+Gülsuyu - Kadıköy 800
+Gülsuyu - Kavacık 800
 Gülsuyu - Pendik 900
 Gülsuyu - Sarıgazi 700
 Gülsuyu - Sultanbeyli 700
 Gülsuyu - Şerifali 700
 Gültepe - Güngören 700
-Gültepe - Ümraniye 800
+Gültepe - Ümraniye 700
 Gümüşpala - Çağlayan 1000
 Gümüşpala - Gürpınar 600
-Gümüşpala - Haznedar 800
+Gümüşpala - Haznedar 700
 Gümüşpala - Kıraç 600
-Gümüşpala - Kumkapı 800
-Gümüşpala - Taşoluk 1000
+Gümüşpala - Kumkapı 900
+Gümüşpala - Taşoluk 900
 Gümüşpala - Yakuplu 600
 Gümüşyaka - Kamiloba 800
 Gümüşyaka - Zeytinburnu 2000
-Güneşli - Çağlayan 800
+Güneşli - Çağlayan 700
 Güneşli - Çapa 700
 Güneşli - Habipler 700
 Güneşli - Halkalı 600
 Güneşli - İkitelli 700
 Güneşli - İncirli 600
-Güneşli - Kağıthane 800
+Güneşli - Kağıthane 700
 Güneşli - Kanarya 600
-Güneşli - Karaköy 800
+Güneşli - Karaköy 700
 Güneşli - Karayolları 700
-Güneşli - Kıraç 900
+Güneşli - Kıraç 800
 Güneşli - Küçükçekmece 600
 Güneşli - Küçükköy 700
 Güneşli - Levent 800
 Güneşli - Ortaköy 800
-Güneşli - Saadetdere 900
+Güneşli - Saadetdere 800
 Güneşli - Sultangazi 700
 Güneşli - Şahintepe 700
-Güneşli - Şişli 800
-Güneşli - Taksim 800
-Güneşli - Tarabya 900
+Güneşli - Şişli 700
+Güneşli - Taksim 700
+Güneşli - Tarabya 800
 Güneşli - Topkapı 700
 Güneşli - Ümraniye 1300
-Güneşli - Yakuplu 900
+Güneşli - Yakuplu 800
 Güneşli - Yenikapı 700
-Güneşli - Yeşilkent 800
+Güneşli - Yeşilkent 700
 Güneşli - Zeytinburnu 600
-Güngören - Gürpınar 1200
+Güngören - Gürpınar 1100
 Güngören - Güvercintepe 800
 Güngören - Hadımköy 1200
 Güngören - Halkalı 700
 Güngören - İkitelli 600
 Güngören - Kamiloba 1400
-Güngören - Kavaklı 900
+Güngören - Kavaklı 800
 Güngören - Kocamustafapaşa 700
 Güngören - Kumkapı 700
 Güngören - Kurtköy 1700
-Güngören - Kuruçeşme 800
-Güngören - Levent 800
+Güngören - Kuruçeşme 700
+Güngören - Levent 700
 Güngören - Mahmutbey 600
-Güngören - Maslak 1300
+Güngören - Maslak 800
 Güngören - Samatya 700
 Güngören - Sefaköy 600
 Güngören - Unkapanı 700
 Güngören - Yenibosna 600
-Güngören - Yeşilköy 700
-Gürpınar - Çağlayan 1300
-Gürpınar - Çatalca 1000
-Gürpınar - Çengelköy 1600
-Gürpınar - Halkalı 800
+Güngören - Yeşilköy 600
+Gürpınar - Çağlayan 1200
+Gürpınar - Çatalca 900
+Gürpınar - Çengelköy 1500
+Gürpınar - Halkalı 700
 Gürpınar - İkitelli 1000
 Gürpınar - Kavacık 1700
 Gürpınar - Kıraç 600
 Gürpınar - Kurtuluş 1200
-Gürpınar - Küçükçekmece 800
+Gürpınar - Küçükçekmece 700
 Gürpınar - Marmara Park 600
 Gürpınar - Pendik 2000
 Gürpınar - Saadetdere 600
-Gürpınar - Sefaköy 700
+Gürpınar - Sefaköy 600
 Gürpınar - Şirinevler 1000
-Gürpınar - Üsküdar 1600
+Gürpınar - Üsküdar 1500
 Gürpınar - Yenibosna 900
-Gürpınar - Yeşilova 800
+Gürpınar - Yeşilova 700
 Gürpınar - Zincirlikuyu 1200
-Güvercintepe - Çapa 900
-Güvercintepe - Çeliktepe 900
+Güvercintepe - Çapa 800
+Güvercintepe - Çeliktepe 800
 Güvercintepe - Halkalı 500
-Güvercintepe - İstinye 1100
+Güvercintepe - İstinye 1000
 Güvercintepe - Kıraç 700
 Güvercintepe - Küçükçekmece 700
 Güvercintepe - Mecidiyeköy 900
 Güvercintepe - Pendik 1700
 Güvercintepe - Sefaköy 700
-Güvercintepe - Silivri 1300
+Güvercintepe - Silivri 1500
 Güvercintepe - Sultangazi 700
-Güvercintepe - Şişhane 900
+Güvercintepe - Şişhane 800
 Güvercintepe - Ümraniye 1900
 Güvercintepe - Üsküdar 1400
 Güvercintepe - Zeytinburnu 900
-Güzelce - Kanarya 800
+Güzelce - Kanarya 900
 Güzelce - Kıraç 600
-Güzelce - Kurtuluş 1800
-Güzelce - Küçükçekmece 900
+Güzelce - Kurtuluş 1400
+Güzelce - Küçükçekmece 1000
 Güzelce - Silivri 800
 Güzelyalı - Çağlayan 1200
 Güzelyalı - Orhanlı 600
@@ -2522,198 +2675,198 @@ Güzelyalı - Sultanbeyli 600
 Güzelyalı - Şifa 500
 Güzelyalı - Tepeören 600
 Güzelyalı - Tuzla 600
-Güzelyalı - Ümraniye 900
-Güzelyalı - Yenikapı 1400
-Habipler - Karadeniz 600
+Güzelyalı - Ümraniye 800
+Güzelyalı - Yenikapı 1300
+Habipler - Karadeniz 500
 Habipler - Kasımpaşa 800
-Habipler - Pendik 1500
-Habipler - Tayakadın 800
-Habipler - Yenikapı 800
+Habipler - Pendik 1400
+Habipler - Tayakadın 700
+Habipler - Yenikapı 700
 Habipler - Yeşilpınar 600
-Hadımköy - Halkalı 1100
+Hadımköy - Halkalı 900
 Hadımköy - Haramidere 800
-Hadımköy - İkitelli 800
-Hadımköy - Kayaşehir 1000
+Hadımköy - İkitelli 700
+Hadımköy - Kayaşehir 900
 Hadımköy - Kıraç 900
-Hadımköy - Küçükçekmece 1200
+Hadımköy - Küçükçekmece 1000
 Hadımköy - Marmara Park 900
-Hadımköy - Maslak 1300
-Hadımköy - Mimaroba 1100
-Hadımköy - Pendik 2200
-Hadımköy - Sefaköy 1100
-Hadımköy - Sultangazi 1100
-Hadımköy - Şirinevler 1200
-Hadımköy - Şişli 1400
-Hadımköy - Ümraniye 1600
-Hadımköy - Yakuplu 1000
-Hadımköy - Yenibosna 1000
-Hadımköy - Zekeriyaköy 1200
+Hadımköy - Maslak 1500
+Hadımköy - Mimaroba 1000
+Hadımköy - Pendik 2100
+Hadımköy - Sefaköy 900
+Hadımköy - Sultangazi 1000
+Hadımköy - Şirinevler 1100
+Hadımköy - Şişli 1200
+Hadımköy - Ümraniye 1400
+Hadımköy - Yakuplu 900
+Hadımköy - Yenibosna 900
+Hadımköy - Zekeriyaköy 1400
 Hadımköy - Zeytinburnu 1200
-Halkalı - Çapa 800
+Halkalı - Çapa 700
 Halkalı - Çatalca 1500
 Halkalı - Haramidere 700
-Halkalı - İçmeler 1900
+Halkalı - İçmeler 1800
 Halkalı - İkitelli 600
-Halkalı - Kadıköy 1300
+Halkalı - Kadıköy 1400
 Halkalı - Kağıthane 900
-Halkalı - Karadeniz 700
+Halkalı - Karadeniz 800
 Halkalı - Kayaşehir 700
 Halkalı - Kıraç 800
-Halkalı - Kumburgaz 1500
-Halkalı - Kuruçeşme 1400
-Halkalı - Laleli 900
+Halkalı - Kumburgaz 1700
+Halkalı - Kuruçeşme 1300
+Halkalı - Laleli 800
 Halkalı - Marmara Park 900
 Halkalı - Maslak 1100
-Halkalı - Samandıra 1500
-Halkalı - Sancaktepe 1400
+Halkalı - Samandıra 1400
+Halkalı - Sancaktepe 1300
 Halkalı - Sarıyer 1200
-Halkalı - Silivri 1600
+Halkalı - Silivri 1500
 Halkalı - Sultangazi 700
 Halkalı - Şahintepe 600
 Halkalı - Şirinevler 600
 Halkalı - Şişli 900
 Halkalı - Taksim 1000
 Halkalı - Ümraniye 1300
-Halkalı - Yakuplu 900
+Halkalı - Yakuplu 800
 Halkalı - Yenibosna 600
-Halkalı - Yenidoğan 1500
-Halkalı - Yenikapı 800
+Halkalı - Yenidoğan 1400
+Halkalı - Yenikapı 700
 Halkalı - Yeşilkent 800
 Halkalı - Yeşilköy 600
 Halkalı - Zeytinburnu 700
-Haraççı - Kumkapı 1200
+Haraççı - Kumkapı 1000
 Haramidere - Çağlayan 1100
 Haramidere - İkitelli 900
 Haramidere - Kayaşehir 700
-Haramidere - Maltepe 1800
-Haramidere - Mecidiyeköy 1200
+Haramidere - Maltepe 1700
+Haramidere - Mecidiyeköy 1100
 Haramidere - Merter 900
-Haramidere - Sancaktepe 1800
-Haramidere - Üsküdar 1600
+Haramidere - Sancaktepe 1700
+Haramidere - Üsküdar 1500
 Haramidere - Yakuplu 600
-Harbiye - Kaynarca 1300
+Harbiye - Kaynarca 1200
 Harem - Kayışdağı 700
-Harem - Riva 800
-Harem - Samandıra 800
-Hasanpaşa - Kavacık 800
+Harem - Riva 700
+Harem - Samandıra 700
+Hasanpaşa - Kavacık 500
 Hasanpaşa - Üsküdar 600
 Haseki - Mahmutbey 700
 Hasköy - Yeşilpınar 600
-Haznedar - Uskumruköy 1400
-Ihlamurkuyu - Küçükköy 1100
+Haznedar - Uskumruköy 900
+Ihlamurkuyu - Küçükköy 900
 Ihlamurkuyu - Maltepe 700
 İçerenköy - Şile 1900
-İkitelli - İçerenköy 1500
-İkitelli - İstinye 1100
-İkitelli - Şirinevler 700
+İkitelli - İçerenköy 1400
+İkitelli - İstinye 1000
+İkitelli - Şirinevler 600
 İkitelli - Şişli 800
-Kadıköy - Çağlayan 1000
+Kadıköy - Çağlayan 900
 Kadıköy - Çamlıca 600
-Kadıköy - Çapa 1000
-Kadıköy - Çeliktepe 1000
-Kadıköy - İçmeler 1100
+Kadıköy - Çapa 900
+Kadıköy - Çeliktepe 900
+Kadıköy - İçmeler 1000
 Kadıköy - İkitelli 1500
 Kadıköy - İstinye 1100
 Kadıköy - Kaynarca 900
-Kadıköy - Kıraç 1600
+Kadıköy - Kıraç 1500
 Kadıköy - Kurtköy 1000
-Kadıköy - Kuruçeşme 900
+Kadıköy - Kuruçeşme 800
 Kadıköy - Küçükköy 1200
-Kadıköy - Mahmutbey 1300
+Kadıköy - Mahmutbey 1200
 Kadıköy - Maslak 1100
-Kadıköy - Mecidiyeköy 900
-Kadıköy - Nurtepe 900
-Kadıköy - Orhanlı 1100
-Kadıköy - Ortaköy 900
-Kadıköy - Poyrazköy 1200
-Kadıköy - Riva 1200
+Kadıköy - Mecidiyeköy 800
+Kadıköy - Nurtepe 800
+Kadıköy - Orhanlı 1000
+Kadıköy - Ortaköy 800
+Kadıköy - Poyrazköy 800
+Kadıköy - Riva 800
 Kadıköy - Samandıra 800
-Kadıköy - Samatya 1000
+Kadıköy - Samatya 900
 Kadıköy - Sarıgazi 700
-Kadıköy - Sefaköy 1300
-Kadıköy - Sultançiftliği 1200
-Kadıköy - Şifa 1100
+Kadıköy - Sefaköy 1400
+Kadıköy - Sultançiftliği 1100
+Kadıköy - Şifa 1000
 Kadıköy - Şirinevler 1200
 Kadıköy - Taksim 900
-Kadıköy - Taşdelen 800
+Kadıköy - Taşdelen 700
 Kadıköy - Yenidoğan 700
-Kadıköy - Yenikapı 1000
+Kadıköy - Yenikapı 900
 Kadıköy - Yenisahra 600
 Kadıköy - Zekeriyaköy 1200
-Kağıthane - İkitelli 800
-Kağıthane - Kozyatağı 1100
+Kağıthane - İkitelli 700
+Kağıthane - Kozyatağı 1000
 Kağıthane - Kurtköy 1200
 Kağıthane - Kuruçeşme 800
 Kağıthane - Küçükköy 700
-Kağıthane - Küçükyalı 1100
-Kağıthane - Mahmutbey 800
-Kağıthane - Mecidiyeköy 500
-Kağıthane - Okmeydanı 500
+Kağıthane - Küçükyalı 1000
+Kağıthane - Mahmutbey 700
+Kağıthane - Mecidiyeköy 600
+Kağıthane - Okmeydanı 600
 Kağıthane - Ortaköy 600
 Kağıthane - Sarıgazi 1200
 Kağıthane - Sefaköy 900
-Kağıthane - Selimpaşa 1900
-Kağıthane - Suadiye 800
-Kağıthane - Şahintepe 1000
-Kağıthane - Şirinevler 800
+Kağıthane - Selimpaşa 2200
+Kağıthane - Suadiye 700
+Kağıthane - Şahintepe 900
+Kağıthane - Şirinevler 700
 Kağıthane - Taksim 600
-Kağıthane - Taşdelen 1000
-Kağıthane - Yakuplu 1200
-Kağıthane - Yenibosna 700
-Kağıthane - Yenikapı 700
+Kağıthane - Taşdelen 900
+Kağıthane - Yakuplu 1100
+Kağıthane - Yenibosna 600
+Kağıthane - Yenikapı 800
 Kağıthane - Yenisahra 700
-Kağıthane - Yeşilköy 700
+Kağıthane - Yeşilköy 600
 Kalamış - İstinye 1100
 Kalamış - Kasımpaşa 900
-Kamiloba - İncirli 1000
+Kamiloba - İncirli 900
 Kamiloba - Silivri 800
-Kamiloba - Yenikapı 1200
-Kamiloba - Zeytinburnu 1400
+Kamiloba - Yenikapı 1100
+Kamiloba - Zeytinburnu 1300
 Kanarya - İkitelli 700
 Kanarya - Kavacık 1200
-Kanarya - Kavaklı 800
+Kanarya - Kavaklı 700
 Kanarya - Mehterçeşme 600
 Kanarya - Nişantaşı 1000
-Kanarya - Sinanoba 800
+Kanarya - Sinanoba 900
 Kanarya - Sultangazi 700
 Kanarya - Şirinevler 600
 Kanarya - Şişli 900
-Kanarya - Yakuplu 600
+Kanarya - Yakuplu 500
 Kanarya - Yenibosna 600
 Kanarya - Yeşilkent 700
 Kanarya - Yeşilyurt 600
 Kanarya - Zeytinburnu 700
 Karadeniz - Şirinevler 700
-Karadeniz - Taksim 800
+Karadeniz - Taksim 700
 Karadeniz - Zeytinburnu 700
-Karagümrük - Tuzla 1500
+Karagümrük - Tuzla 1400
 Karaköy - Kağıthane 800
-Karaköy - Kıraç 1200
-Karaköy - Küçükköy 800
-Karaköy - Sancaktepe 1100
-Karaköy - Sarıgazi 1100
+Karaköy - Kıraç 1100
+Karaköy - Küçükköy 700
+Karaköy - Sancaktepe 1000
+Karaköy - Sarıgazi 1000
 Karaköy - Yakuplu 1100
-Karayolları - İsmetpaşa 600
+Karayolları - İsmetpaşa 500
 Karayolları - Mecidiyeköy 800
 Karayolları - Sarıyer 800
 Karayolları - Seyrantepe 600
 Karayolları - Zeytinburnu 700
 Kartal - Çakmak 700
-Kartal - Çamlıca 700
-Kartal - Çengelköy 900
+Kartal - Çamlıca 600
+Kartal - Çengelköy 800
 Kartal - İçerenköy 700
 Kartal - Kavacık 900
 Kartal - Kayışdağı 600
 Kartal - Kaynarca 600
-Kartal - Kıraç 1900
-Kartal - Kilyos 1500
+Kartal - Kıraç 1700
+Kartal - Kilyos 1200
 Kartal - Kumkapı 1300
 Kartal - Kurtköy 700
 Kartal - Küçükyalı 600
-Kartal - Maslak 1400
-Kartal - Mecidiyeköy 1200
-Kartal - Nişantaşı 1200
-Kartal - Okmeydanı 1200
+Kartal - Maslak 1100
+Kartal - Mecidiyeköy 1100
+Kartal - Nişantaşı 1100
+Kartal - Okmeydanı 1100
 Kartal - Orhanlı 700
 Kartal - Riva 1500
 Kartal - Samandıra 700
@@ -2723,32 +2876,32 @@ Kartal - Suadiye 800
 Kartal - Şifa 700
 Kartal - Taksim 1200
 Kartal - Taşdelen 800
-Kartal - Uskumruköy 1700
-Kartal - Ünalan 800
+Kartal - Uskumruköy 1400
+Kartal - Ünalan 700
 Kartal - Yenidoğan 700
 Kartal - Yenisahra 700
 Kasımpaşa - Çağlayan 700
 Kasımpaşa - Kavaklı 1100
-Kasımpaşa - Kumburgaz 1600
+Kasımpaşa - Kumburgaz 1500
 Kasımpaşa - Levent 700
 Kasımpaşa - Maltepe 1100
-Kasımpaşa - Mecidiyeköy 500
+Kasımpaşa - Mecidiyeköy 600
 Kasımpaşa - Sarıyer 800
 Kasımpaşa - Sultangazi 800
-Kasımpaşa - Taşdelen 1200
+Kasımpaşa - Taşdelen 1100
 Kasımpaşa - Üsküdar 900
 Kasımpaşa - Yakuplu 1100
-Kasımpaşa - Yenibosna 800
+Kasımpaşa - Yenibosna 700
 Kavacık - İçerenköy 800
-Kavacık - İkitelli 1300
-Kavacık - Kaynarca 1100
-Kavacık - Maltepe 900
+Kavacık - İkitelli 1200
+Kavacık - Kaynarca 1000
+Kavacık - Maltepe 800
 Kavacık - Okmeydanı 1000
-Kavacık - Pendik 1300
+Kavacık - Pendik 1200
 Kavacık - Sultanbeyli 1100
 Kavacık - Sultangazi 1100
 Kavacık - Tuzla 1300
-Kavacık - Üsküdar 800
+Kavacık - Üsküdar 700
 Kavacık - Yakacık 900
 Kavacık - Yakuplu 1400
 Kavacık - Yenikapı 1100
@@ -2758,357 +2911,357 @@ Kavaklı - Kumburgaz 600
 Kavaklı - Kuruçeşme 1400
 Kavaklı - Levent 1200
 Kavaklı - Mehterçeşme 600
-Kavaklı - Merter 900
+Kavaklı - Merter 800
 Kavaklı - Mimaroba 600
 Kavaklı - Mimarsinan 600
-Kavaklı - Sefaköy 800
+Kavaklı - Sefaköy 700
 Kavaklı - Şirinevler 900
-Kavaklı - Üsküdar 1600
-Kavaklı - Yenikapı 1100
+Kavaklı - Üsküdar 1500
+Kavaklı - Yenikapı 1000
 Kavaklı - Zeytinburnu 1000
-Kayaşehir - Kağıthane 1000
+Kayaşehir - Kağıthane 900
 Kayaşehir - Kirazlı 700
-Kayaşehir - Kocasinan 800
-Kayaşehir - Kumkapı 900
-Kayaşehir - Levent 1200
-Kayaşehir - Maslak 1100
+Kayaşehir - Kocasinan 700
+Kayaşehir - Kumkapı 800
+Kayaşehir - Levent 1100
+Kayaşehir - Maslak 1000
 Kayaşehir - Mecidiyeköy 900
-Kayaşehir - Sultanbeyli 1800
+Kayaşehir - Sultanbeyli 1600
 Kayaşehir - Şişli 900
-Kayaşehir - Taksim 1200
-Kayaşehir - Tuzla 2000
-Kayaşehir - Yenibosna 800
-Kayaşehir - Yeşilpınar 1000
+Kayaşehir - Taksim 1100
+Kayaşehir - Tuzla 1900
+Kayaşehir - Yenibosna 700
+Kayaşehir - Yeşilpınar 900
 Kayaşehir - Zeytinburnu 800
 Kayışdağı - Çekmeköy 900
-Kayışdağı - İkitelli 1500
+Kayışdağı - İkitelli 1400
 Kayışdağı - Kurtköy 800
-Kayışdağı - Küçükçekmece 1400
+Kayışdağı - Küçükçekmece 1200
 Kayışdağı - Küçükyalı 600
 Kayışdağı - Pendik 600
 Kayışdağı - Sancaktepe 600
 Kayışdağı - Sarıgazi 600
 Kayışdağı - Söğütlüçeşme 700
 Kayışdağı - Sultanbeyli 700
-Kayışdağı - Taksim 1000
-Kayışdağı - Tuzla 1000
+Kayışdağı - Taksim 900
+Kayışdağı - Tuzla 900
 Kayışdağı - Ümraniye 600
 Kayışdağı - Üsküdar 600
-Kaynarca - Çekmeköy 900
+Kaynarca - Çekmeköy 800
 Kaynarca - Maltepe 700
 Kaynarca - Orhanlı 600
 Kaynarca - Samandıra 700
 Kaynarca - Sancaktepe 700
 Kaynarca - Sultanbeyli 600
-Kaynarca - Sultangazi 1600
+Kaynarca - Sultangazi 1500
 Kaynarca - Tepeören 600
 Kaynarca - Tuzla 500
-Kaynarca - Ümraniye 900
-Kaynarca - Üsküdar 900
-Kaynarca - Yenibosna 1600
+Kaynarca - Ümraniye 800
+Kaynarca - Üsküdar 800
+Kaynarca - Yenibosna 1500
 Kemerburgaz - Çatalca 1600
 Kemerburgaz - Maslak 800
 Kemerburgaz - Mecidiyeköy 700
 Kemerburgaz - Sultangazi 600
 Kemerburgaz - Tepecik 1600
 Kemerburgaz - Zeytinburnu 800
-Kıraç - Çatalca 1000
+Kıraç - Çatalca 900
 Kıraç - İkitelli 800
-Kıraç - İstinye 1300
-Kıraç - Mahmutbey 800
-Kıraç - Maltepe 1800
+Kıraç - İstinye 1200
+Kıraç - Mahmutbey 700
+Kıraç - Maltepe 1700
 Kıraç - Mimarsinan 700
-Kıraç - Pendik 2000
+Kıraç - Pendik 1800
 Kıraç - Sefaköy 700
 Kıraç - Silivri 1200
 Kıraç - Sultangazi 900
 Kıraç - Şahintepe 700
 Kıraç - Şirinevler 800
-Kıraç - Şişli 1200
+Kıraç - Şişli 1100
 Kıraç - Tepecik 600
 Kıraç - Yakuplu 600
 Kıraç - Yenibosna 900
 Kıraç - Zeytinburnu 900
 Kısıklı - Çekmeköy 700
 Kısıklı - Okmeydanı 900
-Kilyos - Zeytinburnu 1400
-Kirazlı - Çağlayan 800
-Kirazlı - Kozyatağı 1300
-Kirazlı - Taksim 900
+Kilyos - Zeytinburnu 1100
+Kirazlı - Çağlayan 700
+Kirazlı - Kozyatağı 1200
+Kirazlı - Taksim 800
 Kireçburnu - Taksim 800
 Kocamustafapaşa - Levent 700
-Kocamustafapaşa - Sarıyer 900
-Kocamustafapaşa - Üsküdar 1000
-Kocamustafapaşa - Yeşilkent 1000
-Kocasinan - Çağlayan 800
+Kocamustafapaşa - Sarıyer 800
+Kocamustafapaşa - Üsküdar 900
+Kocamustafapaşa - Yeşilkent 900
+Kocasinan - Çağlayan 700
 Kocasinan - Maltepe 1400
-Kocasinan - Pendik 1600
-Koşuyolu - Şişli 900
-Kozyatağı - Çekmeköy 800
-Kozyatağı - Maltepe 700
+Kocasinan - Pendik 1500
+Koşuyolu - Şişli 800
+Kozyatağı - Çekmeköy 700
+Kozyatağı - Maltepe 600
 Kozyatağı - Sarıgazi 700
 Kozyatağı - Sultanbeyli 800
-Kumburgaz - Çağlayan 1300
-Kumburgaz - Çatalca 900
-Kumburgaz - Küçükçekmece 800
+Kumburgaz - Çağlayan 1200
+Kumburgaz - Çatalca 800
+Kumburgaz - Küçükçekmece 900
 Kumburgaz - Marmara Park 600
 Kumburgaz - Selimpaşa 800
 Kumburgaz - Silivri 800
 Kumburgaz - Şirinevler 1100
-Kumburgaz - Taksim 1700
+Kumburgaz - Taksim 1600
 Kumburgaz - Yakuplu 800
 Kumburgaz - Yenibosna 1200
-Kumburgaz - Yeşilköy 1000
-Kumburgaz - Zeytinburnu 1400
-Kumkapı - İsmetpaşa 800
-Kumkapı - Küçükçekmece 800
+Kumburgaz - Yeşilköy 900
+Kumburgaz - Zeytinburnu 1300
+Kumkapı - İsmetpaşa 700
+Kumkapı - Küçükçekmece 700
 Kumkapı - Mecidiyeköy 600
-Kumkapı - Sultangazi 800
-Kumkapı - Taksim 700
-Kumkapı - Tuzla 1500
+Kumkapı - Sultangazi 700
+Kumkapı - Taksim 600
+Kumkapı - Tuzla 1400
 Kumkapı - Yenibosna 700
-Kurtköy - Çekmeköy 900
+Kurtköy - Çekmeköy 800
 Kurtköy - İçmeler 600
 Kurtköy - Küçükyalı 600
 Kurtköy - Maltepe 800
-Kurtköy - Maslak 1400
-Kurtköy - Nişantaşı 1300
+Kurtköy - Maslak 1500
+Kurtköy - Nişantaşı 1200
 Kurtköy - Sancaktepe 600
 Kurtköy - Sarıgazi 700
-Kurtköy - Sarıyer 1500
+Kurtköy - Sarıyer 1600
 Kurtköy - Soğanlık 600
 Kurtköy - Söğütlüçeşme 1000
 Kurtköy - Sultanbeyli 600
-Kurtköy - Sultangazi 1600
+Kurtköy - Sultangazi 1500
 Kurtköy - Şifa 600
-Kurtköy - Şişli 1300
+Kurtköy - Şişli 1200
 Kurtköy - Taksim 1500
-Kurtköy - Taşdelen 900
+Kurtköy - Taşdelen 800
 Kurtköy - Tepeören 700
-Kurtköy - Tepeüstü 900
+Kurtköy - Tepeüstü 800
 Kurtköy - Tuzla 600
-Kurtköy - Ümraniye 900
-Kurtköy - Ünalan 900
-Kurtköy - Üsküdar 1200
-Kurtköy - Yenibosna 1800
-Kurtköy - Yeşilpınar 1700
-Kurtköy - Zincirlikuyu 1300
-Kurtuluş - İstinye 800
+Kurtköy - Ümraniye 800
+Kurtköy - Ünalan 800
+Kurtköy - Üsküdar 1100
+Kurtköy - Yenibosna 1700
+Kurtköy - Yeşilpınar 1600
+Kurtköy - Zincirlikuyu 1200
+Kurtuluş - İstinye 700
 Kurtuluş - Levent 700
-Kurtuluş - Sancaktepe 1200
-Kurtuluş - Sarıyer 800
+Kurtuluş - Sancaktepe 1100
+Kurtuluş - Sarıyer 700
 Kurtuluş - Sultanbeyli 1200
-Kurtuluş - Yeşilköy 800
+Kurtuluş - Yeşilköy 700
 Kuruçeşme - Küçükköy 1000
 Kuruçeşme - Maslak 700
 Kuruçeşme - Şişli 600
-Kuruçeşme - Yeşilköy 1000
-Kuruçeşme - Zeytinburnu 600
+Kuruçeşme - Yeşilköy 800
+Kuruçeşme - Zeytinburnu 800
 Küçükbakkalköy - Yakacık 700
 Küçükçekmece - Çağlayan 800
 Küçükçekmece - İkitelli 600
 Küçükçekmece - Kıraç 700
 Küçükçekmece - Mehterçeşme 600
-Küçükçekmece - Mimaroba 800
+Küçükçekmece - Mimaroba 900
 Küçükçekmece - Okmeydanı 900
-Küçükçekmece - Ortaköy 1000
-Küçükçekmece - Samatya 800
+Küçükçekmece - Ortaköy 900
+Küçükçekmece - Samatya 700
 Küçükçekmece - Şirinevler 600
 Küçükçekmece - Taksim 900
 Küçükçekmece - Tozkoparan 600
-Küçükçekmece - Yakuplu 800
+Küçükçekmece - Yakuplu 700
 Küçükçekmece - Yenibosna 800
 Küçükçekmece - Yeşilkent 700
 Küçükçekmece - Yeşilköy 700
-Küçükçekmece - Yeşilpınar 800
+Küçükçekmece - Yeşilpınar 700
 Küçükköy - Çatalca 3000
-Küçükköy - Küçükçekmece 700
+Küçükköy - Küçükçekmece 800
 Küçükköy - Levent 800
 Küçükköy - Mecidiyeköy 700
 Küçükköy - Nişantaşı 700
-Küçükköy - Pendik 1500
-Küçükköy - Sefaköy 700
+Küçükköy - Pendik 1400
+Küçükköy - Sefaköy 800
 Küçükköy - Şirinevler 700
-Küçükköy - Tayakadın 900
+Küçükköy - Tayakadın 800
 Küçükköy - Zeytinburnu 700
 Küçükyalı - Sultanbeyli 700
-Küçükyalı - Taşdelen 800
+Küçükyalı - Taşdelen 900
 Küçükyalı - Yenibosna 1300
 Laleli - Mahmutbey 700
-Laleli - Üsküdar 1000
-Laleli - Yakuplu 1100
+Laleli - Üsküdar 900
+Laleli - Yakuplu 1000
 Levent - Çakmak 900
-Levent - Çekmeköy 1000
-Levent - Maltepe 1000
+Levent - Çekmeköy 800
+Levent - Maltepe 900
 Levent - Mimarsinan 1400
-Levent - Samandıra 1200
-Levent - Sancaktepe 1400
-Levent - Sarıgazi 1200
+Levent - Samandıra 900
+Levent - Sancaktepe 1000
+Levent - Sarıgazi 900
 Levent - Sarıyer 700
-Levent - Sultanbeyli 1100
+Levent - Sultanbeyli 1000
 Levent - Sultançiftliği 800
 Levent - Sultangazi 700
 Levent - Şerifali 900
-Levent - Şirinevler 700
+Levent - Şirinevler 600
 Levent - Şişli 600
 Levent - Taksim 700
 Levent - Topkapı 700
-Levent - Tuzla 1400
+Levent - Tuzla 1300
 Levent - Ümraniye 900
-Levent - Yenibosna 900
+Levent - Yenibosna 800
 Levent - Zekeriyaköy 700
-Levent - Zümrütevler 1000
+Levent - Zümrütevler 900
 Mahmutbey - İkitelli 700
 Mahmutbey - Maltepe 1400
-Mahmutbey - Mecidiyeköy 800
+Mahmutbey - Mecidiyeköy 700
 Mahmutbey - Sefaköy 600
 Mahmutbey - Silivri 1700
 Mahmutbey - Sultançiftliği 600
 Mahmutbey - Sultangazi 700
 Mahmutbey - Şirinevler 600
-Mahmutbey - Şişhane 800
-Mahmutbey - Şişli 800
-Mahmutbey - Taksim 800
+Mahmutbey - Şişhane 700
+Mahmutbey - Şişli 700
+Mahmutbey - Taksim 700
 Maltepe - Çakmak 700
 Maltepe - Çapa 1200
 Maltepe - İçmeler 700
-Maltepe - İkitelli 1600
+Maltepe - İkitelli 1500
 Maltepe - Maslak 1200
-Maltepe - Mecidiyeköy 1200
-Maltepe - Okmeydanı 1100
-Maltepe - Ortaköy 1000
-Maltepe - Paşabahçe 900
+Maltepe - Mecidiyeköy 1100
+Maltepe - Okmeydanı 1000
+Maltepe - Ortaköy 900
+Maltepe - Paşabahçe 800
 Maltepe - Samandıra 700
 Maltepe - Sarıgazi 700
-Maltepe - Sefaköy 1300
+Maltepe - Sefaköy 1400
 Maltepe - Şifa 800
 Maltepe - Şirinevler 1300
 Maltepe - Şişhane 1100
 Maltepe - Taksim 1100
-Maltepe - Taşdelen 800
+Maltepe - Taşdelen 900
 Maltepe - Uskumruköy 1700
 Maltepe - Yakacık 600
 Maltepe - Yenibosna 1300
 Maltepe - Yenidoğan 700
 Maltepe - Yenikapı 1200
-Marmara Park - Çatalca 1000
+Marmara Park - Çatalca 900
 Marmara Park - Çeliktepe 1000
 Marmara Park - Mimaroba 600
-Marmara Park - Ortaköy 1200
+Marmara Park - Ortaköy 1100
 Marmara Park - Sefaköy 700
 Marmara Park - Selimpaşa 1200
 Marmara Park - Şirinevler 800
-Marmara Park - Şişhane 1000
-Marmara Park - Taksim 1200
+Marmara Park - Şişhane 900
+Marmara Park - Taksim 1100
 Marmara Park - Zeytinburnu 900
-Maslak - Okmeydanı 800
-Maslak - Pendik 1300
+Maslak - Okmeydanı 700
+Maslak - Pendik 1400
 Maslak - Sefaköy 1100
 Maslak - Suadiye 1100
 Maslak - Sultangazi 700
 Maslak - Şile 2200
-Maslak - Şişli 800
+Maslak - Şişli 700
 Maslak - Tuzla 1500
 Maslak - Ümraniye 1000
-Maslak - Yenibosna 1100
+Maslak - Yenibosna 1000
 Maslak - Yeşilpınar 800
 Mecidiyeköy - Çapa 600
 Mecidiyeköy - Çatalca 1800
-Mecidiyeköy - Çekmeköy 1000
+Mecidiyeköy - Çekmeköy 900
 Mecidiyeköy - Çengelköy 900
 Mecidiyeköy - Çubuklu 1000
 Mecidiyeköy - İkitelli 800
-Mecidiyeköy - İstinye 800
-Mecidiyeköy - Mimaroba 1500
-Mecidiyeköy - Pendik 1200
-Mecidiyeköy - Sancaktepe 1300
-Mecidiyeköy - Sarıyer 800
+Mecidiyeköy - İstinye 700
+Mecidiyeköy - Mimaroba 1200
+Mecidiyeköy - Pendik 1100
+Mecidiyeköy - Sancaktepe 1200
+Mecidiyeköy - Sarıyer 700
 Mecidiyeköy - Silivri 2000
 Mecidiyeköy - Sultanbeyli 1300
-Mecidiyeköy - Sultangazi 700
-Mecidiyeköy - Sütlüce 500
+Mecidiyeköy - Sultangazi 800
+Mecidiyeköy - Sütlüce 600
 Mecidiyeköy - Şile 2500
-Mecidiyeköy - Taksim 500
+Mecidiyeköy - Taksim 600
 Mecidiyeköy - Tuzla 1400
-Mecidiyeköy - Ümraniye 1000
+Mecidiyeköy - Ümraniye 900
 Mecidiyeköy - Yenibosna 800
-Mecidiyeköy - Yeşilkent 1200
-Mehterçeşme - Çekmeköy 1900
+Mecidiyeköy - Yeşilkent 1100
+Mehterçeşme - Çekmeköy 1800
 Mehterçeşme - Merter 900
-Mehterçeşme - Nişantaşı 1200
-Mehterçeşme - Pendik 2000
-Mehterçeşme - Sarıgazi 1800
+Mehterçeşme - Nişantaşı 1100
+Mehterçeşme - Pendik 1800
+Mehterçeşme - Sarıgazi 1700
 Mehterçeşme - Silivri 1200
 Mehterçeşme - Sinanoba 600
-Mehterçeşme - Vatan 1000
+Mehterçeşme - Vatan 900
 Mehterçeşme - Yenibosna 800
 Mehterçeşme - Zeytinburnu 900
 Merter - İkitelli 800
-Merter - Yakuplu 900
-Mimaroba - Çapa 1200
-Mimaroba - Çatalca 900
+Merter - Yakuplu 800
+Mimaroba - Çapa 1100
+Mimaroba - Çatalca 800
 Mimaroba - Ortaköy 1400
 Mimaroba - Selimpaşa 800
 Mimaroba - Silivri 1100
-Mimaroba - Şişli 1600
+Mimaroba - Şişli 1300
 Mimaroba - Yakuplu 600
-Mimarsinan - Çatalca 800
-Mimarsinan - Sefaköy 800
-Mimarsinan - Seyrantepe 1500
+Mimarsinan - Çatalca 700
+Mimarsinan - Sefaköy 900
+Mimarsinan - Seyrantepe 1400
 Mimarsinan - Silivri 800
 Mimarsinan - Yeşilkent 600
-Mimarsinan - Zeytinburnu 1300
+Mimarsinan - Zeytinburnu 1200
 Moda - Ümraniye 600
-Nişantaşı - Pendik 1300
+Nişantaşı - Pendik 1200
 Nişantaşı - Riva 1100
-Nişantaşı - Sarıyer 1000
+Nişantaşı - Sarıyer 900
 Nişantaşı - Silivri 1900
 Nişantaşı - Tuzla 1400
-Nişantaşı - Yeşilköy 900
+Nişantaşı - Yeşilköy 800
 Nişantaşı - Yeşilpınar 700
-Nişantaşı - Zekeriyaköy 800
+Nişantaşı - Zekeriyaköy 700
 Nurtepe - Sancaktepe 1100
-Okmeydanı - Çekmeköy 1100
-Okmeydanı - Sarıyer 800
+Okmeydanı - Çekmeköy 1000
+Okmeydanı - Sarıyer 700
 Okmeydanı - Sefaköy 900
-Okmeydanı - Seyrantepe 500
+Okmeydanı - Seyrantepe 600
 Okmeydanı - Silivri 1900
-Okmeydanı - Sultangazi 800
+Okmeydanı - Sultangazi 900
 Okmeydanı - Şirinevler 700
 Okmeydanı - Tuzla 1400
 Okmeydanı - Üsküdar 900
-Okmeydanı - Yeşilkent 1200
+Okmeydanı - Yeşilkent 1100
 Okmeydanı - Yeşilpınar 700
-Okmeydanı - Zümrütevler 1100
-Orhanlı - İkitelli 1900
+Okmeydanı - Zümrütevler 1000
+Orhanlı - İkitelli 1800
 Orhanlı - Pendik 600
 Orhanlı - Riva 1800
 Orhanlı - Topselvi 700
-Orhanlı - Yeşilpınar 1600
+Orhanlı - Yeşilpınar 1500
 Ortaköy - Çağlayan 600
 Ortaköy - Çapa 700
 Ortaköy - Samatya 700
-Ortaköy - Sancaktepe 1200
-Ortaköy - Sultanbeyli 1200
+Ortaköy - Sancaktepe 900
+Ortaköy - Sultanbeyli 1100
 Ortaköy - Sultangazi 800
-Ortaköy - Tuzla 1600
-Ortaköy - Yenibosna 900
-Ortaköy - Yeşilpınar 700
-Ortaköy - Yeşilyurt 1000
+Ortaköy - Tuzla 1500
+Ortaköy - Yenibosna 800
+Ortaköy - Yeşilpınar 800
+Ortaköy - Yeşilyurt 800
 Ortaköy - Zekeriyaköy 900
-Ortaköy - Zümrütevler 1000
-Osmanbey - Samandıra 1200
-Osmanbey - Sarıyer 700
-Osmanbey - Sultangazi 800
+Ortaköy - Zümrütevler 900
+Osmanbey - Samandıra 1100
+Osmanbey - Sarıyer 600
+Osmanbey - Sultangazi 900
 Osmanbey - Yeşilpınar 600
-Paşabahçe - Taksim 1100
+Paşabahçe - Taksim 1000
 Paşabahçe - Topkapı 1100
 Paşabahçe - Ümraniye 700
 Pendik - Çağlayan 1200
 Pendik - İdealtepe 700
 Pendik - İkitelli 1600
-Pendik - İstinye 1400
-Pendik - Riva 1300
+Pendik - İstinye 1500
+Pendik - Riva 1200
 Pendik - Samandıra 700
 Pendik - Sarıgazi 700
 Pendik - Soğanlık 600
@@ -3117,182 +3270,182 @@ Pendik - Şahintepe 1700
 Pendik - Şifa 600
 Pendik - Taksim 1400
 Pendik - Tarlabaşı 1400
-Pendik - Taşdelen 900
+Pendik - Taşdelen 800
 Pendik - Tepeören 700
 Pendik - Topselvi 700
-Pendik - Ünalan 900
+Pendik - Ünalan 800
 Pendik - Yakuplu 2000
-Pendik - Yenibosna 1600
+Pendik - Yenibosna 1500
 Pendik - Yenidoğan 600
-Pendik - Yenikapı 1400
-Pendik - Yeşilpınar 1700
-Pendik - Zincirlikuyu 1300
+Pendik - Yenikapı 1300
+Pendik - Yeşilpınar 1600
+Pendik - Zincirlikuyu 1200
 Pendik - Zümrütevler 700
 Piyalepaşa - Çağlayan 800
 Polonezköy - Sultangazi 1200
-Poyrazköy - Taksim 1100
-Poyrazköy - Üsküdar 800
+Poyrazköy - Taksim 1000
+Poyrazköy - Üsküdar 700
 Rami - Sancaktepe 1700
 Rami - Sultançiftliği 600
 Rami - Sultangazi 600
 Riva - Sultanbeyli 1300
 Riva - Sultançiftliği 1100
-Riva - Taksim 1100
+Riva - Taksim 1000
 Riva - Ümraniye 1100
-Riva - Üsküdar 800
+Riva - Üsküdar 700
 Riva - Yenikapı 1700
-Saadetdere - İncirli 900
+Saadetdere - İncirli 800
 Saadetdere - Seyrantepe 1100
-Samandıra - Sultanbeyli 500
+Samandıra - Sultanbeyli 600
 Samandıra - Şile 1900
-Samandıra - Şişli 1200
-Samandıra - Taksim 1100
-Samandıra - Tepeören 900
+Samandıra - Şişli 1100
+Samandıra - Taksim 1000
+Samandıra - Tepeören 800
 Samandıra - Topselvi 700
 Samandıra - Ümraniye 700
-Samandıra - Üsküdar 800
+Samandıra - Üsküdar 700
 Samandıra - Zümrütevler 700
-Samatya - Şahintepe 800
-Samatya - Ümraniye 1100
-Samatya - Üsküdar 1000
+Samatya - Şahintepe 700
+Samatya - Ümraniye 1000
+Samatya - Üsküdar 900
 Samatya - Yenibosna 700
 Samatya - Zeytinburnu 600
 Sancaktepe - Çağlayan 1200
 Sancaktepe - Çakmak 700
 Sancaktepe - İkitelli 1600
-Sancaktepe - Sefaköy 1500
+Sancaktepe - Sefaköy 1400
 Sancaktepe - Seyrantepe 1200
-Sancaktepe - Soğanlı 1500
-Sancaktepe - Şirinevler 1500
-Sancaktepe - Taksim 1000
-Sancaktepe - Ünalan 800
+Sancaktepe - Soğanlı 1400
+Sancaktepe - Şirinevler 1400
+Sancaktepe - Taksim 900
+Sancaktepe - Ünalan 700
 Sancaktepe - Velibaba 700
-Sancaktepe - Yenibosna 1500
-Sancaktepe - Yeşilkent 1800
+Sancaktepe - Yenibosna 1400
+Sancaktepe - Yeşilkent 1700
 Sarıgazi - Çapa 1200
-Sarıgazi - Çengelköy 800
-Sarıgazi - Sultanbeyli 500
+Sarıgazi - Çengelköy 700
+Sarıgazi - Sultanbeyli 600
 Sarıgazi - Şerifali 700
-Sarıgazi - Taksim 1100
+Sarıgazi - Taksim 1000
 Sarıgazi - Ümraniye 700
-Sarıgazi - Yenibosna 1500
+Sarıgazi - Yenibosna 1400
 Sarıgazi - Yenisahra 600
 Sarıyer - Sefaköy 1100
 Sarıyer - Taksim 900
-Sarıyer - Yakuplu 1300
-Sarıyer - Yenibosna 1100
+Sarıyer - Yakuplu 1200
+Sarıyer - Yenibosna 1000
 Sarıyer - Zincirlikuyu 700
 Sefaköy - İkitelli 600
 Sefaköy - İstinye 1100
-Sefaköy - Selimpaşa 1600
-Sefaköy - Silivri 1600
-Sefaköy - Sinanoba 800
+Sefaköy - Selimpaşa 1500
+Sefaköy - Silivri 1500
+Sefaköy - Sinanoba 900
 Sefaköy - Sultanbeyli 1500
 Sefaköy - Sultangazi 700
 Sefaköy - Şirinevler 600
 Sefaköy - Şişli 800
 Sefaköy - Taksim 900
 Sefaköy - Tarabya 1100
-Sefaköy - Tepeören 1900
-Sefaköy - Topkapı 800
-Sefaköy - Tuzla 1600
+Sefaköy - Tepeören 1800
+Sefaköy - Topkapı 700
+Sefaköy - Tuzla 1500
 Sefaköy - Ümraniye 1300
-Sefaköy - Vatan 800
-Sefaköy - Yakuplu 800
+Sefaköy - Vatan 700
+Sefaköy - Yakuplu 700
 Sefaköy - Yenibosna 500
-Sefaköy - Yenikapı 800
+Sefaköy - Yenikapı 700
 Sefaköy - Yeşilkent 700
 Sefaköy - Zekeriyaköy 1600
-Selimpaşa - Çatalca 1100
+Selimpaşa - Çatalca 900
 Selimpaşa - Taksim 2100
 Selimpaşa - Üsküdar 2500
 Selimpaşa - Yakuplu 1100
 Selimpaşa - Yenibosna 1300
-Seyrantepe - Çapa 600
-Seyrantepe - Ümraniye 1100
-Seyrantepe - Yeşilköy 800
-Silivri - Çeliktepe 1900
+Seyrantepe - Çapa 700
+Seyrantepe - Ümraniye 1000
+Seyrantepe - Yeşilköy 700
+Silivri - Çeliktepe 2200
 Silivri - Çengelköy 3000
-Silivri - Şahintepe 1300
+Silivri - Şahintepe 1500
 Silivri - Taksim 2200
-Silivri - Unkapanı 1900
+Silivri - Unkapanı 1700
 Silivri - Yakuplu 1100
-Silivri - Yenikapı 1900
-Sirkeci - Yakuplu 1100
+Silivri - Yenikapı 1700
+Sirkeci - Yakuplu 1000
 Soğanlı - Sultanbeyli 1400
 Soğanlık - Sultanbeyli 600
 Soğanlık - Şifa 700
 Soğanlık - Taksim 1200
-Suadiye - Tuzla 1000
+Suadiye - Tuzla 900
 Suadiye - Üsküdar 600
 Suadiye - Yenibosna 1300
-Sultanahmet - Çekmeköy 1200
-Sultanahmet - Taksim 700
+Sultanahmet - Çekmeköy 1000
+Sultanahmet - Taksim 600
 Sultanbeyli - Çağlayan 1200
 Sultanbeyli - Çamlıca 800
 Sultanbeyli - Çengelköy 700
 Sultanbeyli - İçmeler 800
 Sultanbeyli - İdealtepe 700
-Sultanbeyli - İkitelli 1600
+Sultanbeyli - İkitelli 1400
 Sultanbeyli - Şifa 800
 Sultanbeyli - Şirinevler 1500
 Sultanbeyli - Taşdelen 600
 Sultanbeyli - Tepeören 800
-Sultanbeyli - Yenidoğan 500
+Sultanbeyli - Yenidoğan 600
 Sultanbeyli - Yenisahra 700
-Sultanbeyli - Yeşilkent 1800
+Sultanbeyli - Yeşilkent 1600
 Sultanbeyli - Yeşilpınar 1200
 Sultançiftliği - Şirinevler 700
 Sultançiftliği - Yenibosna 700
 Sultançiftliği - Zeytinburnu 700
-Sultangazi - Çakmak 1100
+Sultangazi - Çakmak 1000
 Sultangazi - İkitelli 600
 Sultangazi - Şahintepe 700
 Sultangazi - Şirinevler 800
 Sultangazi - Taksim 700
-Sultangazi - Topkapı 800
-Sultangazi - Unkapanı 800
+Sultangazi - Topkapı 700
+Sultangazi - Unkapanı 700
 Sultangazi - Yakuplu 1000
 Sultangazi - Yenibosna 700
 Sultangazi - Yeşilköy 800
-Sütlüce - İkitelli 900
+Sütlüce - İkitelli 800
 Şifa - Şişli 1400
 Şirinevler - Şişli 700
 Taksim - Çağlayan 700
-Taksim - Çekmeköy 1200
-Taksim - İçerenköy 1000
-Taksim - İkitelli 800
+Taksim - Çekmeköy 1100
+Taksim - İçerenköy 900
+Taksim - İkitelli 700
 Taksim - İsmetpaşa 800
 Taksim - Şile 2200
-Taksim - Şirinevler 900
-Taksim - Şişli 500
+Taksim - Şirinevler 800
+Taksim - Şişli 600
 Taksim - Tuzla 1400
-Taksim - Ümraniye 900
-Taksim - Yenibosna 800
-Taksim - Yenidoğan 1200
+Taksim - Ümraniye 800
+Taksim - Yenibosna 700
+Taksim - Yenidoğan 1100
 Taksim - Yeşilpınar 600
 Taksim - Zeytinburnu 700
-Tarabya - Şirinevler 1100
-Tarabya - Üsküdar 1000
-Taşdelen - Çağlayan 900
+Tarabya - Şirinevler 1000
+Tarabya - Üsküdar 900
+Taşdelen - Çağlayan 800
 Taşdelen - Çamlıca 700
 Taşdelen - Çengelköy 700
 Taşdelen - Şile 1600
-Taşdelen - Şişli 1000
+Taşdelen - Şişli 900
 Taşdelen - Ümraniye 600
 Taşdelen - Üsküdar 700
 Taşdelen - Yenisahra 700
-Taşoluk - Şirinevler 1000
-Tayakadın - Şişli 1200
-Tepeören - Çekmeköy 1000
+Taşoluk - Şirinevler 900
+Tayakadın - Şişli 1000
+Tepeören - Çekmeköy 900
 Topkapı - Şişli 600
 Topselvi - Ümraniye 700
-Tuzla - İkitelli 2000
+Tuzla - İkitelli 1900
 Tuzla - Şerifali 900
 Tuzla - Uskumruköy 2000
 Tuzla - Yakacık 700
-Tuzla - Yeşilköy 1800
-Tuzla - Yeşilpınar 1700
+Tuzla - Yeşilköy 1600
+Tuzla - Yeşilpınar 1600
 Ulus - Çağlayan 600
 Ümraniye - İçerenköy 600
 Ümraniye - Şirinevler 1200
@@ -3300,49 +3453,49 @@ Ulus - Çağlayan 600
 Ünalan - İçerenköy 700
 Üsküdar - İçerenköy 800
 Üsküdar - İkitelli 1300
-Üsküdar - İstinye 1000
+Üsküdar - İstinye 900
 Üsküdar - Şahintepe 1400
 Üsküdar - Şifa 1000
-Vatan - Üsküdar 1000
+Vatan - Üsküdar 900
 Yakacık - Çakmak 700
 Yakacık - Çekmeköy 700
 Yakacık - İçmeler 700
-Yakacık - Şişli 1200
+Yakacık - Şişli 1100
 Yakacık - Ümraniye 700
-Yakuplu - Çatalca 1000
+Yakuplu - Çatalca 900
 Yakuplu - Yenibosna 800
 Yakuplu - Yeşilkent 600
 Yakuplu - Yeşilköy 1000
 Yakuplu - Zeytinburnu 800
-Yenibosna - Çağlayan 800
-Yenibosna - İkitelli 800
+Yenibosna - Çağlayan 700
+Yenibosna - İkitelli 700
 Yenibosna - Şişli 800
 Yenibosna - Ümraniye 1300
 Yenibosna - Üsküdar 1100
 Yenibosna - Yeşilköy 600
 Yenibosna - Yıldıztabya 600
 Yenibosna - Zeytinburnu 600
-Yenibosna - Zincirlikuyu 900
+Yenibosna - Zincirlikuyu 800
 Yenidoğan - Ümraniye 700
-Yenikapı - Yeşilova 800
+Yenikapı - Yeşilova 700
 Yenikapı - Zeytinburnu 600
-Yenisahra - Yeşilkent 1600
-Yeşilkent - Çatalca 900
+Yenisahra - Yeşilkent 1500
+Yeşilkent - Çatalca 800
 Yeşilkent - İkitelli 800
 Yeşilköy - Çekmeköy 1600
 Yeşilköy - İkitelli 800
-Yeşilpınar - Çekmeköy 1500
-Yeşilpınar - İkitelli 1000
+Yeşilpınar - Çekmeköy 1400
+Yeşilpınar - İkitelli 900
 Yeşilpınar - İstinye 800
 Yeşilpınar - Şişli 700
 Yıldıztabya - İkitelli 700
-Zekeriyaköy - Şirinevler 1100
+Zekeriyaköy - Şirinevler 1000
 Zeytinburnu - Çağlayan 700
 Zeytinburnu - İkitelli 700
 Zeytinburnu - Şahintepe 800
 Zeytinburnu - Şirinevler 600
 Zincirlikuyu - Şişli 600
-Zümrütevler - Çekmeköy 800
+Zümrütevler - Çekmeköy 900
 Zümrütevler - İstinye 1200
 Zümrütevler - Ümraniye 700
 
