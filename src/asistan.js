@@ -288,10 +288,15 @@ yukle();setInterval(yukle,20000);
 
 /* ---------------- sayfaya eklenen panel ---------------- */
 export const PANEL = `<style id="tt-panel-css">
-#ttp-btn{position:fixed;right:14px;bottom:calc(178px + env(safe-area-inset-bottom));z-index:47;display:flex;align-items:center;gap:8px;padding:11px 15px 11px 12px;border-radius:999px;border:1px solid rgba(34,227,242,.55);background:linear-gradient(135deg,rgba(11,20,36,.96),rgba(18,32,57,.96));color:#eaf6ff;font:600 14px Rubik,system-ui,sans-serif;box-shadow:0 0 0 1px rgba(233,196,108,.25),0 8px 28px rgba(0,0,0,.55),0 0 22px rgba(34,227,242,.35);cursor:pointer;animation:ttpNabiz 2.6s ease-in-out infinite}
-#ttp-btn b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#22e3f2,#e9c46c);color:#050a15;font-size:16px}
-#ttp-btn i{position:absolute;top:6px;left:38px;width:9px;height:9px;border-radius:50%;background:#2bd67b;box-shadow:0 0 8px #2bd67b;border:2px solid #0b1424}
-@keyframes ttpNabiz{0%,100%{box-shadow:0 0 0 1px rgba(233,196,108,.25),0 8px 28px rgba(0,0,0,.55),0 0 14px rgba(34,227,242,.3)}50%{box-shadow:0 0 0 1px rgba(233,196,108,.5),0 8px 28px rgba(0,0,0,.55),0 0 30px rgba(34,227,242,.6)}}
+#ttp-mini{position:fixed;right:12px;bottom:calc(178px + env(safe-area-inset-bottom));z-index:47;width:min(290px,calc(100vw - 24px));border-radius:18px;overflow:hidden;cursor:pointer;background:linear-gradient(180deg,rgba(18,32,57,.97),rgba(8,16,30,.97));border:1px solid rgba(34,227,242,.55);color:#eaf6ff;font-family:Rubik,system-ui,sans-serif;box-shadow:0 0 0 1px rgba(233,196,108,.25),0 10px 30px rgba(0,0,0,.6),0 0 22px rgba(34,227,242,.3);animation:ttpNabiz 2.6s ease-in-out infinite}
+#ttp-mini .ust{display:flex;align-items:center;gap:9px;padding:9px 11px;border-bottom:1px solid rgba(34,227,242,.2)}
+#ttp-mini .av{width:30px;height:30px;border-radius:50%;flex:none;background:url(/img/logo-ikon.png) center/cover,#0b1424;box-shadow:0 0 0 1px rgba(34,227,242,.6),0 0 10px rgba(34,227,242,.4)}
+#ttp-mini strong{display:block;font-size:14px;line-height:1.15}#ttp-mini small{display:flex;align-items:center;gap:5px;color:#8ea3bf;font-size:11.5px}#ttp-mini small:before{content:"";width:7px;height:7px;border-radius:50%;background:#2bd67b;box-shadow:0 0 7px #2bd67b}
+#ttp-mini p{margin:9px 11px 8px;padding:8px 10px;background:#0f1c33;border:1px solid rgba(34,227,242,.22);border-radius:13px;border-bottom-left-radius:4px;font-size:13.5px;line-height:1.38}
+#ttp-mini .giris{display:flex;align-items:center;gap:7px;margin:0 9px 9px;padding:4px 4px 4px 12px;border-radius:12px;border:1px solid rgba(34,227,242,.35);background:#0b1424;color:#8ea3bf;font-size:13.5px}
+#ttp-mini .giris span{flex:1}#ttp-mini .giris b{width:34px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#22e3f2,#e9c46c);color:#050a15;font-size:16px}
+#ttp.acik~#ttp-mini,body.ttp-acik #ttp-mini{display:none}
+@keyframes ttpNabiz{0%,100%{box-shadow:0 0 0 1px rgba(233,196,108,.25),0 10px 30px rgba(0,0,0,.6),0 0 14px rgba(34,227,242,.25)}50%{box-shadow:0 0 0 1px rgba(233,196,108,.5),0 10px 30px rgba(0,0,0,.6),0 0 28px rgba(34,227,242,.55)}}
 #ttp{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;background:#050a15;color:#eaf6ff;font-family:Rubik,system-ui,sans-serif}
 #ttp.acik{display:flex}
 @media(min-width:700px){#ttp{inset:auto 18px 18px auto;width:390px;height:min(640px,calc(100vh - 36px));border-radius:22px;border:1px solid rgba(34,227,242,.35);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 30px rgba(34,227,242,.2);overflow:hidden}}
@@ -316,10 +321,10 @@ export const PANEL = `<style id="tt-panel-css">
 #ttp form button:disabled{opacity:.45}
 .ttp-wa{align-self:flex-start;display:inline-block;padding:9px 14px;border-radius:12px;background:#25d366;color:#04210f;font-weight:700;text-decoration:none}
 </style>
-<button id="ttp-btn" type="button" aria-label="Canlı fiyat al"><b><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 .01zm5 0a1.5 1.5 0 1 0 0 .01zm5 0a1.5 1.5 0 1 0 0 .01z"/></svg></b><i></i>Canlı fiyat al</button>
-<div id="ttp" role="dialog" aria-label="Rezervasyon"><header><span class="av"></span><div><strong>tektaksi34 Rezervasyon</strong><small>Çevrimiçi · hemen yanıt</small></div><button type="button" id="ttp-x" aria-label="Kapat">×</button></header>
+<div id="ttp" role="dialog" aria-label="Canlı destek"><header><span class="av"></span><div><strong>tektaksi34 Canlı Destek</strong><small>Çevrimiçi · hemen yanıt</small></div><button type="button" id="ttp-x" aria-label="Kapat">×</button></header>
 <div id="ttp-m" aria-live="polite"></div><div id="ttp-c"><button type="button">Havalimanı transferi</button><button type="button">Şehir içi fiyat</button><button type="button">Şehirlerarası</button></div>
 <form id="ttp-f" autocomplete="off"><textarea id="ttp-t" class="ph-gizli" rows="1" placeholder="Nereden nereye? (mahalle ile)" maxlength="500"></textarea><button type="submit" aria-label="Gönder">➤</button></form></div>
+<div id="ttp-mini" role="button" tabindex="0" aria-label="Canlı destek ile yazış"><div class="ust"><span class="av"></span><div><strong>tektaksi34 Canlı Destek</strong><small>Çevrimiçi · hemen yanıt</small></div></div><p>Merhaba 👋 Nereden nereye gideceksiniz? Mahalleyi de yazarsanız size en uygun fiyatı ben çıkarabilirim.</p><div class="giris"><span>Mesajınızı yazın…</span><b>➤</b></div></div>
 <script id="tt-panel-js">
 (function(){try{
 var $=function(i){return document.getElementById(i)},P=$('ttp'),M=$('ttp-m'),T=$('ttp-t'),F=$('ttp-f'),C=$('ttp-c');
@@ -327,16 +332,16 @@ var S=null;try{S=window.sessionStorage}catch(e){}
 function g(k){try{return S?S.getItem(k):null}catch(e){return null}}function p(k,v){try{if(S)S.setItem(k,v)}catch(e){}}
 var o=g('ttp_o');if(!o){o=(Date.now().toString(36)+Math.random().toString(36).slice(2,12));p('ttp_o',o);}
 var G=[];try{G=JSON.parse(g('ttp_g')||'[]')||[]}catch(e){G=[]}
-var ILK='Merhaba 👋 Nereden nereye gideceksiniz? Mahalleyi de yazarsanız size en uygun fiyatı çıkarmaya çalışayım.';
+var ILK='Merhaba 👋 Nereden nereye gideceksiniz? Mahalleyi de yazarsanız size en uygun fiyatı ben çıkarabilirim.';
 var mesgul=false,acildi=false;
 function ph(n,o2){try{if(window.posthog&&posthog.capture)posthog.capture(n,o2||{})}catch(e){}}
 function kaynak(){try{return (sessionStorage.getItem('bp_k')||'diger')}catch(e){return 'diger'}}
 function balon(t,r,cls){var d=document.createElement('div');d.className='ttp-b '+r+(cls?' '+cls:'');d.textContent=t;M.appendChild(d);M.scrollTop=M.scrollHeight;return d;}
 function wa(){var a=document.createElement('a');a.className='ttp-wa';a.target='_blank';a.rel='noopener';a.href='https://wa.me/905542048253?text='+encodeURIComponent('Merhaba, araç çağırmak istiyorum.');a.textContent="💬 WhatsApp'tan yaz";M.appendChild(a);M.scrollTop=M.scrollHeight;}
 function ciz(){M.innerHTML='';balon(ILK,'a');G.forEach(function(x){balon(x.t,x.r)});C.style.display=G.length?'none':'flex';}
-function ac(){P.classList.add('acik');document.documentElement.style.overflow='hidden';if(!acildi){acildi=true;ciz();ph('Panel açıldı')}setTimeout(function(){if(window.innerWidth>=700)T.focus()},50);}
-function kapa(){P.classList.remove('acik');document.documentElement.style.overflow='';}
-$('ttp-btn').onclick=ac;$('ttp-x').onclick=kapa;
+function ac(){P.classList.add('acik');document.body.classList.add('ttp-acik');document.documentElement.style.overflow='hidden';if(!acildi){acildi=true;ciz();ph('Panel açıldı')}setTimeout(function(){T.focus()},60);}
+function kapa(){P.classList.remove('acik');document.body.classList.remove('ttp-acik');document.documentElement.style.overflow='';}
+var MI=$('ttp-mini');MI.onclick=ac;MI.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();ac()}};$('ttp-x').onclick=kapa;
 C.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var t={'Havalimanı transferi':'Havalimanı transferi istiyorum','Şehir içi fiyat':'Şehir içi bir yolculuk için fiyat almak istiyorum','Şehirlerarası':'Şehirlerarası transfer için fiyat almak istiyorum'}[b.textContent];gonder(t);});
 T.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>=700){e.preventDefault();F.requestSubmit?F.requestSubmit():gonder(T.value)}});
 T.addEventListener('input',function(){T.style.height='44px';T.style.height=Math.min(110,T.scrollHeight)+'px'});
