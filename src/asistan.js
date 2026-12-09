@@ -54,7 +54,7 @@ export class Masa extends DurableObject {
   }
   async isler(son, adet) {
     return this.sql.exec("SELECT id, zaman, oturum, veri, durum FROM is_kayit WHERE id > ? ORDER BY id DESC LIMIT ?", son || 0, adet || 100).toArray()
-      .map((r) => ({ id: r.id, zaman: r.zaman, durum: r.durum, oturum: r.oturum, ...JSON.parse(r.veri) }));
+      .map((r) => ({ ...JSON.parse(r.veri), id: r.id, kayit: r.zaman, durum: r.durum, oturum: r.oturum }));
   }
   async durum(id, d) { this.sql.exec("UPDATE is_kayit SET durum = ? WHERE id = ?", d, id); return true; }
   async sohbetler(adet) {
@@ -277,7 +277,7 @@ var K=${JSON.stringify(k)},L=document.getElementById('l');
 function e(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function yukle(){fetch('/api/isler?k='+encodeURIComponent(K)).then(function(r){return r.json()}).then(function(d){
 var a=d.isler||[];if(!a.length){L.innerHTML='<p class="bos">Henüz siteden iş gelmedi.</p>';return;}
-L.innerHTML=a.map(function(x){var t=new Date(x.zaman).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+L.innerHTML=a.map(function(x){var t=new Date(x.kayit).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 return '<div class="k '+(x.durum==='yeni'?'yeni':'')+'"><div class="ust"><span>#'+x.id+' · '+t+'</span><span>'+e(x.durum)+'</span></div><pre>'+e(x.paket)+'</pre><div class="ust"><span>👤 '+e(x.ad)+' · +'+e(x.telefon)+'</span></div><div class="b"><a class="w" href="https://wa.me/'+e(x.telefon)+'" target="_blank" rel="noopener">Müşteriye yaz</a><a href="tel:+'+e(x.telefon)+'">Ara</a><button data-p="'+e(x.paket)+'">Paketi kopyala</button><button data-d="'+x.id+'">Gruba atıldı</button></div></div>';}).join('');
 }).catch(function(){L.innerHTML='<p class="bos">Bağlantı yok, tekrar deneniyor…</p>'});}
 L.addEventListener('click',function(ev){var b=ev.target;if(b.dataset.p!=null){navigator.clipboard&&navigator.clipboard.writeText(b.dataset.p);b.textContent='Kopyalandı ✓';}
