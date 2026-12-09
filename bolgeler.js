@@ -53,6 +53,7 @@
     if ((!sabah && !aksam) || !o || !d) return 0;
     if (o[0] !== d[0]) return 20;
     var f = sabah ? o[1] - d[1] : d[1] - o[1];
+    if (!sabah) return f >= 2 ? 15 : f === 1 ? 10 : 0;
     return f >= 2 ? 50 : f === 1 ? 30 : (f === 0 && o[1] <= 2) ? 10 : 0;
   }
   function yonEk(a, b) { var s = istSaat(); return yonEkSaat(a, b, s.h, s.hs); }

@@ -758,9 +758,15 @@ function yonEk(r, z) { // yuzde olarak yon zammi (0 = yok)
   if (!sabah && !aksam) return 0;
   if (o[0] !== d[0]) return 20; // Bogaz gecisi
   var fark = sabah ? o[1] - d[1] : d[1] - o[1]; // + ise yogun yonde
-  if (fark >= 2) return 50;
-  if (fark === 1) return 30;
-  if (fark === 0 && o[1] <= 2) return 10; // ayni bolge (orta/merkez); dis-dis arasi zam yok
+  if (sabah) { // sabah sehre dogru agir
+    if (fark >= 2) return 50;
+    if (fark === 1) return 30;
+    if (fark === 0 && o[1] <= 2) return 10; // ayni bolge (orta/merkez); dis-dis arasi zam yok
+    return 0;
+  }
+  // aksam sehirden disari: sabah kadar agir degil (09.12.2026 duzeltme: Fatih->Ikitelli 17:55 = 900)
+  if (fark >= 2) return 15;
+  if (fark === 1) return 10;
   return 0;
 }
 function carpan(r) {
