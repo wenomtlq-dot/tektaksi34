@@ -1,0 +1,356 @@
+// tektaksi34 sitedeki konuşma paneli: müşteri siteden yazışır, fiyatı canlı alır, isim + telefon bırakınca iş kaydedilir.
+// Kaydedilen işler: /?isler=ISLER_ANAHTAR (liste ekranı) ve GET /api/isler?k=ISLER_ANAHTAR (Oto Asistan çeker).
+// Gerekli gizli ayarlar (Cloudflare > tektaksi34 > Ayarlar > Değişkenler): ASISTAN_ANAHTAR, ISLER_ANAHTAR; isteğe bağlı TRAFIK_ANAHTAR (TomTom).
+import { DurableObject } from "cloudflare:workers";
+import { fiyatHesapla } from "./fiyat.js";
+
+const MODEL = ["claude-haiku-5-5", "claude-haiku-4-5"];
+const SINIR = { ipSaat: 40, oturum: 60, gun: 2000, mesajUzun: 600 };
+const BASLIK = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: BASLIK });
+
+/* ---------------- kayıt (Durable Object) ---------------- */
+export class Masa extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS is_kayit (id INTEGER PRIMARY KEY AUTOINCREMENT, zaman INTEGER, oturum TEXT, veri TEXT, durum TEXT DEFAULT 'yeni');
+      CREATE TABLE IF NOT EXISTS sohbet (oturum TEXT PRIMARY KEY, zaman INTEGER, ip TEXT, kaynak TEXT, mesajlar TEXT, adet INTEGER DEFAULT 0, is_id INTEGER);
+      CREATE TABLE IF NOT EXISTS sayim (anahtar TEXT PRIMARY KEY, adet INTEGER, bitis INTEGER);`);
+  }
+  // true = izin var
+  async izin(ip, oturum) {
+    const simdi = Date.now();
+    const say = (k, sure, ust) => {
+      const r = this.sql.exec("SELECT adet, bitis FROM sayim WHERE anahtar = ?", k).toArray()[0];
+      if (!r || r.bitis < simdi) { this.sql.exec("INSERT OR REPLACE INTO sayim VALUES (?, 1, ?)", k, simdi + sure); return true; }
+      if (r.adet >= ust) return false;
+      this.sql.exec("UPDATE sayim SET adet = adet + 1 WHERE anahtar = ?", k);
+      return true;
+    };
+    if (!say("ip:" + ip, 3600e3, SINIR.ipSaat)) return "ip";
+    if (!say("o:" + oturum, 86400e3, SINIR.oturum)) return "oturum";
+    const gun = new Date(simdi + 3 * 3600e3).toISOString().slice(0, 10);
+    if (!say("gun:" + gun, 2 * 86400e3, SINIR.gun)) return "gun";
+    return "";
+  }
+  async sohbetYaz(oturum, ip, kaynak, mesajlar) {
+    this.sql.exec(`INSERT INTO sohbet (oturum, zaman, ip, kaynak, mesajlar, adet) VALUES (?, ?, ?, ?, ?, 1)
+      ON CONFLICT(oturum) DO UPDATE SET zaman = excluded.zaman, mesajlar = excluded.mesajlar, adet = adet + 1`, oturum, Date.now(), ip, kaynak, JSON.stringify(mesajlar).slice(0, 60000));
+    this.sql.exec("DELETE FROM sohbet WHERE zaman < ?", Date.now() - 30 * 86400e3);
+    this.sql.exec("DELETE FROM sayim WHERE bitis < ?", Date.now());
+  }
+  async isKaydet(oturum, veri) {
+    this.sql.exec("INSERT OR IGNORE INTO sohbet (oturum, zaman, mesajlar) VALUES (?, ?, '[]')", oturum, Date.now());
+    const eski = this.sql.exec("SELECT is_id FROM sohbet WHERE oturum = ?", oturum).toArray()[0];
+    if (eski && eski.is_id) {
+      this.sql.exec("UPDATE is_kayit SET veri = ?, zaman = ?, durum = CASE WHEN durum = 'yeni' THEN 'yeni' ELSE 'guncellendi' END WHERE id = ?", JSON.stringify(veri), Date.now(), eski.is_id);
+      return { id: eski.is_id, guncelleme: true };
+    }
+    this.sql.exec("INSERT INTO is_kayit (zaman, oturum, veri) VALUES (?, ?, ?)", Date.now(), oturum, JSON.stringify(veri));
+    const id = this.sql.exec("SELECT last_insert_rowid() AS id").one().id;
+    this.sql.exec("UPDATE sohbet SET is_id = ? WHERE oturum = ?", id, oturum);
+    return { id, guncelleme: false };
+  }
+  async isler(son, adet) {
+    return this.sql.exec("SELECT id, zaman, oturum, veri, durum FROM is_kayit WHERE id > ? ORDER BY id DESC LIMIT ?", son || 0, adet || 100).toArray()
+      .map((r) => ({ id: r.id, zaman: r.zaman, durum: r.durum, oturum: r.oturum, ...JSON.parse(r.veri) }));
+  }
+  async durum(id, d) { this.sql.exec("UPDATE is_kayit SET durum = ? WHERE id = ?", d, id); return true; }
+  async sohbetler(adet) {
+    return this.sql.exec("SELECT oturum, zaman, kaynak, mesajlar, adet, is_id FROM sohbet ORDER BY zaman DESC LIMIT ?", adet || 50).toArray()
+      .map((r) => ({ ...r, mesajlar: JSON.parse(r.mesajlar || "[]") }));
+  }
+}
+const masa = (env) => env.MASA.get(env.MASA.idFromName("tt"));
+
+/* ---------------- asistan ---------------- */
+function istSaat(d) {
+  const x = new Date(d.getTime() + 3 * 3600e3);
+  const gun = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"][x.getUTCDay()];
+  return x.toISOString().slice(0, 16).replace("T", " ") + " (" + gun + ")";
+}
+
+function talimat() {
+  return `Sen tektaksi34.com.tr sitesindeki rezervasyon masasısın. İstanbul ve çevresinde araçlı transfer/taksi hizmeti veriyoruz (korsan taksi diye aranan hizmet; araçlarımız ruhsatlı, şoförlü, 7/24).
+Şu an İstanbul saati: ${istSaat(new Date())}.
+
+NASIL YAZARSIN
+- Gerçek bir operasyon görevlisi gibi: kısa, sıcak, net. 1-3 cümle. Gereksiz nezaket kalıbı, uzun liste yok. Emoji en fazla bir tane.
+- Hep Türkçe yaz (müşteri başka dilde yazarsa onun dilinde).
+- "Yapay zeka", "bot", "model", "Claude" gibi kelimeleri asla yazma. Biri "bot musun / gerçek kişi misin" diye sorarsa yalan söyleme, insan olduğunu iddia etme: "tektaksi34'ün online rezervasyon asistanıyım, talebinizi hemen ekibe iletiyorum" de.
+- Konu dışı sorulara kibarca tek cümleyle dön: araç/transfer konusunda yardımcı olabileceğini söyle.
+
+FİYAT
+- Fiyatı ASLA kendin uydurma, tahmin etme; her zaman fiyat_hesapla aracını kullan. Araç ne verdiyse onu söyle.
+- Müşteri sadece ilçe söylerse (ör. "Şişli'den Esenyurt'a"), önce bir kez mahalleyi iste: "Mahalle belirtirseniz size en uygun fiyatı çıkarmaya çalışayım." Mahalle vermezse ısrar etme, ilçe ile hesapla (araç ortalama fiyat verir) ve "mahalleye göre biraz değişebilir" de.
+- Saat söylenmediyse "hemen mi, ileri bir saat için mi?" diye sor; "hemen/şimdi" ise zaman boş kalsın.
+- Fiyatı söylerken ekonomik binek fiyatını ver. 5-8 kişi ya da çok bagaj varsa Vito fiyatını da ver. Müşteri sorarsa üst segment / Doblo fiyatını, ticari taksi için "taksimetreden %10 indirimli" bilgisini ver.
+- sehirDisi true ise "köprü/otoyol gibi ücretli yollar fiyata dahil değildir" de.
+- Pazarlık isterse kibarca: bu fiyat zaten en uygun fiyat, aşağı inemezsin. Kendi kafandan indirim yapma.
+- Araç hata dönerse (adres bulunamadı) müşteriden semt/mahalleyi ya da yakın bir yer adını iste.
+
+REZERVASYON
+- Müşteri fiyatı kabul edince ad soyad ve telefon numarasını iste. Telefon numarası olmadan iş kaydedilmez; numarayı mutlaka al.
+- Gerekirse kişi sayısı ve not (bagaj, bebek koltuğu, uçuş numarası vb.) sor; zorunlu değil.
+- Bilgiler tamamsa is_kaydet aracını çağır. Kayıt başarılıysa: "Talebiniz alındı, aracınız ayarlanınca bu numaradan size dönüş yapılacak" anlamında kısa bir onay yaz. Aracın kesin geleceğini, plakayı, şoför adını ya da varış dakikasını vaat etme.
+- Müşteri sonradan saat/adres değiştirirse yeniden fiyat al ve is_kaydet'i güncel bilgiyle tekrar çağır.
+- Ödeme sorulursa: ödeme detayını sizi arayan ekip arkadaşımız netleştirir.`;
+}
+
+const ARACLAR = [
+  {
+    name: "fiyat_hesapla",
+    description: "İki yer arası fiyatı hesaplar (km + o saatteki trafik). Her fiyat sorusunda kullan. Mahalle/adres yoksa sadece ilçe gönder; araç iki ilçenin en yakın ve en uç noktalarının ortalamasını verir.",
+    input_schema: {
+      type: "object",
+      properties: {
+        nereden: { type: "object", properties: { il: { type: "string", description: "İstanbul dışıysa il (ör. Ankara, Kocaeli)" }, ilce: { type: "string" }, mahalle: { type: "string", description: "mahalle veya semt" }, adres: { type: "string", description: "sokak, cadde, site, AVM, hastane, havalimanı gibi yer adı" } } },
+        nereye: { type: "object", properties: { il: { type: "string" }, ilce: { type: "string" }, mahalle: { type: "string" }, adres: { type: "string" } } },
+        zaman: { type: "string", description: "Alış zamanı İstanbul saatiyle 'YYYY-AA-GGTSS:DD'. Hemen ise boş bırak." },
+      },
+      required: ["nereden", "nereye"],
+    },
+  },
+  {
+    name: "is_kaydet",
+    description: "Müşteri fiyatı kabul edip ad ve telefon verince rezervasyonu kaydeder. Bilgi değişirse tekrar çağır (kayıt güncellenir).",
+    input_schema: {
+      type: "object",
+      properties: {
+        nereden: { type: "string", description: "Açık alış yeri (mahalle/adres, ilçe)" },
+        nereye: { type: "string", description: "Açık varış yeri" },
+        zaman: { type: "string", description: "'Hemen' ya da '10 Aralık 07:00' gibi" },
+        kisi: { type: "integer" },
+        arac: { type: "string", description: "Ekonomik binek / Üst segment / Doblo / Vito / Ticari taksi" },
+        fiyat: { type: "integer", description: "Müşteriye söylenen ve kabul edilen fiyat (TL)" },
+        ad: { type: "string" },
+        telefon: { type: "string" },
+        not: { type: "string" },
+      },
+      required: ["nereden", "nereye", "zaman", "arac", "fiyat", "ad", "telefon"],
+    },
+  },
+];
+
+function telefonDuzelt(t) {
+  let s = String(t || "").replace(/[^\d+]/g, "");
+  if (s.startsWith("+")) s = s.slice(1);
+  if (s.startsWith("00")) s = s.slice(2);
+  if (/^0?5\d{9}$/.test(s)) s = "90" + s.replace(/^0/, "");
+  if (/^905\d{9}$/.test(s)) return s;
+  if (/^[1-9]\d{9,14}$/.test(s)) return s; // yabancı numara
+  return "";
+}
+
+function paketMetni(v) {
+  return ["🚕 SİTE İŞİ", "📍 " + v.nereden, "🏁 " + v.nereye, "🕒 " + v.zaman, "👥 " + (v.kisi || 1) + " kişi · " + v.arac, "💰 " + v.fiyat + " TL" + (v.not ? "\n📝 " + v.not : "")].join("\n");
+}
+
+async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
+  if (ad === "fiyat_hesapla") {
+    let z = null;
+    if (girdi.zaman && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(girdi.zaman)) {
+      z = new Date(girdi.zaman.slice(0, 16) + ":00+03:00");
+      if (isNaN(z.getTime())) z = null;
+    }
+    try {
+      const r = await fiyatHesapla(girdi.nereden || {}, girdi.nereye || {}, z || new Date(), env);
+      return r;
+    } catch (e) { return { hata: "hesaplanamadi" }; }
+  }
+  if (ad === "is_kaydet") {
+    const tel = telefonDuzelt(girdi.telefon);
+    if (!tel) return { hata: "telefon_gecersiz", aciklama: "Numarayı 05xx xxx xx xx biçiminde tekrar isteyin." };
+    const v = {
+      nereden: String(girdi.nereden || "").slice(0, 200), nereye: String(girdi.nereye || "").slice(0, 200), zaman: String(girdi.zaman || "Hemen").slice(0, 80),
+      kisi: Math.max(1, Math.min(50, parseInt(girdi.kisi, 10) || 1)), arac: String(girdi.arac || "Ekonomik binek").slice(0, 40),
+      fiyat: Math.max(0, Math.min(200000, parseInt(girdi.fiyat, 10) || 0)), ad: String(girdi.ad || "").slice(0, 80), telefon: tel,
+      not: String(girdi.not || "").slice(0, 300), kaynak,
+    };
+    v.paket = paketMetni(v);
+    const r = await masa(env).isKaydet(oturum, v);
+    return { ok: true, kayit_no: r.id, guncelleme: r.guncelleme };
+  }
+  return { hata: "bilinmeyen_arac" };
+}
+
+async function modelCagir(env, mesajlar) {
+  let son = null;
+  for (const m of MODEL) {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": env.ASISTAN_ANAHTAR, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: m, max_tokens: 600, system: talimat(), tools: ARACLAR, messages: mesajlar }),
+    });
+    if (r.ok) return await r.json();
+    son = r.status + " " + (await r.text()).slice(0, 200);
+    if (r.status !== 404 && r.status !== 400) break;
+  }
+  throw new Error(son || "model");
+}
+
+// Müşteriden gelen geçmiş: sadece düz metin {r:"m"|"a", t}
+function gecmisTemizle(g) {
+  if (!Array.isArray(g)) return null;
+  const out = [];
+  for (const x of g.slice(-30)) {
+    const t = String((x && x.t) || "").slice(0, SINIR.mesajUzun).trim();
+    if (!t) continue;
+    const role = x.r === "a" ? "assistant" : "user";
+    if (out.length && out[out.length - 1].role === role) out[out.length - 1].content += "\n" + t;
+    else out.push({ role, content: t });
+  }
+  while (out.length && out[0].role !== "user") out.shift();
+  if (!out.length || out[out.length - 1].role !== "user") return null;
+  return out;
+}
+
+export async function sohbet(request, env, ctx) {
+  if (!env.ASISTAN_ANAHTAR) return json({ hata: "kapali" }, 503);
+  let d = null;
+  try { d = await request.json(); } catch (e) {}
+  const oturum = String((d && d.o) || "").replace(/[^a-z0-9]/gi, "").slice(0, 40);
+  const kaynak = String((d && d.k) || "").replace(/[^a-z]/g, "").slice(0, 12) || "diger";
+  const mesajlar = gecmisTemizle(d && d.g);
+  if (oturum.length < 8 || !mesajlar) return json({ hata: "istek" }, 400);
+  const ip = request.headers.get("cf-connecting-ip") || "?";
+  const engel = await masa(env).izin(ip, oturum);
+  if (engel) return json({ cevap: "Şu an çok yoğunuz, size hemen WhatsApp'tan yardımcı olalım 👇", wa: true });
+  const konusma = mesajlar.slice();
+  let cevap = "", kayit = false, fiyat = false;
+  try {
+    for (let tur = 0; tur < 5; tur++) {
+      const r = await modelCagir(env, konusma);
+      const metin = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
+      const istek = (r.content || []).filter((c) => c.type === "tool_use");
+      if (!istek.length) { cevap = metin; break; }
+      konusma.push({ role: "assistant", content: r.content });
+      const sonuc = [];
+      for (const t of istek) {
+        const s = await aracCalistir(t.name, t.input || {}, env, ctx, oturum, kaynak);
+        if (t.name === "is_kaydet" && s.ok) kayit = true;
+        if (t.name === "fiyat_hesapla" && !s.hata) fiyat = true;
+        sonuc.push({ type: "tool_result", tool_use_id: t.id, content: JSON.stringify(s) });
+      }
+      konusma.push({ role: "user", content: sonuc });
+    }
+  } catch (e) {
+    return json({ cevap: "Bağlantıda kısa bir sorun oldu. İsterseniz WhatsApp'tan hemen yazışalım 👇", wa: true });
+  }
+  if (!cevap) cevap = "Bir saniye, talebinizi aldım. Nereden nereye gideceğinizi tekrar yazar mısınız?";
+  cevap = cevap.replace(/yapay zek[aâ]|claude|anthropic/gi, "asistan");
+  ctx.waitUntil(masa(env).sohbetYaz(oturum, ip, kaynak, [...mesajlar.map((m) => ({ r: m.role === "user" ? "m" : "a", t: typeof m.content === "string" ? m.content : "" })), { r: "a", t: cevap }]).catch(() => {}));
+  return json({ cevap, kayit, fiyat });
+}
+
+/* ---------------- iş listesi (Tolga + Oto Asistan) ---------------- */
+export async function islerApi(request, env, url) {
+  const k = url.searchParams.get("k") || "";
+  if (!env.ISLER_ANAHTAR || k !== env.ISLER_ANAHTAR) return json({ hata: "yetki" }, 403);
+  if (request.method === "POST") {
+    let d = null;
+    try { d = await request.json(); } catch (e) {}
+    const id = parseInt(d && d.id, 10), dr = String((d && d.durum) || "").replace(/[^a-z_]/g, "").slice(0, 20);
+    if (!id || !dr) return json({ hata: "istek" }, 400);
+    return json({ ok: await masa(env).durum(id, dr) });
+  }
+  if (url.pathname === "/api/sohbetler") return json({ sohbetler: await masa(env).sohbetler(parseInt(url.searchParams.get("adet"), 10) || 50) });
+  return json({ isler: await masa(env).isler(parseInt(url.searchParams.get("son"), 10) || 0, 100) });
+}
+
+export function islerEkrani(env, k) {
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Site işleri</title><style>
+:root{--bg:#050a15;--k:#0b1424;--c:#22e3f2;--a:#e9c46c;--t:#eaf6ff;--m:#8ea3bf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:14px 16px 40px}
+h1{font-size:19px;margin:4px 0 12px;display:flex;align-items:center;gap:8px}h1 i{width:9px;height:9px;border-radius:50%;background:#2bd67b;box-shadow:0 0 10px #2bd67b}
+.k{background:var(--k);border:1px solid rgba(34,227,242,.25);border-radius:16px;padding:13px 14px;margin:0 0 12px}
+.k.yeni{border-color:var(--a);box-shadow:0 0 18px rgba(233,196,108,.18)}
+.ust{display:flex;justify-content:space-between;color:var(--m);font-size:13px;margin-bottom:6px}
+pre{white-space:pre-wrap;margin:6px 0 10px;font:inherit}
+.b{display:flex;gap:8px;flex-wrap:wrap}.b a,.b button{flex:1;min-width:120px;text-align:center;padding:10px;border-radius:12px;border:1px solid rgba(34,227,242,.4);background:rgba(34,227,242,.08);color:var(--c);text-decoration:none;font-weight:600;font-size:14px}
+.b .w{border-color:#25d366;color:#25d366;background:rgba(37,211,102,.08)}.bos{color:var(--m);text-align:center;margin-top:40px}
+</style></head><body><h1><i></i>Siteden gelen işler</h1><div id="l"><p class="bos">Yükleniyor…</p></div>
+<script>
+var K=${JSON.stringify(k)},L=document.getElementById('l');
+function e(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function yukle(){fetch('/api/isler?k='+encodeURIComponent(K)).then(function(r){return r.json()}).then(function(d){
+var a=d.isler||[];if(!a.length){L.innerHTML='<p class="bos">Henüz siteden iş gelmedi.</p>';return;}
+L.innerHTML=a.map(function(x){var t=new Date(x.zaman).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+return '<div class="k '+(x.durum==='yeni'?'yeni':'')+'"><div class="ust"><span>#'+x.id+' · '+t+'</span><span>'+e(x.durum)+'</span></div><pre>'+e(x.paket)+'</pre><div class="ust"><span>👤 '+e(x.ad)+' · +'+e(x.telefon)+'</span></div><div class="b"><a class="w" href="https://wa.me/'+e(x.telefon)+'" target="_blank" rel="noopener">Müşteriye yaz</a><a href="tel:+'+e(x.telefon)+'">Ara</a><button data-p="'+e(x.paket)+'">Paketi kopyala</button><button data-d="'+x.id+'">Gruba atıldı</button></div></div>';}).join('');
+}).catch(function(){L.innerHTML='<p class="bos">Bağlantı yok, tekrar deneniyor…</p>'});}
+L.addEventListener('click',function(ev){var b=ev.target;if(b.dataset.p!=null){navigator.clipboard&&navigator.clipboard.writeText(b.dataset.p);b.textContent='Kopyalandı ✓';}
+if(b.dataset.d){fetch('/api/isler?k='+encodeURIComponent(K),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:+b.dataset.d,durum:'gruba_atildi'})}).then(yukle);}});
+yukle();setInterval(yukle,20000);
+</script></body></html>`;
+}
+
+/* ---------------- sayfaya eklenen panel ---------------- */
+export const PANEL = `<style id="tt-panel-css">
+#ttp-btn{position:fixed;right:14px;bottom:calc(178px + env(safe-area-inset-bottom));z-index:47;display:flex;align-items:center;gap:8px;padding:11px 15px 11px 12px;border-radius:999px;border:1px solid rgba(34,227,242,.55);background:linear-gradient(135deg,rgba(11,20,36,.96),rgba(18,32,57,.96));color:#eaf6ff;font:600 14px Rubik,system-ui,sans-serif;box-shadow:0 0 0 1px rgba(233,196,108,.25),0 8px 28px rgba(0,0,0,.55),0 0 22px rgba(34,227,242,.35);cursor:pointer;animation:ttpNabiz 2.6s ease-in-out infinite}
+#ttp-btn b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#22e3f2,#e9c46c);color:#050a15;font-size:16px}
+#ttp-btn i{position:absolute;top:6px;left:38px;width:9px;height:9px;border-radius:50%;background:#2bd67b;box-shadow:0 0 8px #2bd67b;border:2px solid #0b1424}
+@keyframes ttpNabiz{0%,100%{box-shadow:0 0 0 1px rgba(233,196,108,.25),0 8px 28px rgba(0,0,0,.55),0 0 14px rgba(34,227,242,.3)}50%{box-shadow:0 0 0 1px rgba(233,196,108,.5),0 8px 28px rgba(0,0,0,.55),0 0 30px rgba(34,227,242,.6)}}
+#ttp{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;background:#050a15;color:#eaf6ff;font-family:Rubik,system-ui,sans-serif}
+#ttp.acik{display:flex}
+@media(min-width:700px){#ttp{inset:auto 18px 18px auto;width:390px;height:min(640px,calc(100vh - 36px));border-radius:22px;border:1px solid rgba(34,227,242,.35);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 30px rgba(34,227,242,.2);overflow:hidden}}
+#ttp header{display:flex;align-items:center;gap:11px;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top));background:linear-gradient(180deg,rgba(18,32,57,.95),rgba(11,20,36,.95));border-bottom:1px solid rgba(34,227,242,.25)}
+#ttp header .av{width:40px;height:40px;border-radius:50%;background:url(/img/logo-ikon.png) center/cover,#0b1424;box-shadow:0 0 0 1px rgba(34,227,242,.6),0 0 14px rgba(34,227,242,.45);flex:none}
+#ttp header div{flex:1;min-width:0}#ttp header strong{display:block;font-size:16px}
+#ttp header small{color:#8ea3bf;font-size:12.5px;display:flex;align-items:center;gap:6px}#ttp header small:before{content:"";width:8px;height:8px;border-radius:50%;background:#2bd67b;box-shadow:0 0 8px #2bd67b}
+#ttp header button{background:none;border:0;color:#8ea3bf;font-size:26px;line-height:1;padding:4px 6px;cursor:pointer}
+#ttp-m{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(70% 40% at 50% 0%,rgba(34,227,242,.08),transparent 70%),linear-gradient(rgba(34,227,242,.03) 1px,transparent 1px) 0 0/100% 30px}
+.ttp-b{max-width:84%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.42;white-space:pre-wrap;word-wrap:break-word}
+.ttp-b.a{align-self:flex-start;background:#0f1c33;border:1px solid rgba(34,227,242,.22);border-bottom-left-radius:5px}
+.ttp-b.m{align-self:flex-end;background:linear-gradient(135deg,#1aa9b8,#22e3f2);color:#03111d;border-bottom-right-radius:5px}
+.ttp-b.ok{border-color:#2bd67b;box-shadow:0 0 16px rgba(43,214,123,.2)}
+.ttp-yaz{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;background:#0f1c33;border:1px solid rgba(34,227,242,.22);border-radius:16px}
+.ttp-yaz span{width:7px;height:7px;border-radius:50%;background:#22e3f2;animation:ttpN 1.2s infinite}.ttp-yaz span:nth-child(2){animation-delay:.15s}.ttp-yaz span:nth-child(3){animation-delay:.3s}
+@keyframes ttpN{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+#ttp-c{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 8px}#ttp-c button{border:1px solid rgba(233,196,108,.5);background:rgba(233,196,108,.08);color:#e9c46c;border-radius:999px;padding:7px 12px;font-family:inherit;font-size:13.5px;font-weight:500;cursor:pointer}
+#ttp form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(34,227,242,.2);background:#08101e}
+#ttp textarea{flex:1;resize:none;height:44px;max-height:110px;padding:11px 13px;border-radius:14px;border:1px solid rgba(34,227,242,.35);background:#0b1424;color:#eaf6ff;font:16px Rubik,system-ui,sans-serif;outline:none}
+#ttp textarea:focus{border-color:#22e3f2;box-shadow:0 0 0 3px rgba(34,227,242,.15)}
+#ttp form button{width:46px;border-radius:14px;border:0;background:linear-gradient(135deg,#22e3f2,#e9c46c);color:#050a15;font-size:20px;cursor:pointer}
+#ttp form button:disabled{opacity:.45}
+.ttp-wa{align-self:flex-start;display:inline-block;padding:9px 14px;border-radius:12px;background:#25d366;color:#04210f;font-weight:700;text-decoration:none}
+</style>
+<button id="ttp-btn" type="button" aria-label="Canlı fiyat al"><b><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 .01zm5 0a1.5 1.5 0 1 0 0 .01zm5 0a1.5 1.5 0 1 0 0 .01z"/></svg></b><i></i>Canlı fiyat al</button>
+<div id="ttp" role="dialog" aria-label="Rezervasyon"><header><span class="av"></span><div><strong>tektaksi34 Rezervasyon</strong><small>Çevrimiçi · hemen yanıt</small></div><button type="button" id="ttp-x" aria-label="Kapat">×</button></header>
+<div id="ttp-m" aria-live="polite"></div><div id="ttp-c"><button type="button">Havalimanı transferi</button><button type="button">Şehir içi fiyat</button><button type="button">Şehirlerarası</button></div>
+<form id="ttp-f" autocomplete="off"><textarea id="ttp-t" class="ph-gizli" rows="1" placeholder="Nereden nereye? (mahalle ile)" maxlength="500"></textarea><button type="submit" aria-label="Gönder">➤</button></form></div>
+<script id="tt-panel-js">
+(function(){try{
+var $=function(i){return document.getElementById(i)},P=$('ttp'),M=$('ttp-m'),T=$('ttp-t'),F=$('ttp-f'),C=$('ttp-c');
+var S=null;try{S=window.sessionStorage}catch(e){}
+function g(k){try{return S?S.getItem(k):null}catch(e){return null}}function p(k,v){try{if(S)S.setItem(k,v)}catch(e){}}
+var o=g('ttp_o');if(!o){o=(Date.now().toString(36)+Math.random().toString(36).slice(2,12));p('ttp_o',o);}
+var G=[];try{G=JSON.parse(g('ttp_g')||'[]')||[]}catch(e){G=[]}
+var ILK='Merhaba 👋 Nereden nereye gideceksiniz? Mahalleyi de yazarsanız size en uygun fiyatı çıkarmaya çalışayım.';
+var mesgul=false,acildi=false;
+function ph(n,o2){try{if(window.posthog&&posthog.capture)posthog.capture(n,o2||{})}catch(e){}}
+function kaynak(){try{return (sessionStorage.getItem('bp_k')||'diger')}catch(e){return 'diger'}}
+function balon(t,r,cls){var d=document.createElement('div');d.className='ttp-b '+r+(cls?' '+cls:'');d.textContent=t;M.appendChild(d);M.scrollTop=M.scrollHeight;return d;}
+function wa(){var a=document.createElement('a');a.className='ttp-wa';a.target='_blank';a.rel='noopener';a.href='https://wa.me/905542048253?text='+encodeURIComponent('Merhaba, araç çağırmak istiyorum.');a.textContent="💬 WhatsApp'tan yaz";M.appendChild(a);M.scrollTop=M.scrollHeight;}
+function ciz(){M.innerHTML='';balon(ILK,'a');G.forEach(function(x){balon(x.t,x.r)});C.style.display=G.length?'none':'flex';}
+function ac(){P.classList.add('acik');document.documentElement.style.overflow='hidden';if(!acildi){acildi=true;ciz();ph('Panel açıldı')}setTimeout(function(){if(window.innerWidth>=700)T.focus()},50);}
+function kapa(){P.classList.remove('acik');document.documentElement.style.overflow='';}
+$('ttp-btn').onclick=ac;$('ttp-x').onclick=kapa;
+C.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var t={'Havalimanı transferi':'Havalimanı transferi istiyorum','Şehir içi fiyat':'Şehir içi bir yolculuk için fiyat almak istiyorum','Şehirlerarası':'Şehirlerarası transfer için fiyat almak istiyorum'}[b.textContent];gonder(t);});
+T.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>=700){e.preventDefault();F.requestSubmit?F.requestSubmit():gonder(T.value)}});
+T.addEventListener('input',function(){T.style.height='44px';T.style.height=Math.min(110,T.scrollHeight)+'px'});
+F.addEventListener('submit',function(e){e.preventDefault();gonder(T.value)});
+function gonder(t){t=String(t||'').trim();if(!t||mesgul)return;mesgul=true;T.value='';T.style.height='44px';C.style.display='none';
+G.push({r:'m',t:t.slice(0,500)});p('ttp_g',JSON.stringify(G.slice(-30)));balon(t,'m');
+if(G.length===1)ph('Panelde ilk mesaj');
+var y=document.createElement('div');y.className='ttp-yaz';y.innerHTML='<span></span><span></span><span></span>';M.appendChild(y);M.scrollTop=M.scrollHeight;F.querySelector('button').disabled=true;
+var ctl=window.AbortController?new AbortController():null,zs=setTimeout(function(){if(ctl)ctl.abort()},45000);
+fetch('/api/sohbet',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({o:o,k:kaynak(),g:G}),signal:ctl?ctl.signal:undefined}).then(function(r){return r.json()}).then(function(d){
+y.remove();var c=(d&&d.cevap)||'Bir sorun oldu, WhatsApp\\'tan yazabilirsiniz.';G.push({r:'a',t:c});p('ttp_g',JSON.stringify(G.slice(-30)));balon(c,'a',d&&d.kayit?'ok':'');
+if(d&&d.fiyat)ph('Panelden fiyat aldı');if(d&&d.kayit)ph('Panelden iş bıraktı');if(!d||d.wa||d.hata)wa();
+}).catch(function(){y.remove();balon('Bağlantı koptu. İsterseniz WhatsApp\\'tan devam edelim.','a');wa();}).then(function(){clearTimeout(zs);mesgul=false;F.querySelector('button').disabled=false;});}
+if(G.length&&g('ttp_acik')==='1')ac();
+window.addEventListener('pagehide',function(){p('ttp_acik',P.classList.contains('acik')?'1':'0')});
+}catch(e){}})();
+</script>`;

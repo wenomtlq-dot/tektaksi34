@@ -6,6 +6,11 @@
 // Sayaç ekranı: /?sayac=ANAHTAR   Google Ads verisi: POST /s/ads (TT Sayaç komut dosyası)
 import { DurableObject } from "cloudflare:workers";
 import EKRAN from "./sayac-ekran.html";
+import { Masa, sohbet, islerApi, islerEkrani, PANEL } from "./asistan.js";
+import { fiyatHesapla } from "./fiyat.js";
+export { Masa };
+// Konuşma paneli herkese açık mı? false iken sadece ?deneme=1 ile açılan tarayıcıda görünür.
+const PANEL_HERKES = false;
 
 const ANA = "tektaksi34.com.tr";
 const ANAHTAR = "a1lsvp5g0i4vqtau1p";
@@ -342,6 +347,20 @@ export default {
       if (!d || d.k !== ANAHTAR) return json({ ok: false, hata: "yetki" }, 403);
       return json(await sayac(env).ads(d));
     }
+    if (url.pathname === "/api/sohbet" && request.method === "POST") return sohbet(request, env, ctx);
+    if (url.pathname === "/api/isler" || url.pathname === "/api/sohbetler") return islerApi(request, env, url);
+    if (url.pathname === "/api/fiyat") {
+      const fk = url.searchParams.get("k");
+      if (!((env.ISLER_ANAHTAR && fk === env.ISLER_ANAHTAR) || fk === ANAHTAR)) return json({ hata: "yetki" }, 403);
+      const parca = (on) => ({ il: url.searchParams.get(on + "_il") || "", ilce: url.searchParams.get(on + "_ilce") || "", mahalle: url.searchParams.get(on + "_mahalle") || "", adres: url.searchParams.get(on) || url.searchParams.get(on + "_adres") || "" });
+      const zs = url.searchParams.get("zaman");
+      const z = zs && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(zs) ? new Date(zs.slice(0, 16) + ":00+03:00") : new Date();
+      try { return json(await fiyatHesapla(parca("nereden"), parca("nereye"), z, env)); } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
+    }
+    if (url.searchParams.has("isler")) {
+      if (!env.ISLER_ANAHTAR || url.searchParams.get("isler") !== env.ISLER_ANAHTAR) return new Response("Bulunamadı", { status: 404 });
+      return new Response(islerEkrani(env, env.ISLER_ANAHTAR), { headers: { "Content-Type": "text/html; charset=utf-8", ...BASLIK_YOK } });
+    }
     if (url.searchParams.has("sayac")) {
       if (url.searchParams.get("sayac") !== ANAHTAR) return new Response("Bulunamadı", { status: 404 });
       const html = EKRAN.replace("__U__", JSON.stringify("/s/veri")).replace("__K__", JSON.stringify(ANAHTAR));
@@ -360,10 +379,20 @@ export default {
     const res = await env.ASSETS.fetch(request);
     const tip = res.headers.get("content-type") || "";
     if (res.status !== 200 || tip.indexOf("text/html") < 0) return res;
+    const deneme = url.searchParams.get("deneme");
+    const cerez = request.headers.get("cookie") || "";
+    const panelAcik = !!env.ASISTAN_ANAHTAR && deneme !== "0" && (PANEL_HERKES || deneme === "1" || /(^|;\s*)tt_deneme=1/.test(cerez));
     const ph = PH_ANAHTAR && /^phc_[A-Za-z0-9]{20,80}$/.test(PH_ANAHTAR) ? PH_KOD.replace("__PH__", PH_ANAHTAR) : "";
-    return new HTMLRewriter()
-      .on("body", { element(e) { e.append(WA_SAAT + IZCI + ph, { html: true }); } })
+    const cikti = new HTMLRewriter()
+      .on("body", { element(e) { e.append(WA_SAAT + IZCI + ph + (panelAcik ? PANEL : ""), { html: true }); } })
       .on("footer", { element(e) { if (ph) e.append(' · <a href="/gizlilik/" style="color:#b8bcc5">Gizlilik</a>', { html: true }); } })
       .transform(res);
+    if (deneme === "1" || deneme === "0") {
+      const h = new Headers(cikti.headers);
+      h.append("Set-Cookie", "tt_deneme=" + (deneme === "1" ? "1; Max-Age=2592000" : "0; Max-Age=0") + "; Path=/; Secure; SameSite=Lax");
+      h.set("Cache-Control", "no-store");
+      return new Response(cikti.body, { status: cikti.status, headers: h });
+    }
+    return cikti;
   },
 };

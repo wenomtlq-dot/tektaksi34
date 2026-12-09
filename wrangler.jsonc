@@ -9,7 +9,7 @@
     "run_worker_first": true
   },
   "durable_objects": {
-    "bindings": [{ "name": "SAYAC", "class_name": "Sayac" }]
+    "bindings": [{ "name": "SAYAC", "class_name": "Sayac" }, { "name": "MASA", "class_name": "Masa" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sayac"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sayac"] }, { "tag": "v2", "new_sqlite_classes": ["Masa"] }]
 }
