@@ -129,7 +129,7 @@ const ARACLAR = [
         fiyat: { type: "integer", description: "Müşteriye söylenen ve kabul edilen fiyat (TL)" },
         ad: { type: "string", description: "Müşteri kendisi söylediyse adı; yoksa boş" },
         telefon: { type: "string" },
-        not: { type: "string" },
+        not: { type: "string", description: "Sadece müşterinin söylediği not (bagaj, uçuş no, bebek koltuğu). Fiyat/trafik gibi iç bilgi yazma; yoksa boş bırak." },
       },
       required: ["nereden", "nereye", "zaman", "arac", "fiyat", "telefon"],
     },
