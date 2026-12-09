@@ -1,5 +1,5 @@
 FİYAT LİSTESİ (İstanbul ve şehir dışı) - 09.12.2026
-Hesap (09.12.2026): grup ilanlarından (17.308 ilan, 9.11 - 9.12.2026). Vito/minibüs olduğu yazılmamış uç ilanlar ayıklandı: güzergâhın ortadaki fiyatının 1,6 katından, ya da aynı güzergâhta aynı saat dilimindeki fiyatın 1,35 katından pahalı ilanlar sayılmaz (yazılı Vito, minibüs, doblo, gidiş-dönüş, uğramalı, beklemeli ilanlar zaten sayılmaz).
+Hesap (09.12.2026): grup ilanlarından (17.308 ilan, 9.11 - 9.12.2026). Vito/minibüs olduğu yazılmamış uç ilanlar ayıklandı (altında telefon numarası olan ilanlar da Vito sayılıp çıkarıldı): güzergâhın ortadaki fiyatının 1,6 katından, ya da aynı güzergâhta aynı saat dilimindeki fiyatın 1,35 katından pahalı ilanlar sayılmaz (yazılı Vito, minibüs, doblo, gidiş-dönüş, uğramalı, beklemeli ilanlar zaten sayılmaz).
 Güzergâhın TABAN fiyatı: ortadaki fiyatın %15 altı-üstü arasındaki ilanlarda en sık verilen fiyat (açıkça öndeyse; değilse bu ilanların ortalaması, hangisi düşükse). Müşteri fiyatı = taban + %15, 100 TL'ye yuvarlanır (en az taban + 100 TL). İlçe arası en az 5 ilan; azsa KM TARİFESİ kullanılır. Yeni veride 5 ilanı olmayan ilçe çiftlerinde 04.12 listesindeki fiyat kalır. Semtler: ilçe fiyatı yazılanlar yeni ilçe fiyatını aldı; kendi fiyatı olanlar ilçe fiyatındaki değişim oranında güncellendi. Şehir dışı bölümleri 04.12 listesindendir.
 Km tarifesiyle hesaplananlarda: Boğaz geçişi (Avrupa - Anadolu) +150 TL, merkez ilçelere (Fatih, Zeytinburnu, Beyoğlu, Şişli, Beşiktaş, Kağıthane, Kadıköy, Üsküdar) giden ya da oradan gelen her uç için +50 TL eklenir (bu km tarifesi sadece 90 km altındaki yollar içindir). Vito, minibüs, doblo / geniş araç, gidiş-dönüş, uğramalı ve beklemeli işler bu fiyata dahil değildir.
 Aşağıdaki fiyatlar NORMAL saat fiyatıdır. Gece (21:00-06:00) %10 düşüktür. Hafta sonu: 06:00-09:00 ve 16:00-21:00 %10 yüksektir.
@@ -285,7 +285,7 @@ Beykoz - Esenler 1100
 Beykoz - Esenyurt 1600
 Beykoz - Fatih 1100
 Beykoz - Gaziosmanpaşa 1000
-Beykoz - Gebze 1700
+Beykoz - Gebze 1600
 Beykoz - İstanbul Havalimanı 1500
 Beykoz - Kadıköy 800
 Beykoz - Kartal 900
@@ -662,7 +662,7 @@ Sabiha Gökçen - Sultanbeyli 700
 Sabiha Gökçen - Sultangazi 1600
 Sabiha Gökçen - Tuzla 800
 Sabiha Gökçen - Ümraniye 900
-Sabiha Gökçen - Üsküdar 1400
+Sabiha Gökçen - Üsküdar 1100
 Sabiha Gökçen - Zeytinburnu 1700
 Sancaktepe - Çekmeköy 600
 Sancaktepe - İstanbul Havalimanı 1700
@@ -822,7 +822,7 @@ Sabiha Gökçen - Aksaray 1700
 Sabiha Gökçen - Alemdağ 700
 Sabiha Gökçen - Alibeyköy 1300
 Sabiha Gökçen - Altınşehir 1400
-Sabiha Gökçen - Altunizade 1400
+Sabiha Gökçen - Altunizade 1100
 Sabiha Gökçen - Ataköy 1800
 Sabiha Gökçen - Aydınlı 700
 Sabiha Gökçen - Bahçeşehir 2400
@@ -857,7 +857,7 @@ Sabiha Gökçen - Gürpınar 2200
 Sabiha Gökçen - Güzeltepe 1300
 Sabiha Gökçen - Hadımköy 2300
 Sabiha Gökçen - Halkalı 1800
-Sabiha Gökçen - Harem 1400
+Sabiha Gökçen - Harem 1100
 Sabiha Gökçen - İçerenköy 900
 Sabiha Gökçen - İçmeler 700
 Sabiha Gökçen - İkitelli 1800
