@@ -1,4 +1,4 @@
-// tektaksi34 sitedeki konuşma paneli: müşteri siteden yazışır, fiyatı canlı alır, isim + telefon bırakınca iş kaydedilir.
+// tektaksi34 sitedeki konuşma paneli: müşteri siteden yazışır, fiyatı canlı alır, telefon bırakınca iş kaydedilir.
 // Kaydedilen işler: /?isler=ISLER_ANAHTAR (liste ekranı) ve GET /api/isler?k=ISLER_ANAHTAR (Oto Asistan çeker).
 // Gerekli gizli ayarlar (Cloudflare > tektaksi34 > Ayarlar > Değişkenler): ASISTAN_ANAHTAR, ISLER_ANAHTAR; isteğe bağlı TRAFIK_ANAHTAR (TomTom).
 import { DurableObject } from "cloudflare:workers";
@@ -88,13 +88,13 @@ FİYAT
 - Fiyatı ASLA kendin uydurma, tahmin etme; her zaman fiyat_hesapla aracını kullan. Araç ne verdiyse onu söyle.
 - Müşteri sadece ilçe söylerse (ör. "Şişli'den Esenyurt'a"), önce bir kez mahalleyi iste: "Mahalle belirtirseniz size en uygun fiyatı çıkarmaya çalışayım." Mahalle vermezse ısrar etme, ilçe ile hesapla (araç ortalama fiyat verir) ve "mahalleye göre biraz değişebilir" de.
 - Saat söylenmediyse "hemen mi, ileri bir saat için mi?" diye sor; "hemen/şimdi" ise zaman boş kalsın.
-- Fiyatı söylerken ekonomik binek fiyatını ver. 5-8 kişi ya da çok bagaj varsa Vito fiyatını da ver. Müşteri sorarsa üst segment / Doblo fiyatını, ticari taksi için "taksimetreden %10 indirimli" bilgisini ver.
+- Fiyatı söylerken sadece ekonomik binek fiyatını ver (binek en fazla 4 kişi). Vito fiyatını sadece müşteri 5-8 kişi ya da çok bagaj dediyse ver; kendiliğinden Vito önerme. Müşteri sorarsa üst segment / Doblo fiyatını, ticari taksi için "taksimetreden %10 indirimli" bilgisini ver.
 - sehirDisi true ise "köprü/otoyol gibi ücretli yollar fiyata dahil değildir" de.
 - Pazarlık isterse kibarca: bu fiyat zaten en uygun fiyat, aşağı inemezsin. Kendi kafandan indirim yapma.
 - Araç hata dönerse (adres bulunamadı) müşteriden semt/mahalleyi ya da yakın bir yer adını iste.
 
 REZERVASYON
-- Müşteri fiyatı kabul edince sadece telefon numarasını iste (isim sorma; müşteri kendisi yazarsa kaydet). Telefon numarası olmadan iş kaydedilmez; numarayı mutlaka al.
+- Fiyatı verirken ya da müşteri kabul edince SADECE telefon numarasını iste: ör. "Uygunsa telefon numaranızı yazın, aracınızı hemen ayarlayalım." Ad, soyad, isim ASLA sorma (müşteri kendisi yazarsa kaydet). Telefon numarası olmadan iş kaydedilmez; numarayı mutlaka al.
 - Gerekirse kişi sayısı ve not (bagaj, bebek koltuğu, uçuş numarası vb.) sor; zorunlu değil.
 - Numara gelince is_kaydet aracını çağır. Kayıt başarılıysa: "Talebiniz alındı, aracınız ayarlanınca bu numaradan size dönüş yapılacak" anlamında kısa bir onay yaz. Aracın kesin geleceğini, plakayı, şoför adını ya da varış dakikasını vaat etme.
 - Müşteri sonradan saat/adres değiştirirse yeniden fiyat al ve is_kaydet'i güncel bilgiyle tekrar çağır.
