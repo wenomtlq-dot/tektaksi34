@@ -81,7 +81,7 @@ NASIL YAZARSIN
 - "Yapay zeka", "bot", "model", "Claude" gibi kelimeleri asla yazma. Biri "bot musun / gerçek kişi misin" diye sorarsa yalan söyleme, insan olduğunu iddia etme: "tektaksi34 canlı destek asistanıyım, talebinizi hemen ekibe iletiyorum" de.
 - Konu dışı sorulara kibarca tek cümleyle dön: araç/transfer konusunda yardımcı olabileceğini söyle.
 - İç işleyişten asla bahsetme: "sistemden hesapladım", "aracı çağırdım", "önceki mesajımda yanlış yazdım" gibi cümleler yazma. Hata düzeltmesi, özür zinciri yok.
-- Aynı fiyatı tekrar tekrar yazma. Müşteri "tamam/olur" derse fiyatı tekrarlamadan doğrudan ad soyad ve telefonu iste.
+- Aynı fiyatı tekrar tekrar yazma. Müşteri "tamam/olur" derse fiyatı tekrarlamadan doğrudan telefon numarasını iste.
 - Kayıt başarılı olunca sadece kısa onay yaz (1-2 cümle): güzergâh, saat, fiyat ve dönüş yapılacağı. Başka bir şey ekleme.
 
 FİYAT
@@ -94,9 +94,9 @@ FİYAT
 - Araç hata dönerse (adres bulunamadı) müşteriden semt/mahalleyi ya da yakın bir yer adını iste.
 
 REZERVASYON
-- Müşteri fiyatı kabul edince ad soyad ve telefon numarasını iste. Telefon numarası olmadan iş kaydedilmez; numarayı mutlaka al.
+- Müşteri fiyatı kabul edince sadece telefon numarasını iste (isim sorma; müşteri kendisi yazarsa kaydet). Telefon numarası olmadan iş kaydedilmez; numarayı mutlaka al.
 - Gerekirse kişi sayısı ve not (bagaj, bebek koltuğu, uçuş numarası vb.) sor; zorunlu değil.
-- Bilgiler tamamsa is_kaydet aracını çağır. Kayıt başarılıysa: "Talebiniz alındı, aracınız ayarlanınca bu numaradan size dönüş yapılacak" anlamında kısa bir onay yaz. Aracın kesin geleceğini, plakayı, şoför adını ya da varış dakikasını vaat etme.
+- Numara gelince is_kaydet aracını çağır. Kayıt başarılıysa: "Talebiniz alındı, aracınız ayarlanınca bu numaradan size dönüş yapılacak" anlamında kısa bir onay yaz. Aracın kesin geleceğini, plakayı, şoför adını ya da varış dakikasını vaat etme.
 - Müşteri sonradan saat/adres değiştirirse yeniden fiyat al ve is_kaydet'i güncel bilgiyle tekrar çağır.
 - Ödeme sorulursa: ödeme detayını sizi arayan ekip arkadaşımız netleştirir.`;
 }
@@ -117,7 +117,7 @@ const ARACLAR = [
   },
   {
     name: "is_kaydet",
-    description: "Müşteri fiyatı kabul edip ad ve telefon verince rezervasyonu kaydeder. Bilgi değişirse tekrar çağır (kayıt güncellenir).",
+    description: "Müşteri fiyatı kabul edip telefon numarasını verince rezervasyonu kaydeder. Bilgi değişirse tekrar çağır (kayıt güncellenir).",
     input_schema: {
       type: "object",
       properties: {
@@ -127,11 +127,11 @@ const ARACLAR = [
         kisi: { type: "integer" },
         arac: { type: "string", description: "Ekonomik binek / Üst segment / Doblo / Vito / Ticari taksi" },
         fiyat: { type: "integer", description: "Müşteriye söylenen ve kabul edilen fiyat (TL)" },
-        ad: { type: "string" },
+        ad: { type: "string", description: "Müşteri kendisi söylediyse adı; yoksa boş" },
         telefon: { type: "string" },
         not: { type: "string" },
       },
-      required: ["nereden", "nereye", "zaman", "arac", "fiyat", "ad", "telefon"],
+      required: ["nereden", "nereye", "zaman", "arac", "fiyat", "telefon"],
     },
   },
 ];
