@@ -88,6 +88,7 @@ async function onbellekli(anahtar, sure, uret) {
 
 // Adres → nokta. Parçalar: {il, ilce, mahalle, adres}. Sadece ilçe varsa {tur:"ilce"} (orta fiyat kuralı)
 let sonIstek = 0;
+export const sonHata = {};
 async function nominatim(q) {
   const bekle = sonIstek + 1100 - Date.now();
   if (bekle > 0) await new Promise((r) => setTimeout(r, bekle));
@@ -97,7 +98,8 @@ async function nominatim(q) {
     try {
       const r = await fetch("https://nominatim.openstreetmap.org/search?" + p, { headers: { "User-Agent": "tektaksi34.com.tr fiyat hesaplama", "Referer": "https://tektaksi34.com.tr/" } });
       if (r.ok) { const d = await r.json(); return d && d[0] ? d[0] : null; }
-    } catch (e) {}
+      sonHata.adres = r.status + " " + (await r.text()).slice(0, 120);
+    } catch (e) { sonHata.adres = String(e).slice(0, 120); }
     await new Promise((r) => setTimeout(r, 1200));
   }
   return null;
@@ -161,11 +163,12 @@ export async function yol(a, b, zaman, env) {
   }
   const k = "osrm:" + a.map((x) => x.toFixed(3)).join(",") + ":" + b.map((x) => x.toFixed(3)).join(",");
   const r = await onbellekli(k, 30 * 86400, async () => {
-    const x = await fetch("https://router.project-osrm.org/route/v1/driving/" + a[1] + "," + a[0] + ";" + b[1] + "," + b[0] + "?overview=false");
-    if (!x.ok) return null;
+    const x = await fetch("https://router.project-osrm.org/route/v1/driving/" + a[1] + "," + a[0] + ";" + b[1] + "," + b[0] + "?overview=false", { headers: { "User-Agent": "tektaksi34.com.tr fiyat hesaplama" } });
+    if (!x.ok) { sonHata.osrm = x.status + " " + (await x.text()).slice(0, 120); return null; }
     const d = await x.json(), s = d && d.routes && d.routes[0];
+    if (!s) sonHata.osrm = "rota yok " + JSON.stringify(d).slice(0, 120);
     return s ? { km: s.distance / 1000, dk: s.duration / 60 } : null;
-  });
+  }).catch((e) => { sonHata.osrm = String(e).slice(0, 160); return null; });
   if (!r) return null;
   return { km: r.km, dk: r.dk * saatKatsayi(z), kaynak: "tahmin" };
 }
@@ -194,12 +197,12 @@ export async function fiyatHesapla(nereden, nereye, zaman, env) {
   let sonuc;
   if (!ortalama) {
     const y = await yol(A.n, B.n, zaman, env);
-    if (!y) return { hata: "yol_bulunamadi" };
+    if (!y) return { hata: "yol_bulunamadi", ayrinti: sonHata };
     sonuc = { ...hesapla(y.km, y.dk), kaynak: y.kaynak };
   } else {
     const [yak, uz] = ciftler(A, B);
     const [y1, y2] = await Promise.all([yol(yak.a, yak.b, zaman, env), yol(uz.a, uz.b, zaman, env)]);
-    if (!y1 || !y2) return { hata: "yol_bulunamadi" };
+    if (!y1 || !y2) return { hata: "yol_bulunamadi", ayrinti: sonHata };
     const h1 = hesapla(y1.km, y1.dk), h2 = hesapla(y2.km, y2.dk);
     sonuc = { km: Math.round((h1.km + h2.km) * 5) / 10, dk: Math.round((h1.dk + h2.dk) / 2), toplam: (h1.toplam + h2.toplam) / 2,
       enYakin: yuz(h1.toplam), enUc: yuz(h2.toplam), kaynak: y1.kaynak };
