@@ -658,17 +658,32 @@ JS = r"""(function () {
   function uzun(p, km, y) { var pay = Math.max(0, Math.min(1, (150 - km) / 100)); return Math.round(p * (1 + (y > 0 ? 0.2 : y === 0 ? 0.1 : 0) * pay) / 100 + 1e-9) * 100; }
   function bantAd(y) { return y > 0 ? "yoğun saat" : y < 0 ? "en uygun saat" : "normal saat"; }
 
+  /* Fiyatlar sunucudan (Canlı Destek ile aynı hesap: km tablosu + o saatteki trafik; mahalle yoksa ilçenin en yakın/en uç ortalaması) */
+  var SUNUCU = {};
+  function sunucuYukle() {
+    var c = [], g = {};
+    document.querySelectorAll("[data-a][data-b]").forEach(function (el) { var k = el.getAttribute("data-a") + "|" + el.getAttribute("data-b"); if (!g[k]) { g[k] = 1; c.push([el.getAttribute("data-a"), el.getAttribute("data-b")]); } });
+    if (!c.length || !window.fetch) return;
+    fetch("/api/fiyat-tablo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ c: c }) })
+      .then(function (r) { return r.json(); }).then(function (x) { SUNUCU = (x && x.f) || {}; ciz(true); }).catch(function () {});
+  }
+  setTimeout(sunucuYukle, 50);
+  setInterval(sunucuYukle, 15 * 60 * 1000);
   function ciz(yeni) {
     var f = bant(), y = f ? f.y : 0;
     document.querySelectorAll(".bantYazi").forEach(function (el) { el.textContent = "şu an " + bantAd(y) + (y ? " (" + (y > 0 ? "+" : "−") + "%" + Math.abs(y) + ")" : ""); });
     document.querySelectorAll("[data-p]").forEach(function (el) {
       if (el.id === "ornek" || !el.getAttribute("data-p")) return;
-      var u = +el.getAttribute("data-u") || 0, p = u ? uzun(+el.getAttribute("data-p"), u, y) : fiyat(+el.getAttribute("data-p"), y, yonEk(el.getAttribute("data-a"), el.getAttribute("data-b"))), hedef = el.querySelector("b") || el, yazi = tl(p);
+      var sk = SUNUCU[el.getAttribute("data-a") + "|" + el.getAttribute("data-b")];
+      var u = +el.getAttribute("data-u") || 0, p = sk ? sk.binek : u ? uzun(+el.getAttribute("data-p"), u, y) : fiyat(+el.getAttribute("data-p"), y, yonEk(el.getAttribute("data-a"), el.getAttribute("data-b"))), hedef = el.querySelector("b") || el, yazi = tl(p);
       if (hedef.textContent !== yazi) { hedef.textContent = yazi; if (yeni) { hedef.classList.remove("yeni"); void hedef.offsetWidth; hedef.classList.add("yeni"); } }
       if (el.tagName === "A" && el.classList.contains("satir")) el.href = wa(hizli(el.getAttribute("data-ad"), gorunen(el.getAttribute("data-b")), p));
     });
     var o = $("ornek");
-    if (o && o.getAttribute("data-p")) {
+    var ok = o && SUNUCU[o.getAttribute("data-a") + "|" + o.getAttribute("data-b")];
+    if (ok) {
+      o.innerHTML = "Örnek: " + esc(o.getAttribute("data-ad")) + " → " + esc(gorunen(o.getAttribute("data-b"))) + " şu an <b>" + tl(ok.binek) + "</b> (yaklaşık " + Math.round(ok.km) + " km, o saatteki trafikle ~" + ok.dk + " dk). Mahalleyi yazarsanız fiyat netleşir.";
+    } else if (o && o.getAttribute("data-p")) {
       var b = +o.getAttribute("data-p"), ys = SAAT.map(function (x) { return x.y; }), en = Math.min.apply(null, ys), ec = Math.max.apply(null, ys);
       var oa = o.getAttribute("data-a"), ob = o.getAttribute("data-b"), yk = Math.max(yonEkSaat(oa, ob, 7, false), yonEkSaat(oa, ob, 17, false), ec);
       o.innerHTML = "Örnek: " + esc(o.getAttribute("data-ad")) + " → " + esc(gorunen(ob)) +

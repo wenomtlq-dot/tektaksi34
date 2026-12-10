@@ -2,6 +2,11 @@
 // Mahalle/adres yoksa (sadece ilçe): iki ilçenin en yakın ve en uç noktası ayrı hesaplanır, ortası verilir.
 // Yol süresi: TRAFIK_ANAHTAR (TomTom) varsa canlı/planlı trafik; yoksa harita süresi × saat katsayısı.
 import ILCE from "./ilce_nokta.json";
+import MESAFE from "./mesafe.json"; // "A|B": [km_yakın, dk_yakın, km_uç, dk_uç] (trafiksiz)
+
+// Tek noktalı bilinen yerler (tabloda var)
+export const YER = { "İstanbul Havalimanı": [41.2620, 28.7420], "Sabiha Gökçen": [40.9050, 29.3170], "Taksim": [41.0369, 28.9850], "Sultanahmet": [41.0054, 28.9768],
+  "Esenler Otogarı": [41.0410, 28.8950], "Bostancı": [40.9640, 29.0930], "Tekirdağ": [40.9780, 27.5110], "Sakarya": [40.7731, 30.3948] };
 
 /* ---------- km tablosu ---------- */
 const TABLO = [[0, 400], [10, 400], [12, 500], [15, 600], [17, 700], [20, 800], [25, 900], [30, 1000], [35, 1100], [40, 1200], [45, 1300], [50, 1400],
@@ -53,6 +58,11 @@ const kucuk = (s) => String(s || "").toLocaleLowerCase("tr-TR").replace(/\s+/g, 
 const sade = (s) => kucuk(s).replace(/[ıi̇]/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 const ILCE_ADI = {};
 for (const k of Object.keys(ILCE)) ILCE_ADI[sade(k)] = k;
+const YER_ADI = {};
+for (const k of Object.keys(YER)) YER_ADI[sade(k)] = k;
+Object.assign(YER_ADI, { "ist": "İstanbul Havalimanı", "istanbul havalimani": "İstanbul Havalimanı", "yeni havalimani": "İstanbul Havalimanı", "istanbul airport": "İstanbul Havalimanı", "havalimani": "İstanbul Havalimanı",
+  "saw": "Sabiha Gökçen", "sabiha": "Sabiha Gökçen", "sabiha gokcen havalimani": "Sabiha Gökçen", "sabiha gokcen havalimani saw": "Sabiha Gökçen", "esenler otogari": "Esenler Otogarı", "otogar": "Esenler Otogarı", "taksim meydani": "Taksim" });
+export function bilinenYer(metin) { return YER_ADI[sade(metin).replace(/\b(istanbul)\b$/, "").trim()] || YER_ADI[sade(metin)] || null; }
 ILCE_ADI["eyup"] = "Eyüpsultan"; ILCE_ADI["eyup sultan"] = "Eyüpsultan"; ILCE_ADI["izmit"] = "İzmit"; ILCE_ADI["kocaeli"] = "İzmit";
 
 // Metin sadece bir ilçe adıysa (ör. "Esenyurt", "esenyurt ilçesi", "Şişli istanbul") ilçeyi döndürür
@@ -107,7 +117,7 @@ async function nominatim(q) {
 
 export function parcaMetin(x) {
   if (typeof x === "string") return { il: "", ilce: "", mahalle: "", adres: x };
-  return { il: String(x.il || "").trim(), ilce: String(x.ilce || "").trim(), mahalle: String(x.mahalle || "").trim(), adres: String(x.adres || "").trim() };
+  return { il: String(x.il || "").trim(), ilce: String(x.ilce || "").trim(), mahalle: String(x.mahalle || "").trim(), adres: String(x.adres || "").trim(), lat: x.lat, lon: x.lon };
 }
 
 export async function adresBul(girdi) {
@@ -115,6 +125,17 @@ export async function adresBul(girdi) {
   const istanbul = !g.il || /istanbul/.test(sade(g.il));
   let ilce = sadeceIlce(g.ilce) || (!g.mahalle && !g.adres ? sadeceIlce(g.il) : null);
   if (!g.ilce && !g.mahalle && g.adres) { const t = sadeceIlce(g.adres); if (t) { ilce = t; g.adres = ""; } }
+  if (!g.ilce && !g.mahalle && g.adres) { const y = bilinenYer(g.adres); if (y) return { tur: "yer", yer: y, n: YER[y], ad: y, ilce: "", il: "İstanbul" }; }
+  if (!g.adres && !g.ilce && g.mahalle) { const y = bilinenYer(g.mahalle); if (y) return { tur: "yer", yer: y, n: YER[y], ad: y, ilce: "", il: "İstanbul" }; }
+  if (ilce && !g.mahalle && !g.adres) return { tur: "ilce", ilce, ad: ilce };
+  if (g.lat && g.lon && isFinite(+g.lat) && isFinite(+g.lon)) return { tur: "nokta", n: [+g.lat, +g.lon], ad: (g.adres || g.mahalle || "Konum").replace(/^📍\s*/, ""), ilce: ilce || "", il: istanbul ? "İstanbul" : g.il };
+  // serbest yazıda ilçe adı geçiyorsa ayır: "Kadıköy, Moda Cd. No:5" → ilçe Kadıköy, adres "Moda Cd. No:5"
+  if (!ilce && g.adres) {
+    const parca = g.adres.split(/[,/]+/).map((x) => x.trim()).filter(Boolean);
+    for (let i = 0; i < parca.length && !ilce; i++) { const t = sadeceIlce(parca[i]); if (t) { ilce = t; parca.splice(i, 1); } }
+    if (!ilce) { const kel = g.adres.split(/\s+/); for (let i = 0; i < kel.length && !ilce; i++) { const t = sadeceIlce(kel[i]) || (kel[i + 1] ? sadeceIlce(kel[i] + " " + kel[i + 1]) : null); if (t) ilce = t; } }
+    else g.adres = parca.join(", ");
+  }
   if (ilce && !g.mahalle && !g.adres) return { tur: "ilce", ilce, ad: ilce };
   const il = istanbul ? (ilce && ILCE[ilce] && DIS_IL.has(ilce) ? "" : "İstanbul") : g.il;
   const ilceYazi = ilce || g.ilce;
@@ -175,6 +196,17 @@ export async function yol(a, b, zaman, env) {
 
 // Uç noktalar: ilçe için sınıra yakın noktalar, tek nokta için kendisi
 const noktalar = (y) => (y.tur === "ilce" ? ILCE[y.ilce].u : [y.n]);
+const tabloAdi = (y) => (y.tur === "ilce" ? y.ilce : y.tur === "yer" ? y.yer : null);
+
+// Bilinen iki yer arası (ilçe/havalimanı/Taksim…) trafiksiz tablo + saat katsayısı
+export function tablodan(a, b, zaman) {
+  const t = MESAFE[a + "|" + b];
+  if (!t) return null;
+  const k = saatKatsayi(zaman || new Date());
+  const h1 = hesapla(t[0], t[1] * k), h2 = hesapla(t[2], t[3] * k);
+  const tek = t[0] === t[2] && t[1] === t[3];
+  return { km: Math.round((h1.km + h2.km) * 5) / 10, dk: Math.round((h1.dk + h2.dk) / 2), toplam: (h1.toplam + h2.toplam) / 2, enYakin: tek ? undefined : yuz(h1.toplam), enUc: tek ? undefined : yuz(h2.toplam), kaynak: "tahmin" };
+}
 
 function ciftler(A, B) {
   const pa = noktalar(A), pb = noktalar(B);
@@ -195,7 +227,9 @@ export async function fiyatHesapla(nereden, nereye, zaman, env) {
   if (!B) return { hata: "nereye_bulunamadi", nereye };
   const ortalama = A.tur === "ilce" || B.tur === "ilce";
   let sonuc;
-  if (!ortalama) {
+  const ta = tabloAdi(A), tb = tabloAdi(B);
+  if (ta && tb && ta !== tb && !(env && env.TRAFIK_ANAHTAR)) sonuc = tablodan(ta, tb, zaman);
+  if (sonuc) {} else if (!ortalama) {
     const y = await yol(A.n, B.n, zaman, env);
     if (!y) return { hata: "yol_bulunamadi", ayrinti: sonHata };
     sonuc = { ...hesapla(y.km, y.dk), kaynak: y.kaynak };
@@ -207,10 +241,22 @@ export async function fiyatHesapla(nereden, nereye, zaman, env) {
     sonuc = { km: Math.round((h1.km + h2.km) * 5) / 10, dk: Math.round((h1.dk + h2.dk) / 2), toplam: (h1.toplam + h2.toplam) / 2,
       enYakin: yuz(h1.toplam), enUc: yuz(h2.toplam), kaynak: y1.kaynak };
   }
-  const disIl = [A, B].some((x) => DIS_IL.has(x.ilce) || (x.tur === "nokta" && x.il && !/stanbul/i.test(x.il)));
+  const disIl = [A, B].some((x) => DIS_IL.has(x.ilce) || x.yer === "Tekirdağ" || x.yer === "Sakarya" || (x.tur === "nokta" && x.il && !/stanbul/i.test(x.il)));
   return {
     nereden: A.ad, nereye: B.ad, yaklasik: !!(A.yaklasik || B.yaklasik), mod: ortalama ? "ortalama (mahalle belirtilmedi)" : "net adres",
     km: sonuc.km, dakika: sonuc.dk, fiyatlar: araclar(sonuc.toplam), ticari: "taksimetreden %10 indirimli",
     enYakin: sonuc.enYakin, enUc: sonuc.enUc, sehirDisi: disIl, trafik: sonuc.kaynak === "trafik" ? "canlı" : "saat tahmini",
   };
+}
+
+// Site sayfaları için toplu fiyat (sadece bilinen yer çiftleri, ağ isteği yok)
+export function tabloFiyatlari(ciftler, zaman) {
+  const z = zaman || new Date(), out = {};
+  for (const [a0, b0] of ciftler.slice(0, 400)) {
+    const a = sadeceIlce(a0) || bilinenYer(a0), b = sadeceIlce(b0) || bilinenYer(b0);
+    if (!a || !b || a === b) continue;
+    const r = tablodan(a, b, z);
+    if (r) out[a0 + "|" + b0] = { ...araclar(r.toplam), km: r.km, dk: r.dk };
+  }
+  return out;
 }

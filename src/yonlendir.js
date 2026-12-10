@@ -6,8 +6,8 @@
 // Sayaç ekranı: /?sayac=ANAHTAR   Google Ads verisi: POST /s/ads (TT Sayaç komut dosyası)
 import { DurableObject } from "cloudflare:workers";
 import EKRAN from "./sayac-ekran.html";
-import { Masa, sohbet, islerApi, islerEkrani, PANEL } from "./asistan.js";
-import { fiyatHesapla } from "./fiyat.js";
+import { Masa, sohbet, islerApi, islerEkrani, PANEL, masaAl } from "./asistan.js";
+import { fiyatHesapla, tabloFiyatlari } from "./fiyat.js";
 export { Masa };
 // Konuşma paneli herkese açık mı? false iken sadece ?deneme=1 ile açılan tarayıcıda görünür.
 const PANEL_HERKES = true;
@@ -349,6 +349,21 @@ export default {
     }
     if (url.pathname === "/api/sohbet" && request.method === "POST") return sohbet(request, env, ctx);
     if (url.pathname === "/api/isler" || url.pathname === "/api/sohbetler") return islerApi(request, env, url);
+    if (url.pathname === "/api/fiyat-tablo" && request.method === "POST") {
+      let d = null; try { d = await request.json(); } catch (e) {}
+      const c = Array.isArray(d && d.c) ? d.c.filter((x) => Array.isArray(x) && x.length === 2).map((x) => [String(x[0]).slice(0, 60), String(x[1]).slice(0, 60)]) : [];
+      return json({ f: tabloFiyatlari(c, new Date()) });
+    }
+    if (url.pathname === "/api/fiyat-site") {
+      const ip = request.headers.get("cf-connecting-ip") || "?";
+      if (!(await masaAl(env).sinir("fs:" + ip, 3600e3, 300))) return json({ hata: "cok_istek" }, 429);
+      const q = url.searchParams, nk = (v) => { const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(v || ""); return m ? { lat: m[1], lon: m[2] } : {}; };
+      const A = { adres: (q.get("a") || "").slice(0, 160), ...nk(q.get("al")) }, B = { adres: (q.get("b") || "").slice(0, 160), ...nk(q.get("bl")) };
+      const zs = q.get("zaman");
+      let z = zs && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(zs) ? new Date(zs.slice(0, 16) + ":00+03:00") : new Date();
+      if (isNaN(z.getTime()) || z.getTime() < Date.now()) z = new Date();
+      try { return json(await fiyatHesapla(A, B, z, env)); } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
+    }
     if (url.pathname === "/api/fiyat") {
       const fk = url.searchParams.get("k");
       if (!((env.ISLER_ANAHTAR && fk === env.ISLER_ANAHTAR) || fk === ANAHTAR)) return json({ hata: "yetki" }, 403);

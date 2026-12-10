@@ -34,6 +34,13 @@ export class Masa extends DurableObject {
     if (!say("gun:" + gun, 2 * 86400e3, SINIR.gun)) return "gun";
     return "";
   }
+  async sinir(k, sure, ust) {
+    const simdi = Date.now(), r = this.sql.exec("SELECT adet, bitis FROM sayim WHERE anahtar = ?", k).toArray()[0];
+    if (!r || r.bitis < simdi) { this.sql.exec("INSERT OR REPLACE INTO sayim VALUES (?, 1, ?)", k, simdi + sure); return true; }
+    if (r.adet >= ust) return false;
+    this.sql.exec("UPDATE sayim SET adet = adet + 1 WHERE anahtar = ?", k);
+    return true;
+  }
   async sohbetYaz(oturum, ip, kaynak, mesajlar) {
     this.sql.exec(`INSERT INTO sohbet (oturum, zaman, ip, kaynak, mesajlar, adet) VALUES (?, ?, ?, ?, ?, 1)
       ON CONFLICT(oturum) DO UPDATE SET zaman = excluded.zaman, mesajlar = excluded.mesajlar, adet = adet + 1`, oturum, Date.now(), ip, kaynak, JSON.stringify(mesajlar).slice(0, 60000));
@@ -248,6 +255,7 @@ export async function sohbet(request, env, ctx) {
 }
 
 /* ---------------- iş listesi (Tolga + Oto Asistan) ---------------- */
+export const masaAl = (env) => masa(env);
 export async function islerApi(request, env, url) {
   const k = url.searchParams.get("k") || "";
   if (!env.ISLER_ANAHTAR || k !== env.ISLER_ANAHTAR) return json({ hata: "yetki" }, 403);

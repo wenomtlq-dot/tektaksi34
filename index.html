@@ -887,20 +887,26 @@ function listeYukle(metin) {
 
 // --- populer guzergah tablosu ---
 function tabloYaz() {
-  var t = $("tablo"), say = 0;
-  t.innerHTML = "";
-  POPULER.forEach(function (p) {
-    var r = fiyatBul(p[0], p[1]);
-    if (!r) return;
-    var d = document.createElement("div");
-    d.innerHTML = "<span></span><b></b>";
-    d.firstChild.innerHTML = "<em></em><i>→</i><em></em>";
-    d.firstChild.children[0].textContent = p[0]; d.firstChild.children[2].textContent = p[1];
-    d.firstChild.children[0].style.fontStyle = d.firstChild.children[2].style.fontStyle = "normal";
-    d.lastChild.textContent = tl(saatli(r[2], r));
-    t.appendChild(d); say++;
-  });
-  if (!say) t.innerHTML = "<div class='bos'>Fiyat için yukarıdan nereden-nereye yazın.</div>";
+  var t = $("tablo");
+  if (tabloYaz.yuklendi) return;
+  tabloYaz.yuklendi = true;
+  fetch("/api/fiyat-tablo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ c: POPULER }) })
+    .then(function (r) { return r.json(); }).then(function (x) {
+      var f = (x && x.f) || {}, say = 0;
+      t.innerHTML = "";
+      POPULER.forEach(function (p) {
+        var r = f[p[0] + "|" + p[1]];
+        if (!r) return;
+        var d = document.createElement("div");
+        d.innerHTML = "<span></span><b></b>";
+        d.firstChild.innerHTML = "<em></em><i>→</i><em></em>";
+        d.firstChild.children[0].textContent = p[0]; d.firstChild.children[2].textContent = p[1];
+        d.firstChild.children[0].style.fontStyle = d.firstChild.children[2].style.fontStyle = "normal";
+        d.lastChild.textContent = tl(r.binek);
+        t.appendChild(d); say++;
+      });
+      if (!say) t.innerHTML = "<div class='bos'>Fiyat için yukarıdan nereden-nereye yazın.</div>";
+    }).catch(function () { tabloYaz.yuklendi = false; });
 }
 
 // --- yazim hatasi toleransi (1-2 harf yanlis olsa da bulur) ---
@@ -1260,30 +1266,13 @@ function guncelle(on) {
     return;
   }
   if (a.length < 2 || b.length < 2) { kutu.hidden = true; return; }
-  var r = rota(on);
   kutu.hidden = false;
-  if (uzunAday(r)) {
-    var tu = tahminEt(on);
-    if (tu.durum === "bekle") {
-      kutu.className = "fiyat bekle";
-      kutu.textContent = "⏳ Yol mesafesi ölçülüyor, fiyat hesaplanıyor…";
-      return;
-    }
-    r = uzunCevir(r, tu);
-  }
-  // listede yoksa mesafeden hesapla (en az 3 harf yazilmissa ya da secilmisse)
-  if (!r && (kutuHazir(on, "nereden") || norm(a).length >= 3) && (kutuHazir(on, "nereye") || norm(b).length >= 3)) {
-    var t = tahminEt(on);
-    if (t.durum === "bekle") {
-      kutu.className = "fiyat bekle";
-      kutu.textContent = "⏳ Yol mesafesi ölçülüyor, fiyat hesaplanıyor…";
-      return;
-    }
-    if (t.durum === "tamam") r = t.r;
-  }
-  if (!r) {
+  var s = fiyatIste(on);
+  if (!s) { kutu.className = "fiyat bekle"; kutu.textContent = "⏳ Yol ve trafik hesaplanıyor…"; return; }
+  var d = s.d;
+  if (!d || d.hata || !d.fiyatlar) {
     kutu.className = "fiyat yok";
-    kutu.textContent = "💬 Bu güzergâhın fiyatı için WhatsApp'tan yazın, hemen dönüş yapalım.";
+    kutu.textContent = d && d.hata === "cok_istek" ? "💬 Fiyat için WhatsApp'tan yazın, hemen dönüş yapalım." : "💬 Bu adresi bulamadık. Semt/mahalle adını yazın ya da WhatsApp'tan yazın, hemen dönüş yapalım.";
     yazi.textContent = "WhatsApp'tan Fiyat Al";
     return;
   }
@@ -1291,26 +1280,50 @@ function guncelle(on) {
   if (on === "h" || arac) {
     kutu.innerHTML = "<small></small><b></b><small class='rota'></small>";
     kutu.firstChild.textContent = arac ? AD[arac] + " ücreti" : "Yolculuk ücreti";
-    kutu.querySelector("b").textContent = tl(arac ? aracFiyat(arac, r[2], r) : saatli(r[2], r));
-    if (on === "h") kutu.insertAdjacentHTML("beforeend", "<small class='ara'>Araç seçerseniz ücretler:</small>" + aracListesi(r, "Ekonomik Binek"));
+    kutu.querySelector("b").textContent = tl(sfFiyat(d, arac || "Ekonomik Binek"));
+    if (on === "h") kutu.insertAdjacentHTML("beforeend", "<small class='ara'>Araç seçerseniz ücretler:</small>" + sfListe(d, "Ekonomik Binek"));
   } else {
-    kutu.innerHTML = "<small>Araç seçin — ücretler</small>" + aracListesi(r) + "<small class='rota'></small>";
+    kutu.innerHTML = "<small>Araç seçin — ücretler</small>" + sfListe(d) + "<small class='rota'></small>";
   }
-  kutu.querySelector(".rota").textContent = r[4]
-    ? r[0] + " → " + r[1] + " · yaklaşık " + r[4] + " km, mesafeye göre" + saatYazi(r[2], r)
-    : r[0] + " ⇄ " + r[1] + saatYazi(r[2], r);
-  if (disMi(r)) {
-    var not = document.createElement("small");
-    not.className = "not"; not.textContent = UCRETLI_YOL;
-    kutu.appendChild(not);
-  }
-  var genis = BUYUK_ILCE.filter(function (x) { var n = norm(x); return norm(a) === n || norm(b) === n; });
-  if (genis.length && !KONUM[on]) {
-    var gn = document.createElement("small");
-    gn.className = "not"; gn.textContent = "📍 " + genis.join(" ve ") + " geniş bir ilçe. Bu fiyat ilçe ortasına göredir; mahalleyi de yazarsanız fiyat netleşir.";
+  kutu.querySelector(".rota").textContent = d.nereden + " → " + d.nereye + " · yaklaşık " + Math.round(d.km) + " km, ~" + d.dakika + " dk (o saatteki trafikle)";
+  if (d.sehirDisi) { var not = document.createElement("small"); not.className = "not"; not.textContent = UCRETLI_YOL; kutu.appendChild(not); }
+  if (/^ortalama/.test(d.mod || "")) {
+    var gn = document.createElement("small"); gn.className = "not";
+    gn.textContent = "📍 Mahalle yazılmadığı için ilçenin en yakın ve en uç noktasının ortalaması. Mahalleyi de yazarsanız size en uygun fiyatı çıkarırız.";
     kutu.appendChild(gn);
   }
 }
+// --- fiyat sunucudan (Canlı Destek ile aynı hesap) ---
+var SF = { h: null, a: null }, SF_Z = { h: 0, a: 0 };
+var SF_ANAH = { "Ekonomik Binek": "binek", "Üst Segment Sedan": "ust", "Geniş Araç (Doblo)": "doblo", "VIP Minibüs (Vito)": "vito" };
+function sfFiyat(d, arac) { return d.fiyatlar[SF_ANAH[arac] || "binek"]; }
+function sfListe(d, haric) {
+  return "<div class='liste'>" + [["🚗 Ekonomik binek", "Ekonomik Binek"], ["🚘 Üst segment", "Üst Segment Sedan"], ["🚙 Geniş araç (Doblo)", "Geniş Araç (Doblo)"], ["🚐 VIP minibüs (Vito)", "VIP Minibüs (Vito)"]]
+    .filter(function (x) { return x[1] !== haric; })
+    .map(function (x) { return "<div><span>" + x[0] + "</span><b>" + tl(sfFiyat(d, x[1])) + "</b></div>"; }).join("") +
+    "<div><span>🚕 Ticari taksi</span><b class='kucuk'>" + TICARI_YAZI + "</b></div></div>";
+}
+function sfZaman(on) { if (on !== "a" || !$("tarih") || !$("saat")) return ""; var t = $("tarih").value, s = $("saat").value; return t && s ? t + "T" + s : ""; }
+function sfSorgu(on) {
+  var a = $(on + "_nereden").value.trim(), b = $(on + "_nereye").value.trim(), al = "", bl = "", x;
+  if (KONUM[on]) al = KONUM[on];
+  else if (secimVar(on + "_nereden")) { x = SECIM[on + "_nereden"]; if (x.lat != null && !/^\s*$/.test(String(x.lat))) al = (+x.lat).toFixed(5) + "," + (+x.lon).toFixed(5); a = x.ad || a; }
+  if (secimVar(on + "_nereye")) { x = SECIM[on + "_nereye"]; if (x.lat != null && !/^\s*$/.test(String(x.lat))) bl = (+x.lat).toFixed(5) + "," + (+x.lon).toFixed(5); b = x.ad || b; }
+  var z = sfZaman(on);
+  return "a=" + encodeURIComponent(a) + "&b=" + encodeURIComponent(b) + (al ? "&al=" + al : "") + (bl ? "&bl=" + bl : "") + (z ? "&zaman=" + z : "");
+}
+function fiyatIste(on) {
+  var k = sfSorgu(on);
+  if (SF[on] && SF[on].k === k) return SF[on];
+  clearTimeout(SF_Z[on]);
+  SF_Z[on] = setTimeout(function () {
+    fetch("/api/fiyat-site?" + k).then(function (r) { return r.json(); })
+      .then(function (d) { SF[on] = { k: k, d: d }; if (sfSorgu(on) === k) guncelle(on); })
+      .catch(function () { SF[on] = { k: k, d: { hata: "ag" } }; if (sfSorgu(on) === k) guncelle(on); });
+  }, 650);
+  return null;
+}
+["tarih", "saat"].forEach(function (id) { if ($(id)) $(id).addEventListener("change", function () { guncelle("a"); }); });
 ["h", "a"].forEach(function (on) {
   $(on + "_nereden").addEventListener("input", function () { KONUM[on] = null; guncelle(on); });
   $(on + "_nereye").addEventListener("input", function () { guncelle(on); });
@@ -1355,14 +1368,15 @@ function yerSatirlari(on, m) {
 }
 function fiyatSatiri(on) {
   var a = $(on + "_nereden").value.trim(), b = $(on + "_nereye").value.trim();
-  var arac = on === "a" ? secilen("a_arac") : "", r = guzergah(on);
+  var arac = on === "a" ? secilen("a_arac") : "";
   if (arac === "Ticari") return "💰 *Fiyat:* " + TICARI_YAZI;
   if (arac && ARAC[arac] === null) return "💰 *Fiyat:* " + AD[arac] + " için teklif istiyorum";
-  if (r) {
-    var yer = " (" + r[0] + " – " + r[1] + (r[4] ? ", ~" + r[4] + " km, mesafeye göre" : "") + ")" + (disMi(r) ? "\nℹ️ _" + UCRETLI_YOL + "_" : "");
-    if (on === "h") return "💰 *Fiyat:* " + tl(saatli(r[2], r)) + yer;
-    if (arac) return "💰 *Fiyat:* " + tl(aracFiyat(arac, r[2], r)) + yer;
-    return "💰 *Fiyat:* Binek " + tl(aracFiyat("Ekonomik Binek", r[2], r)) + " · Üst segment/Doblo " + tl(aracFiyat("Üst Segment Sedan", r[2], r)) + " · VIP " + tl(aracFiyat("VIP Minibüs (Vito)", r[2], r)) + yer;
+  var s = SF[on], d = s && s.k === sfSorgu(on) ? s.d : null;
+  if (d && d.fiyatlar) {
+    var yer = " (" + d.nereden + " – " + d.nereye + ", ~" + Math.round(d.km) + " km)" + (d.sehirDisi ? "\nℹ️ _" + UCRETLI_YOL + "_" : "");
+    if (on === "h") return "💰 *Fiyat:* " + tl(sfFiyat(d, "Ekonomik Binek")) + yer;
+    if (arac) return "💰 *Fiyat:* " + tl(sfFiyat(d, arac)) + yer;
+    return "💰 *Fiyat:* Binek " + tl(d.fiyatlar.binek) + " · Üst segment/Doblo " + tl(d.fiyatlar.ust) + " · VIP " + tl(d.fiyatlar.vito) + yer;
   }
   return a && b ? "💰 *Fiyat:* Fiyat bilgisi istiyorum" : "";
 }
