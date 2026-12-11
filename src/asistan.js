@@ -248,7 +248,7 @@ export async function sohbet(request, env, ctx) {
   } catch (e) {
     return json({ cevap: "Bağlantıda kısa bir sorun oldu. İsterseniz WhatsApp'tan hemen yazışalım 👇", wa: true });
   }
-  if (!cevap) cevap = "Bir saniye, talebinizi aldım. Nereden nereye gideceğinizi tekrar yazar mısınız?";
+  if (!cevap) cevap = kayit ? "Tamam, not aldım. Aracınız ayarlanınca size hemen dönüş yapılacak." : "Tamam, not aldım. Başka eklemek istediğiniz bir şey var mı?";
   cevap = cevap.replace(/yapay zek[aâ]|claude|anthropic/gi, "asistan");
   ctx.waitUntil(masa(env).sohbetYaz(oturum, ip, kaynak, [...mesajlar.map((m) => ({ r: m.role === "user" ? "m" : "a", t: typeof m.content === "string" ? m.content : "" })), { r: "a", t: cevap }]).catch(() => {}));
   return json({ cevap, kayit, fiyat });
