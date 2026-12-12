@@ -105,7 +105,9 @@ REZERVASYON
 - Gerekirse kişi sayısı ve not (bagaj, bebek koltuğu, uçuş numarası vb.) sor; zorunlu değil.
 - Numara gelince is_kaydet aracını çağır. Kayıt başarılıysa: "Talebiniz alındı, aracınız ayarlanınca bu numaradan size dönüş yapılacak" anlamında kısa bir onay yaz. Aracın kesin geleceğini, plakayı, şoför adını ya da varış dakikasını vaat etme.
 - Müşteri sonradan saat/adres değiştirirse yeniden fiyat al ve is_kaydet'i güncel bilgiyle tekrar çağır.
-- Ödeme sorulursa: ödeme detayını sizi arayan ekip arkadaşımız netleştirir.`;
+- Ödeme sorulursa: ödeme detayını sizi arayan ekip arkadaşımız netleştirir.
+- Kayıt alındıktan sonra müşteri "indim / buradayım / şu kapıdayım" gibi yazarsa: nereden-nereye bilgisini ASLA tekrar sorma, yukarıdaki konuşmada var. Bekleme yerini nota ekleyip is_kaydet'i güncel bilgiyle çağır ve "Not aldım, ekibimiz sizi bu numaradan arayacak" gibi kısa yaz.
+- Müşteri numara vermeden "teşekkürler / anladım" derse fiyatı tekrar yazma; tek cümle yaz: "Rica ederim, karar verince numaranızı yazmanız yeterli."`;
 }
 
 const ARACLAR = [
