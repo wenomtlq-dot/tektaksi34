@@ -16,7 +16,18 @@ export class Masa extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS is_kayit (id INTEGER PRIMARY KEY AUTOINCREMENT, zaman INTEGER, oturum TEXT, veri TEXT, durum TEXT DEFAULT 'yeni');
       CREATE TABLE IF NOT EXISTS sohbet (oturum TEXT PRIMARY KEY, zaman INTEGER, ip TEXT, kaynak TEXT, mesajlar TEXT, adet INTEGER DEFAULT 0, is_id INTEGER);
-      CREATE TABLE IF NOT EXISTS sayim (anahtar TEXT PRIMARY KEY, adet INTEGER, bitis INTEGER);`);
+      CREATE TABLE IF NOT EXISTS sayim (anahtar TEXT PRIMARY KEY, adet INTEGER, bitis INTEGER);
+      CREATE TABLE IF NOT EXISTS fiyat_sabit (anahtar TEXT PRIMARY KEY, zaman INTEGER, veri TEXT);`);
+  }
+  // Aynı oturumda aynı güzergâh + zaman için ilk söylenen fiyat 30 dk sabit kalır
+  async fiyatAl(anahtar) {
+    const r = this.sql.exec("SELECT veri FROM fiyat_sabit WHERE anahtar = ? AND zaman > ?", anahtar, Date.now() - 30 * 60e3).toArray()[0];
+    return r ? JSON.parse(r.veri) : null;
+  }
+  async fiyatYaz(anahtar, veri) {
+    this.sql.exec("INSERT OR IGNORE INTO fiyat_sabit (anahtar, zaman, veri) VALUES (?, ?, ?)", anahtar, Date.now(), JSON.stringify(veri));
+    this.sql.exec("DELETE FROM fiyat_sabit WHERE zaman < ?", Date.now() - 30 * 60e3);
+    return true;
   }
   // true = izin var
   async izin(ip, oturum) {
@@ -88,13 +99,18 @@ NASIL YAZARSIN
 - "Yapay zeka", "bot", "model", "Claude" gibi kelimeleri asla yazma. Biri "bot musun / gerçek kişi misin" diye sorarsa yalan söyleme, insan olduğunu iddia etme: "tektaksi34 canlı destek asistanıyım, talebinizi hemen ekibe iletiyorum" de.
 - Konu dışı sorulara kibarca tek cümleyle dön: araç/transfer konusunda yardımcı olabileceğini söyle.
 - İç işleyişten asla bahsetme: "sistemden hesapladım", "aracı çağırdım", "önceki mesajımda yanlış yazdım" gibi cümleler yazma. Hata düzeltmesi, özür zinciri yok.
-- Aynı fiyatı tekrar tekrar yazma. Müşteri "tamam/olur" derse fiyatı tekrarlamadan doğrudan telefon numarasını iste.
+- Aynı fiyatı tekrar tekrar yazma.
+- Müşterinin yazdığını yorumlama: "... bir telefon numarası gibi görünmüyor", "fiyatın doğru olduğunu teyit ettim", "kontrol ettim" gibi cümleleri ASLA yazma.
+- "tamam / tmm / olur / ok / peki" kabuldür: fiyatı tekrarlamadan tek cümleyle numarayı iste: "Telefon numaranızı yazar mısınız, aracınızı hemen ayarlayalım."
+- "sağ ol / sagol / sagoul / saol / eyvallah / teşekkürler / tşk / anladım" teşekkürdür (yazım bozuk olsa da): fiyatı tekrar yazma, numara isteme; sadece tek cümle: "Rica ederim, karar verince numaranızı yazmanız yeterli."
 - Kayıt başarılı olunca sadece kısa onay yaz (1-2 cümle): güzergâh, saat, fiyat ve dönüş yapılacağı. Başka bir şey ekleme.
 
 FİYAT
 - Fiyatı ASLA kendin uydurma, tahmin etme; her zaman fiyat_hesapla aracını kullan. Araç ne verdiyse onu söyle.
-- Müşteri sadece ilçe söylerse (ör. "Şişli'den Esenyurt'a"), önce bir kez mahalleyi iste: "Mahalle belirtirseniz size en uygun fiyatı çıkarmaya çalışayım." Mahalle vermezse ısrar etme, ilçe ile hesapla (araç ortalama fiyat verir) ve "mahalleye göre biraz değişebilir" de.
-- Saat söylenmediyse "hemen mi, ileri bir saat için mi?" diye sor; "hemen/şimdi" ise zaman boş kalsın.
+- ÖNCE FİYAT: Müşteri nereden ve nereye gideceğini yazdığı an (sadece ilçe adı olsa bile, ör. "Darıca Tuzla", "Bağcılar Silivri") hiçbir soru sormadan HEMEN fiyat_hesapla çağır ve fiyatı söyle. Saat yazmadıysa "hemen" kabul et (zaman boş kalsın). Fiyat vermeden önce mahalle, saat, kişi sayısı gibi hiçbir şey sorma.
+- Sadece ilçe yazdıysa araç ortalama fiyat verir: fiyatı söyle ve AYNI mesajın sonuna bir kez ekle: "Mahalle yazarsanız daha net fiyat çıkarırım." Mahalle ya da saat sorusunu konuşma boyunca en fazla BİR kez, o da fiyatla aynı mesajda sor; cevap gelmezse bir daha sorma, ısrar etme.
+- Müşteri sonradan mahalle, saat ya da araç değiştirirse yeniden hesapla. Bunun dışında aynı güzergâh için söylediğin fiyatı ASLA değiştirme ve fiyat_hesapla'yı aynı güzergâh için tekrar çağırma; ilk söylediğin fiyat geçerlidir.
+- Müşteri tek yer yazdıysa (ör. "Havalimanı transferi istiyorum", "Bağcılar") eksik olanı tek kısa soruyla sor: "Nereden nereye gideceksiniz?"
 - Fiyatı söylerken sadece ekonomik binek fiyatını ver (binek en fazla 4 kişi). Vito fiyatını sadece müşteri 5-8 kişi ya da çok bagaj dediyse ver; kendiliğinden Vito önerme. Müşteri sorarsa üst segment / Doblo fiyatını, ticari taksi için "taksimetreden %10 indirimli" bilgisini ver.
 - sehirDisi true ise "köprü/otoyol gibi ücretli yollar fiyata dahil değildir" de.
 - Pazarlık isterse kibarca: bu fiyat zaten en uygun fiyat, aşağı inemezsin. Kendi kafandan indirim yapma.
@@ -102,18 +118,19 @@ FİYAT
 
 REZERVASYON
 - Fiyatı verirken ya da müşteri kabul edince SADECE telefon numarasını iste: ör. "Uygunsa telefon numaranızı yazın, aracınızı hemen ayarlayalım." Ad, soyad, isim ASLA sorma (müşteri kendisi yazarsa kaydet). Telefon numarası olmadan iş kaydedilmez; numarayı mutlaka al.
+- Numara eksik ya da hatalıysa (ya da is_kaydet telefon_gecersiz dönerse) sadece şunu yaz: "Numara eksik görünüyor, 05 ile başlayan 11 haneli numaranızı yazar mısınız?" Fiyatı tekrar yazma, yeniden hesaplama.
 - Gerekirse kişi sayısı ve not (bagaj, bebek koltuğu, uçuş numarası vb.) sor; zorunlu değil.
 - Numara gelince is_kaydet aracını çağır. Kayıt başarılıysa: "Talebiniz alındı, aracınız ayarlanınca bu numaradan size dönüş yapılacak" anlamında kısa bir onay yaz. Aracın kesin geleceğini, plakayı, şoför adını ya da varış dakikasını vaat etme.
 - Müşteri sonradan saat/adres değiştirirse yeniden fiyat al ve is_kaydet'i güncel bilgiyle tekrar çağır.
 - Ödeme sorulursa: ödeme detayını sizi arayan ekip arkadaşımız netleştirir.
 - Kayıt alındıktan sonra müşteri "indim / buradayım / şu kapıdayım" gibi yazarsa: nereden-nereye bilgisini ASLA tekrar sorma, yukarıdaki konuşmada var. Bekleme yerini nota ekleyip is_kaydet'i güncel bilgiyle çağır ve "Not aldım, ekibimiz sizi bu numaradan arayacak" gibi kısa yaz.
-- Müşteri numara vermeden "teşekkürler / anladım" derse fiyatı tekrar yazma; tek cümle yaz: "Rica ederim, karar verince numaranızı yazmanız yeterli."`;
+- Müşteri numara vermeden teşekkür ederse (sağ ol, sagol, saol, eyvallah, teşekkürler, tşk, anladım) fiyatı tekrar yazma, numara isteme; tek cümle yaz: "Rica ederim, karar verince numaranızı yazmanız yeterli."`;
 }
 
 const ARACLAR = [
   {
     name: "fiyat_hesapla",
-    description: "İki yer arası fiyatı hesaplar (km + o saatteki trafik). Her fiyat sorusunda kullan. Mahalle/adres yoksa sadece ilçe gönder; araç iki ilçenin en yakın ve en uç noktalarının ortalamasını verir.",
+    description: "İki yer arası fiyatı hesaplar (km + o saatteki trafik). Nereden ve nereye belli olur olmaz soru sormadan kullan. Mahalle/adres yoksa sadece ilçe gönder; araç iki ilçenin en yakın ve en uç noktalarının ortalamasını verir. Aynı güzergâh ve saat için tekrar çağırma.",
     input_schema: {
       type: "object",
       properties: {
@@ -166,8 +183,18 @@ async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
       z = new Date(girdi.zaman.slice(0, 16) + ":00+03:00");
       if (isNaN(z.getTime())) z = null;
     }
+    const zk = z ? girdi.zaman.slice(0, 16) : "hemen";
+    const sade = (x) => String(x || "").toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
     try {
       const r = await fiyatHesapla(girdi.nereden || {}, girdi.nereye || {}, z || new Date(), env);
+      if (r && !r.hata && r.nereden && r.nereye && oturum) {
+        try {
+          const anahtar = [oturum, sade(r.nereden), sade(r.nereye), zk].join("|");
+          const eski = await masa(env).fiyatAl(anahtar);
+          if (eski && eski.fiyatlar) return eski;
+          ctx.waitUntil(masa(env).fiyatYaz(anahtar, r).catch(() => {}));
+        } catch (e) {}
+      }
       return r;
     } catch (e) { return { hata: "hesaplanamadi" }; }
   }
