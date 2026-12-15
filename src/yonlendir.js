@@ -48,12 +48,13 @@ var la=location.assign;try{location.assign=function(u){var t=tur(u);if(t)olay(t)
 }catch(e){}})();
 </script>`;
 
-/* "Ara" düğmeleri WhatsApp'a döner (İstanbul saati): hafta içi 05:30-17:00, hafta sonu 05:00-20:00. O saatlerde müşteriyle WhatsApp'tan yazışılır */
+/* "Ara" düğmeleri WhatsApp'a döner (İstanbul saati): hafta içi 05:30-17:00, hafta sonu 05:00-20:00. O saatlerde müşteriyle WhatsApp'tan yazışılır. Geçici: 15 Aralık gecesi 16 Aralık 05:30'a kadar her saat WhatsApp (zor) */
 const WA_SAAT = `<script id="tt-wa-saat">
 (function(){try{
 var d=new Date(Date.now()+3*3600e3),g=d.getUTCDay(),m=d.getUTCHours()*60+d.getUTCMinutes();
 var hs=(g===0||g===6);
-if(hs?(m<300||m>=1200):(m<330||m>=1020))return;
+var zor=Date.now()<Date.UTC(2026,11,16,2,30);
+if(!zor&&(hs?(m<300||m>=1200):(m<330||m>=1020)))return;
 var W='https://wa.me/905542048253?text='+encodeURIComponent('Merhaba, araç çağırmak istiyorum.');
 function cevir(){var a=document.querySelectorAll('a[href^="tel:"]');for(var i=0;i<a.length;i++){var e=a[i],t=(e.textContent||'').trim();
 e.setAttribute('href',W);e.setAttribute('target','_blank');e.setAttribute('rel','noopener');e.setAttribute('aria-label',"WhatsApp'tan yaz");
