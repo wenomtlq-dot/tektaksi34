@@ -220,16 +220,22 @@ function ciftler(A, B) {
 }
 
 
-/* ---------- Uç bölge (Karadeniz kıyısı): buradan alınan yolcu +%20, buraya giden +%10; İstanbul Havalimanı hariç ---------- */
+/* ---------- Uç bölge (Karadeniz kıyısı), iki kuşak; İstanbul Havalimanı hariç ----------
+   1. kuşak: kıyıya 0–5 km  → buradan alınan yolcu +%20, buraya bırakılan +%10
+   2. kuşak: kıyıya 5–10 km → buradan alınan yolcu +%10, buraya bırakılan +%5
+   Toplanmaz: alış ve bırakış oranlarından büyük olan uygulanır. */
 // Şoför bulunmayan uzak kıyı şeridi. Kıyı çizgisi (batı → doğu), [enlem, boylam]
 const UC_BOLGE_KIYI = [[41.480, 28.290] /* Yalıköy */, [41.430, 28.420] /* Ormanlı kıyısı */, [41.345, 28.685] /* Karaburun */, [41.280, 28.900] /* Ağaçlı kıyısı */,
   [41.253, 29.020] /* Kilyos/Kumköy */, [41.235, 29.110] /* Rumelifeneri */, [41.217, 29.155] /* Anadolufeneri */, [41.225, 29.215] /* Riva */,
   [41.170, 29.500] /* Sofular/Alacalı kıyısı */, [41.180, 29.610] /* Şile */, [41.140, 29.870] /* Ağva */];
-const UC_BOLGE_KM = 5;                     // kıyı çizgisine bu kadar km yakın noktalar bölgede
+const UC_BOLGE_KM = 5;                     // 1. kuşak: kıyı çizgisine bu kadar km yakın noktalar
+const UC_BOLGE2_KM = 10;                   // 2. kuşak: 1. kuşağın dışında, kıyıya bu kadar km yakın noktalar
 const UC_HAVALIMANI = [41.2620, 28.7420];  // İstanbul Havalimanı — bölge dışı
 const UC_HAVALIMANI_KM = 5;                // havalimanına bu kadar yakın noktalar bölge dışı
-const UC_ALIS_ORAN = 20;                   // yolcu bölgeden alınıyorsa %
-const UC_BIRAKIS_ORAN = 10;                // yolcu bölgeye bırakılıyorsa %
+const UC_ALIS_ORAN = 20;                   // 1. kuşak: yolcu buradan alınıyorsa %
+const UC_BIRAKIS_ORAN = 10;                // 1. kuşak: yolcu buraya bırakılıyorsa %
+const UC2_ALIS_ORAN = 10;                  // 2. kuşak: yolcu buradan alınıyorsa %
+const UC2_BIRAKIS_ORAN = 5;                // 2. kuşak: yolcu buraya bırakılıyorsa %
 
 function kiyiyaUzaklik(p) { // km, düz izdüşüm (eşdikdörtgen yaklaşım)
   const kx = 111.32 * Math.cos(p[0] * Math.PI / 180), ky = 110.574;
@@ -243,13 +249,17 @@ function kiyiyaUzaklik(p) { // km, düz izdüşüm (eşdikdörtgen yaklaşım)
   }
   return en;
 }
-export function ucBolgede(y) {
-  if (!y || y.tur === "ilce" || !Array.isArray(y.n)) return false;
-  if (y.yer === "İstanbul Havalimanı") return false;
-  if (mesafe(y.n, UC_HAVALIMANI) <= UC_HAVALIMANI_KM) return false;
-  return kiyiyaUzaklik(y.n) <= UC_BOLGE_KM;
+export function ucKusak(y) { // 1, 2 ya da 0 (bölge dışı)
+  if (!y || y.tur === "ilce" || !Array.isArray(y.n)) return 0;
+  if (y.yer === "İstanbul Havalimanı") return 0;
+  if (mesafe(y.n, UC_HAVALIMANI) <= UC_HAVALIMANI_KM) return 0;
+  const d = kiyiyaUzaklik(y.n);
+  return d <= UC_BOLGE_KM ? 1 : d <= UC_BOLGE2_KM ? 2 : 0;
 }
-const ucBolgeOrani = (A, B) => (ucBolgede(A) ? UC_ALIS_ORAN : ucBolgede(B) ? UC_BIRAKIS_ORAN : 0);
+export const ucBolgede = (y) => ucKusak(y) > 0;
+const ucAlis = (k) => (k === 1 ? UC_ALIS_ORAN : k === 2 ? UC2_ALIS_ORAN : 0);
+const ucBirakis = (k) => (k === 1 ? UC_BIRAKIS_ORAN : k === 2 ? UC2_BIRAKIS_ORAN : 0);
+const ucBolgeOrani = (A, B) => Math.max(ucAlis(ucKusak(A)), ucBirakis(ucKusak(B)));
 
 // Ana fonksiyon: nereden, nereye (metin), zaman (Date) → fiyat
 export async function fiyatHesapla(nereden, nereye, zaman, env) {
