@@ -29,11 +29,11 @@ export function kmFiyat(km) {
   return km * 18;
 }
 
-// Km başına 1 dakika dahil. Km başına 1. fazla dakika 10 TL, sonrakiler 20 TL.
+// Km başına 1 dakika dahil. Km başına 1. fazla dakika 10 TL, sonrakiler 5 TL.
 export function dakikaEk(km, dk) {
   const fazla = Math.max(0, Math.round(dk) - Math.round(km));
   const ilk = Math.min(fazla, Math.round(km));
-  return ilk * 10 + (fazla - ilk) * 20;
+  return ilk * 10 + (fazla - ilk) * 5;
 }
 
 export function hesapla(km, dk) {
