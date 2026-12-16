@@ -220,6 +220,37 @@ function ciftler(A, B) {
 }
 
 
+/* ---------- Uç bölge (Karadeniz kıyısı): buradan alınan yolcu +%20, buraya giden +%10; İstanbul Havalimanı hariç ---------- */
+// Şoför bulunmayan uzak kıyı şeridi. Kıyı çizgisi (batı → doğu), [enlem, boylam]
+const UC_BOLGE_KIYI = [[41.480, 28.290] /* Yalıköy */, [41.430, 28.420] /* Ormanlı kıyısı */, [41.345, 28.685] /* Karaburun */, [41.280, 28.900] /* Ağaçlı kıyısı */,
+  [41.253, 29.020] /* Kilyos/Kumköy */, [41.235, 29.110] /* Rumelifeneri */, [41.217, 29.155] /* Anadolufeneri */, [41.225, 29.215] /* Riva */,
+  [41.170, 29.500] /* Sofular/Alacalı kıyısı */, [41.180, 29.610] /* Şile */, [41.140, 29.870] /* Ağva */];
+const UC_BOLGE_KM = 5;                     // kıyı çizgisine bu kadar km yakın noktalar bölgede
+const UC_HAVALIMANI = [41.2620, 28.7420];  // İstanbul Havalimanı — bölge dışı
+const UC_HAVALIMANI_KM = 5;                // havalimanına bu kadar yakın noktalar bölge dışı
+const UC_ALIS_ORAN = 20;                   // yolcu bölgeden alınıyorsa %
+const UC_BIRAKIS_ORAN = 10;                // yolcu bölgeye bırakılıyorsa %
+
+function kiyiyaUzaklik(p) { // km, düz izdüşüm (eşdikdörtgen yaklaşım)
+  const kx = 111.32 * Math.cos(p[0] * Math.PI / 180), ky = 110.574;
+  const xy = (q) => [(q[1] - p[1]) * kx, (q[0] - p[0]) * ky];
+  let en = Infinity;
+  for (let i = 1; i < UC_BOLGE_KIYI.length; i++) {
+    const [ax, ay] = xy(UC_BOLGE_KIYI[i - 1]), [bx, by] = xy(UC_BOLGE_KIYI[i]);
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+    en = Math.min(en, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return en;
+}
+export function ucBolgede(y) {
+  if (!y || y.tur === "ilce" || !Array.isArray(y.n)) return false;
+  if (y.yer === "İstanbul Havalimanı") return false;
+  if (mesafe(y.n, UC_HAVALIMANI) <= UC_HAVALIMANI_KM) return false;
+  return kiyiyaUzaklik(y.n) <= UC_BOLGE_KM;
+}
+const ucBolgeOrani = (A, B) => (ucBolgede(A) ? UC_ALIS_ORAN : ucBolgede(B) ? UC_BIRAKIS_ORAN : 0);
+
 // Ana fonksiyon: nereden, nereye (metin), zaman (Date) → fiyat
 export async function fiyatHesapla(nereden, nereye, zaman, env) {
   const [A, B] = await Promise.all([adresBul(nereden), adresBul(nereye)]);
@@ -241,11 +272,13 @@ export async function fiyatHesapla(nereden, nereye, zaman, env) {
     sonuc = { km: Math.round((h1.km + h2.km) * 5) / 10, dk: Math.round((h1.dk + h2.dk) / 2), toplam: (h1.toplam + h2.toplam) / 2,
       enYakin: yuz(h1.toplam), enUc: yuz(h2.toplam), kaynak: y1.kaynak };
   }
+  const ucBolge = ucBolgeOrani(A, B);
+  if (ucBolge) sonuc.toplam *= 1 + ucBolge / 100;
   const disIl = [A, B].some((x) => DIS_IL.has(x.ilce) || x.yer === "Tekirdağ" || x.yer === "Sakarya" || (x.tur === "nokta" && x.il && !/stanbul/i.test(x.il)));
   return {
     nereden: A.ad, nereye: B.ad, yaklasik: !!(A.yaklasik || B.yaklasik), mod: ortalama ? "ortalama (mahalle belirtilmedi)" : "net adres",
     km: sonuc.km, dakika: sonuc.dk, fiyatlar: araclar(sonuc.toplam), ticari: "taksimetreden %10 indirimli",
-    enYakin: sonuc.enYakin, enUc: sonuc.enUc, sehirDisi: disIl, trafik: sonuc.kaynak === "trafik" ? "canlı" : "saat tahmini",
+    enYakin: sonuc.enYakin, enUc: sonuc.enUc, sehirDisi: disIl, trafik: sonuc.kaynak === "trafik" ? "canlı" : "saat tahmini", ucBolge,
   };
 }
 

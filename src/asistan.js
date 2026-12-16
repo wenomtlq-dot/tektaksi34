@@ -187,6 +187,7 @@ async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
     const sade = (x) => String(x || "").toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
     try {
       const r = await fiyatHesapla(girdi.nereden || {}, girdi.nereye || {}, z || new Date(), env);
+      if (r) delete r.ucBolge; // iç alan, asistana gösterilmez
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
           const anahtar = [oturum, sade(r.nereden), sade(r.nereye), zk].join("|");
