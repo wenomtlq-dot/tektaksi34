@@ -43,13 +43,27 @@ export function hesapla(km, dk) {
 
 export const yuz = (x) => Math.round(x / 100) * 100;
 
-// Araç fiyatları sitedekiyle aynı oranlar: üst segment/Doblo +%20, Vito +%40; kısa yolda en az ücret
+// Vito: binek fiyatına göre kademeli fark; en az 800 TL; fiyat arttıkça Vito fiyatı düşmez
+// [binek üst sınırı, fark %] — binek 1200'e kadar +%90, ... 2200 üstü +%40
+export const VITO_KADEME = [[1200, 90], [1400, 80], [1600, 70], [1800, 60], [2000, 60], [2200, 50], [Infinity, 40]];
+const vitoHam = (b) => {
+  const pct = VITO_KADEME.find(([ust]) => b <= ust)[1];
+  return Math.max(800, Math.round((b * (100 + pct)) / 10000) * 100);
+};
+export function vitoFiyat(b) {
+  let v = vitoHam(b);
+  for (const [ust] of VITO_KADEME) if (ust <= b) v = Math.max(v, vitoHam(ust));
+  return v;
+}
+
+// Araç fiyatları sitedekiyle aynı: üst segment/Doblo +%20, Vito binek fiyatına göre kademeli; kısa yolda en az ücret
 export function araclar(taban) {
+  const binek = Math.max(400, yuz(taban));
   return {
-    binek: Math.max(400, yuz(taban)),
+    binek,
     ust: Math.max(500, yuz(taban * 1.2)),
     doblo: Math.max(500, yuz(taban * 1.2)),
-    vito: Math.max(800, yuz(taban * 1.4)),
+    vito: vitoFiyat(binek),
   };
 }
 

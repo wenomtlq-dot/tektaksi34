@@ -655,7 +655,7 @@ var ARAC = {
   "Ekonomik Binek": 0,
   "Üst Segment Sedan": 0.20,
   "Geniş Araç (Doblo)": 0.20,
-  "VIP Minibüs (Vito)": 0.40
+  "VIP Minibüs (Vito)": 0 // kullanılmaz: Vito binek fiyatına göre kademeli (aşağıda VITO_KADEME)
 };
 // Kısa mesafede en az ücret (araç başına)
 var EN_AZ = { "Ekonomik Binek": 400, "Üst Segment Sedan": 500, "Geniş Araç (Doblo)": 500, "VIP Minibüs (Vito)": 800 };
@@ -1236,7 +1236,22 @@ function rota(on) { // listedeki fiyat (haritadan secilen yerde sadece yerin ken
   if (secimVar(on + "_nereye")) b = SECIM[on + "_nereye"].ad;
   return yonEkle(fiyatBul(a, b), a);
 }
-function aracFiyat(arac, taban, r) { return Math.max(EN_AZ[arac] || 0, yuz(zamli(taban, r) * (1 + ARAC[arac]))); }
+// Vito: binek fiyatına göre kademeli fark; en az 800 TL; fiyat arttıkça Vito fiyatı düşmez
+var VITO_KADEME = [[1200, 90], [1400, 80], [1600, 70], [1800, 60], [2000, 60], [2200, 50], [Infinity, 40]];
+function vitoHam(b) {
+  var pct = 40;
+  for (var i = 0; i < VITO_KADEME.length; i++) if (b <= VITO_KADEME[i][0]) { pct = VITO_KADEME[i][1]; break; }
+  return Math.max(EN_AZ["VIP Minibüs (Vito)"], Math.round(b * (100 + pct) / 10000) * 100);
+}
+function vitoFiyat(b) {
+  var v = vitoHam(b);
+  for (var i = 0; i < VITO_KADEME.length; i++) if (VITO_KADEME[i][0] <= b) v = Math.max(v, vitoHam(VITO_KADEME[i][0]));
+  return v;
+}
+function aracFiyat(arac, taban, r) {
+  if (arac === "VIP Minibüs (Vito)") return vitoFiyat(aracFiyat("Ekonomik Binek", taban, r));
+  return Math.max(EN_AZ[arac] || 0, yuz(zamli(taban, r) * (1 + ARAC[arac])));
+}
 var TICARI_YAZI = "Taksimetreye göre %" + TICARI_INDIRIM + " indirimli";
 // İstanbul dışı (şehirlerarası) güzergâh mı? Ücretli yol notu sadece bunlarda çıkar
 function disMi(r) { return !!(r && (r[5] || GENEL[r[0]] != null || GENEL[r[1]] != null || (r[4] && r[4] >= 60 && !(IST[r[0]] && IST[r[1]])))); }
