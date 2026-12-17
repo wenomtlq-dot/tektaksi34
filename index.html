@@ -1237,9 +1237,9 @@ function rota(on) { // listedeki fiyat (haritadan secilen yerde sadece yerin ken
   return yonEkle(fiyatBul(a, b), a);
 }
 // Vito: binek fiyatına göre kademeli fark; en az 800 TL; fiyat arttıkça Vito fiyatı düşmez
-var VITO_KADEME = [[1200, 90], [1400, 80], [1600, 70], [1800, 60], [2000, 60], [2200, 50], [Infinity, 40]];
+var VITO_KADEME = [[1200, 90], [1400, 80], [1600, 70], [1800, 60], [2000, 60], [2200, 50], [2400, 40], [3000, 30], [3500, 20], [Infinity, 17]];
 function vitoHam(b) {
-  var pct = 40;
+  var pct = 17;
   for (var i = 0; i < VITO_KADEME.length; i++) if (b <= VITO_KADEME[i][0]) { pct = VITO_KADEME[i][1]; break; }
   return Math.max(EN_AZ["VIP Minibüs (Vito)"], Math.round(b * (100 + pct) / 10000) * 100);
 }

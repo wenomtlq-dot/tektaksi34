@@ -44,8 +44,8 @@ export function hesapla(km, dk) {
 export const yuz = (x) => Math.round(x / 100) * 100;
 
 // Vito: binek fiyatına göre kademeli fark; en az 800 TL; fiyat arttıkça Vito fiyatı düşmez
-// [binek üst sınırı, fark %] — binek 1200'e kadar +%90, ... 2200 üstü +%40
-export const VITO_KADEME = [[1200, 90], [1400, 80], [1600, 70], [1800, 60], [2000, 60], [2200, 50], [Infinity, 40]];
+// [binek üst sınırı, fark %] — binek 1200'e kadar +%90, ... 2400'e kadar +%40, 3000'e kadar +%30, 3500'e kadar +%20, 3500 üstü +%17
+export const VITO_KADEME = [[1200, 90], [1400, 80], [1600, 70], [1800, 60], [2000, 60], [2200, 50], [2400, 40], [3000, 30], [3500, 20], [Infinity, 17]];
 const vitoHam = (b) => {
   const pct = VITO_KADEME.find(([ust]) => b <= ust)[1];
   return Math.max(800, Math.round((b * (100 + pct)) / 10000) * 100);
@@ -54,6 +54,18 @@ export function vitoFiyat(b) {
   let v = vitoHam(b);
   for (const [ust] of VITO_KADEME) if (ust <= b) v = Math.max(v, vitoHam(ust));
   return v;
+}
+
+// Gidiş-dönüş: iki yolun toplamından %10 indirim
+export const GIDIS_DONUS_INDIRIM = 10;
+// gidis / donus: araclar() çıktısı (her yol kendi saatiyle fiyatHesapla'dan) → araç başına { gidis, donus, toplam }
+export function gidisDonus(gidis, donus) {
+  const out = {};
+  for (const k of Object.keys(gidis || {})) {
+    if (!(donus && k in donus)) continue;
+    out[k] = { gidis: gidis[k], donus: donus[k], toplam: yuz((gidis[k] + donus[k]) * (1 - GIDIS_DONUS_INDIRIM / 100)) };
+  }
+  return out;
 }
 
 // Araç fiyatları sitedekiyle aynı: üst segment/Doblo +%20, Vito binek fiyatına göre kademeli; kısa yolda en az ücret

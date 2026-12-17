@@ -7,7 +7,7 @@
 import { DurableObject } from "cloudflare:workers";
 import EKRAN from "./sayac-ekran.html";
 import { Masa, sohbet, islerApi, islerEkrani, PANEL, masaAl } from "./asistan.js";
-import { fiyatHesapla, tabloFiyatlari } from "./fiyat.js";
+import { fiyatHesapla, tabloFiyatlari, gidisDonus, GIDIS_DONUS_INDIRIM } from "./fiyat.js";
 export { Masa };
 // Konuşma paneli herkese açık mı? false iken sadece ?deneme=1 ile açılan tarayıcıda görünür.
 const PANEL_HERKES = true;
@@ -365,7 +365,18 @@ export default {
       const zs = q.get("zaman");
       let z = zs && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(zs) ? new Date(zs.slice(0, 16) + ":00+03:00") : new Date();
       if (isNaN(z.getTime()) || z.getTime() < Date.now()) z = new Date();
-      try { return json(await fiyatHesapla(A, B, z, env)); } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
+      // İsteğe bağlı gidiş-dönüş: donus=YYYY-AA-GGTSS:DD (dönüş saati) → dönüş yolu ayrıca hesaplanır, toplamdan %10 indirim
+      const ds = q.get("donus");
+      let dz = ds && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(ds) ? new Date(ds.slice(0, 16) + ":00+03:00") : null;
+      if (dz && (isNaN(dz.getTime()) || dz.getTime() < z.getTime())) dz = null;
+      try {
+        if (!dz) return json(await fiyatHesapla(A, B, z, env));
+        const [g, d] = await Promise.all([fiyatHesapla(A, B, z, env), fiyatHesapla(B, A, dz, env)]);
+        if (g.hata) return json(g);
+        if (d.hata) return json({ ...g, donusHata: d.hata });
+        return json({ ...g, donus: { nereden: d.nereden, nereye: d.nereye, km: d.km, dakika: d.dakika, fiyatlar: d.fiyatlar, trafik: d.trafik },
+          gidisDonus: gidisDonus(g.fiyatlar, d.fiyatlar), indirimYuzde: GIDIS_DONUS_INDIRIM });
+      } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
     }
     if (url.pathname === "/api/fiyat") {
       const fk = url.searchParams.get("k");

@@ -2,7 +2,7 @@
 // Kaydedilen işler: /?isler=ISLER_ANAHTAR (liste ekranı) ve GET /api/isler?k=ISLER_ANAHTAR (Oto Asistan çeker).
 // Gerekli gizli ayarlar (Cloudflare > tektaksi34 > Ayarlar > Değişkenler): ASISTAN_ANAHTAR, ISLER_ANAHTAR; isteğe bağlı TRAFIK_ANAHTAR (TomTom).
 import { DurableObject } from "cloudflare:workers";
-import { fiyatHesapla } from "./fiyat.js";
+import { fiyatHesapla, gidisDonus, GIDIS_DONUS_INDIRIM } from "./fiyat.js";
 
 const MODEL = ["claude-haiku-5-5", "claude-haiku-4-5"];
 const SINIR = { ipSaat: 40, oturum: 60, gun: 2000, mesajUzun: 600 };
@@ -116,6 +116,12 @@ FİYAT
 - Pazarlık isterse kibarca: bu fiyat zaten en uygun fiyat, aşağı inemezsin. Kendi kafandan indirim yapma.
 - Araç hata dönerse (adres bulunamadı) müşteriden semt/mahalleyi ya da yakın bir yer adını iste.
 
+GİDİŞ-DÖNÜŞ
+- Müşteri gidip geri döneceğini yazarsa (ör. "akşam da geri döneceğim", "gidiş-dönüş") fiyat_hesapla'yı TEK SEFER çağır: nereden/nereye/zaman = gidiş, donus_zaman = dönüş saati. Dönüş yolunu ayrıca hesaplatma.
+- Tek mesajda cevap ver: "Gidiş X TL, dönüş Y TL; gidiş-dönüş birlikte %10 indirimli toplam Z TL." X, Y, Z aracın verdiği gidis / donus / toplam_indirimli değerleridir; araçtan gelmeyen hiçbir fiyatı yazma, kendin toplama/indirim hesabı yapma.
+- Dönüş saati belli değilse tek yön fiyatı ver ve aynı mesajda bir kez sor: "Gidiş-dönüşte toplamdan %10 indirim var; dönüş saatiniz kaçta?" Saat gelince fiyat_hesapla'yı donus_zaman ile bir kez daha çağır (bu, aynı güzergâhı tekrar hesaplatma sayılmaz; gidiş fiyatı aynı kalır).
+- Numara gelince is_kaydet'i BİR KEZ çağır: nereden/nereye/zaman = gidiş yolu, fiyat = indirimli toplam Z, not = "GİDİŞ-DÖNÜŞ · Dönüş: <gün saat> · Gidiş X TL + Dönüş Y TL, %10 indirimli toplam Z TL" (müşterinin notu varsa kısa ekle). Dönüş için ayrı kayıt yapma.
+
 REZERVASYON
 - Fiyatı verirken ya da müşteri kabul edince SADECE telefon numarasını iste: ör. "Uygunsa telefon numaranızı yazın, aracınızı hemen ayarlayalım." Ad, soyad, isim ASLA sorma (müşteri kendisi yazarsa kaydet). Telefon numarası olmadan iş kaydedilmez; numarayı mutlaka al.
 - Numara eksik ya da hatalıysa (ya da is_kaydet telefon_gecersiz dönerse) sadece şunu yaz: "Numara eksik görünüyor, 05 ile başlayan 11 haneli numaranızı yazar mısınız?" Fiyatı tekrar yazma, yeniden hesaplama.
@@ -130,13 +136,14 @@ REZERVASYON
 const ARACLAR = [
   {
     name: "fiyat_hesapla",
-    description: "İki yer arası fiyatı hesaplar (km + o saatteki trafik). Nereden ve nereye belli olur olmaz soru sormadan kullan. Mahalle/adres yoksa sadece ilçe gönder; araç iki ilçenin en yakın ve en uç noktalarının ortalamasını verir. Aynı güzergâh ve saat için tekrar çağırma.",
+    description: "İki yer arası fiyatı hesaplar (km + o saatteki trafik). Nereden ve nereye belli olur olmaz soru sormadan kullan. Gidiş-dönüş için donus_zaman ekle (tek çağrı yeter). Mahalle/adres yoksa sadece ilçe gönder; araç iki ilçenin en yakın ve en uç noktalarının ortalamasını verir. Aynı güzergâh ve saat için tekrar çağırma.",
     input_schema: {
       type: "object",
       properties: {
         nereden: { type: "object", properties: { il: { type: "string", description: "İstanbul dışıysa il (ör. Ankara, Kocaeli)" }, ilce: { type: "string" }, mahalle: { type: "string", description: "mahalle veya semt" }, adres: { type: "string", description: "sokak, cadde, site, AVM, hastane, havalimanı gibi yer adı" } } },
         nereye: { type: "object", properties: { il: { type: "string" }, ilce: { type: "string" }, mahalle: { type: "string" }, adres: { type: "string" } } },
         zaman: { type: "string", description: "Alış zamanı İstanbul saatiyle 'YYYY-AA-GGTSS:DD'. Hemen ise boş bırak." },
+        donus_zaman: { type: "string", description: "Sadece müşteri geri de dönecekse: dönüşte alış zamanı İstanbul saatiyle 'YYYY-AA-GGTSS:DD' (dönüş nereye → nereden). Verilirse gidiş + dönüş fiyatı ve %10 indirimli toplam tek seferde döner." },
       },
       required: ["nereden", "nereye"],
     },
@@ -155,7 +162,7 @@ const ARACLAR = [
         fiyat: { type: "integer", description: "Müşteriye söylenen ve kabul edilen fiyat (TL)" },
         ad: { type: "string", description: "Müşteri kendisi söylediyse adı; yoksa boş" },
         telefon: { type: "string" },
-        not: { type: "string", description: "Sadece müşterinin söylediği not (bagaj, uçuş no, bebek koltuğu). Fiyat/trafik gibi iç bilgi yazma; yoksa boş bırak." },
+        not: { type: "string", description: "Sadece müşterinin söylediği not (bagaj, uçuş no, bebek koltuğu); gidiş-dönüşte talimattaki GİDİŞ-DÖNÜŞ notu. Trafik gibi iç bilgi yazma; yoksa boş bırak." },
       },
       required: ["nereden", "nereye", "zaman", "arac", "fiyat", "telefon"],
     },
@@ -178,15 +185,16 @@ function paketMetni(v) {
 
 async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
   if (ad === "fiyat_hesapla") {
-    let z = null;
-    if (girdi.zaman && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(girdi.zaman)) {
-      z = new Date(girdi.zaman.slice(0, 16) + ":00+03:00");
-      if (isNaN(z.getTime())) z = null;
-    }
-    const zk = z ? girdi.zaman.slice(0, 16) : "hemen";
+    const zamanAl = (x) => {
+      if (!x || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x)) return null;
+      const d = new Date(x.slice(0, 16) + ":00+03:00");
+      return isNaN(d.getTime()) ? null : d;
+    };
     const sade = (x) => String(x || "").toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
-    try {
-      const r = await fiyatHesapla(girdi.nereden || {}, girdi.nereye || {}, z || new Date(), env);
+    // Tek yol: hesapla + aynı oturumda aynı güzergâh/saat için ilk fiyatı 30 dk sabit tut
+    const tekYol = async (nereden, nereye, zs) => {
+      const z = zamanAl(zs), zk = z ? zs.slice(0, 16) : "hemen";
+      const r = await fiyatHesapla(nereden || {}, nereye || {}, z || new Date(), env);
       if (r) delete r.ucBolge; // iç alan, asistana gösterilmez
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
@@ -197,6 +205,25 @@ async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
         } catch (e) {}
       }
       return r;
+    };
+    try {
+      const dz = girdi.donus_zaman ? zamanAl(girdi.donus_zaman) : null;
+      if (!dz) {
+        const r = await tekYol(girdi.nereden, girdi.nereye, girdi.zaman);
+        if (girdi.donus_zaman && r && !r.hata) r.donus_hata = "donus_zaman 'YYYY-AA-GGTSS:DD' biçiminde olmalı; dönüş saatini müşteriden bir kez sor.";
+        return r;
+      }
+      // Gidiş-dönüş: her yol kendi saatiyle ayrı hesaplanır (ve ayrı sabitlenir), toplamdan %10 indirim
+      const [g, d] = await Promise.all([tekYol(girdi.nereden, girdi.nereye, girdi.zaman), tekYol(girdi.nereye, girdi.nereden, girdi.donus_zaman)]);
+      if (!g || g.hata) return g || { hata: "hesaplanamadi" };
+      if (!d || d.hata) return { ...g, donus_hata: (d && d.hata) || "hesaplanamadi" };
+      const gd = gidisDonus(g.fiyatlar, d.fiyatlar), al = (k) => Object.fromEntries(Object.entries(gd).map(([a, v]) => [a, v[k]]));
+      return {
+        gidis_donus: true, nereden: g.nereden, nereye: g.nereye, yaklasik: !!(g.yaklasik || d.yaklasik), mod: g.mod, sehirDisi: !!(g.sehirDisi || d.sehirDisi),
+        gidis: { zaman: girdi.zaman || "hemen", km: g.km, dakika: g.dakika, fiyatlar: al("gidis") },
+        donus: { zaman: girdi.donus_zaman.slice(0, 16), km: d.km, dakika: d.dakika, fiyatlar: al("donus") },
+        toplam_indirimli: al("toplam"), indirim: "gidiş + dönüş toplamından %" + GIDIS_DONUS_INDIRIM, ticari: g.ticari,
+      };
     } catch (e) { return { hata: "hesaplanamadi" }; }
   }
   if (ad === "is_kaydet") {
@@ -215,13 +242,13 @@ async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
   return { hata: "bilinmeyen_arac" };
 }
 
-async function modelCagir(env, mesajlar) {
+async function modelCagir(env, mesajlar, ek) {
   let son = null;
   for (const m of MODEL) {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": env.ASISTAN_ANAHTAR, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: m, max_tokens: 600, system: talimat(), tools: ARACLAR, messages: mesajlar }),
+      body: JSON.stringify({ model: m, max_tokens: 600, system: talimat(), tools: ARACLAR, messages: mesajlar, ...(ek || {}) }),
     });
     if (r.ok) return await r.json();
     son = r.status + " " + (await r.text()).slice(0, 200);
@@ -260,7 +287,7 @@ export async function sohbet(request, env, ctx) {
   const konusma = mesajlar.slice();
   let cevap = "", kayit = false, fiyat = false;
   try {
-    for (let tur = 0; tur < 5; tur++) {
+    for (let tur = 0; tur < 7; tur++) {
       const r = await modelCagir(env, konusma);
       const metin = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
       const istek = (r.content || []).filter((c) => c.type === "tool_use");
@@ -278,7 +305,14 @@ export async function sohbet(request, env, ctx) {
   } catch (e) {
     return json({ cevap: "Bağlantıda kısa bir sorun oldu. İsterseniz WhatsApp'tan hemen yazışalım 👇", wa: true });
   }
-  if (!cevap) cevap = kayit ? "Tamam, not aldım. Aracınız ayarlanınca size hemen dönüş yapılacak." : "Tamam, not aldım. Başka eklemek istediğiniz bir şey var mı?";
+  // Araç turları bitti ama metin yoksa: bir kez daha, araç kullanmadan sadece cevap yazdır
+  if (!cevap) {
+    try {
+      const r = await modelCagir(env, konusma, { tool_choice: { type: "none" } });
+      cevap = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
+    } catch (e) {}
+  }
+  if (!cevap) cevap = kayit ? "Tamam, not aldım. Aracınız ayarlanınca size hemen dönüş yapılacak." : "Nereden nereye ve saat kaçta gideceğinizi tek cümleyle yazar mısınız? Hemen fiyat vereyim.";
   cevap = cevap.replace(/yapay zek[aâ]|claude|anthropic/gi, "asistan");
   ctx.waitUntil(masa(env).sohbetYaz(oturum, ip, kaynak, [...mesajlar.map((m) => ({ r: m.role === "user" ? "m" : "a", t: typeof m.content === "string" ? m.content : "" })), { r: "a", t: cevap }]).catch(() => {}));
   return json({ cevap, kayit, fiyat });
