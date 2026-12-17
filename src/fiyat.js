@@ -192,19 +192,35 @@ function tomtomSaat(zaman) {
   return d.toISOString().slice(0, 19) + "+03:00";
 }
 
-// İki nokta arası yol: {km, dk, kaynak}
+// Fiyat km'si en hızlı yoldan değil kısa yoldan alınır; kısa yol en hızlıdan bu kadar dakikadan fazla uzun sürerse en hızlı yol kullanılır (kapalı/kilitli yol emniyeti)
+export const KISA_YOL_EK_DK = 15;
+const YOL_SECENEK = 3; // trafik servisinden istenen alternatif yol sayısı (aynı istekte gelir)
+
+// Yollar [{km, dk}] → seçilen yol: en hızlıdan en çok KISA_YOL_EK_DK dk uzun sürenler içinden en az km'li (km ve dk aynı yoldan)
+export function yolSec(yollar) {
+  const y = (yollar || []).filter((x) => x && isFinite(x.km) && isFinite(x.dk));
+  if (!y.length) return null;
+  const hizli = y.reduce((m, x) => (x.dk < m.dk ? x : m));
+  const uygun = y.filter((x) => x.dk <= hizli.dk + KISA_YOL_EK_DK);
+  const sec = uygun.reduce((m, x) => (x.km < m.km || (x.km === m.km && x.dk < m.dk) ? x : m));
+  return { sec, hizli, sayi: y.length };
+}
+
+// İki nokta arası yol: {km, dk, kaynak} (+ trafikte: hizli {km, dk}, secenek = gelen yol sayısı)
 export async function yol(a, b, zaman, env) {
   const anahtar = env && env.TRAFIK_ANAHTAR;
   const z = zaman || new Date();
   if (anahtar) {
     const ds = tomtomSaat(z);
-    const k = "tt:" + a.map((x) => x.toFixed(3)).join(",") + ":" + b.map((x) => x.toFixed(3)).join(",") + ":" + (ds === "now" ? Math.floor(Date.now() / 600e3) : ds.slice(0, 13));
+    const k = "tt2:" + a.map((x) => x.toFixed(3)).join(",") + ":" + b.map((x) => x.toFixed(3)).join(",") + ":" + (ds === "now" ? Math.floor(Date.now() / 600e3) : ds.slice(0, 13));
     const r = await onbellekli(k, 600, async () => {
-      const u = "https://api.tomtom.com/routing/1/calculateRoute/" + a.join(",") + ":" + b.join(",") + "/json?traffic=true&routeType=fastest&travelMode=car&departAt=" + encodeURIComponent(ds) + "&key=" + encodeURIComponent(anahtar);
+      const u = "https://api.tomtom.com/routing/1/calculateRoute/" + a.join(",") + ":" + b.join(",") + "/json?traffic=true&routeType=fastest&travelMode=car&maxAlternatives=" + YOL_SECENEK + "&departAt=" + encodeURIComponent(ds) + "&key=" + encodeURIComponent(anahtar);
       const x = await fetch(u);
       if (!x.ok) return null;
-      const d = await x.json(), s = d && d.routes && d.routes[0] && d.routes[0].summary;
-      return s ? { km: s.lengthInMeters / 1000, dk: s.travelTimeInSeconds / 60, kaynak: "trafik" } : null;
+      const d = await x.json();
+      const yollar = ((d && d.routes) || []).map((r) => r && r.summary).filter(Boolean).map((s) => ({ km: s.lengthInMeters / 1000, dk: s.travelTimeInSeconds / 60 }));
+      const s = yolSec(yollar);
+      return s ? { km: s.sec.km, dk: s.sec.dk, kaynak: "trafik", hizli: { km: s.hizli.km, dk: s.hizli.dk }, secenek: s.sayi } : null;
     }).catch(() => null);
     if (r) return r;
   }
@@ -300,6 +316,7 @@ export async function fiyatHesapla(nereden, nereye, zaman, env) {
     const y = await yol(A.n, B.n, zaman, env);
     if (!y) return { hata: "yol_bulunamadi", ayrinti: sonHata };
     sonuc = { ...hesapla(y.km, y.dk), kaynak: y.kaynak };
+    if (y.hizli) { sonuc.hizliYol = { km: Math.round(y.hizli.km * 10) / 10, dakika: Math.round(y.hizli.dk) }; sonuc.yolSecenek = y.secenek; }
   } else {
     const [yak, uz] = ciftler(A, B);
     const [y1, y2] = await Promise.all([yol(yak.a, yak.b, zaman, env), yol(uz.a, uz.b, zaman, env)]);
@@ -307,6 +324,7 @@ export async function fiyatHesapla(nereden, nereye, zaman, env) {
     const h1 = hesapla(y1.km, y1.dk), h2 = hesapla(y2.km, y2.dk);
     sonuc = { km: Math.round((h1.km + h2.km) * 5) / 10, dk: Math.round((h1.dk + h2.dk) / 2), toplam: (h1.toplam + h2.toplam) / 2,
       enYakin: yuz(h1.toplam), enUc: yuz(h2.toplam), kaynak: y1.kaynak };
+    if (y1.hizli && y2.hizli) { sonuc.hizliYol = { km: Math.round((y1.hizli.km + y2.hizli.km) * 5) / 10, dakika: Math.round((y1.hizli.dk + y2.hizli.dk) / 2) }; sonuc.yolSecenek = [y1.secenek, y2.secenek]; }
   }
   const ucBolge = ucBolgeOrani(A, B);
   if (ucBolge) sonuc.toplam *= 1 + ucBolge / 100;
@@ -315,6 +333,7 @@ export async function fiyatHesapla(nereden, nereye, zaman, env) {
     nereden: A.ad, nereye: B.ad, yaklasik: !!(A.yaklasik || B.yaklasik), mod: ortalama ? "ortalama (mahalle belirtilmedi)" : "net adres",
     km: sonuc.km, dakika: sonuc.dk, fiyatlar: araclar(sonuc.toplam), ticari: "taksimetreden %10 indirimli",
     enYakin: sonuc.enYakin, enUc: sonuc.enUc, sehirDisi: disIl, trafik: sonuc.kaynak === "trafik" ? "canlı" : "saat tahmini", ucBolge,
+    hizliYol: sonuc.hizliYol, yolSecenek: sonuc.yolSecenek, // iç alanlar (kontrol için), asistana gösterilmez
   };
 }
 

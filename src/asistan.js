@@ -195,7 +195,7 @@ async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
     const tekYol = async (nereden, nereye, zs) => {
       const z = zamanAl(zs), zk = z ? zs.slice(0, 16) : "hemen";
       const r = await fiyatHesapla(nereden || {}, nereye || {}, z || new Date(), env);
-      if (r) delete r.ucBolge; // iç alan, asistana gösterilmez
+      if (r) { delete r.ucBolge; delete r.hizliYol; delete r.yolSecenek; } // iç alanlar, asistana gösterilmez
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
           const anahtar = [oturum, sade(r.nereden), sade(r.nereye), zk].join("|");
