@@ -2,7 +2,7 @@
 // Kaydedilen işler: /?isler=ISLER_ANAHTAR (liste ekranı) ve GET /api/isler?k=ISLER_ANAHTAR (Oto Asistan çeker).
 // Gerekli gizli ayarlar (Cloudflare > tektaksi34 > Ayarlar > Değişkenler): ASISTAN_ANAHTAR, ISLER_ANAHTAR; isteğe bağlı TRAFIK_ANAHTAR (TomTom).
 import { DurableObject } from "cloudflare:workers";
-import { fiyatHesapla, gidisDonus, GIDIS_DONUS_INDIRIM } from "./fiyat.js";
+import { fiyatHesapla, gidisDonus, GIDIS_DONUS_INDIRIM, IC_ALANLAR } from "./fiyat.js";
 
 const MODEL = ["claude-haiku-5-5", "claude-haiku-4-5"];
 const SINIR = { ipSaat: 40, oturum: 60, gun: 2000, mesajUzun: 600 };
@@ -17,7 +17,30 @@ export class Masa extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS is_kayit (id INTEGER PRIMARY KEY AUTOINCREMENT, zaman INTEGER, oturum TEXT, veri TEXT, durum TEXT DEFAULT 'yeni');
       CREATE TABLE IF NOT EXISTS sohbet (oturum TEXT PRIMARY KEY, zaman INTEGER, ip TEXT, kaynak TEXT, mesajlar TEXT, adet INTEGER DEFAULT 0, is_id INTEGER);
       CREATE TABLE IF NOT EXISTS sayim (anahtar TEXT PRIMARY KEY, adet INTEGER, bitis INTEGER);
-      CREATE TABLE IF NOT EXISTS fiyat_sabit (anahtar TEXT PRIMARY KEY, zaman INTEGER, veri TEXT);`);
+      CREATE TABLE IF NOT EXISTS fiyat_sabit (anahtar TEXT PRIMARY KEY, zaman INTEGER, veri TEXT);
+      CREATE TABLE IF NOT EXISTS fiyat_kayit (id INTEGER PRIMARY KEY AUTOINCREMENT, zaman INTEGER, veri TEXT);
+      CREATE INDEX IF NOT EXISTS fiyat_kayit_zaman ON fiyat_kayit(zaman);`);
+  }
+  // Ortak fiyat sabitleme (site formu, fiyat servisi, asistan): ilk hesaplanan fiyat 30 dk aynen döner; hesap kaydı 14 gün tutulur
+  async fiyatSabitle(anahtar, veri, kayit) {
+    const simdi = Date.now();
+    let out = null;
+    if (anahtar && veri) {
+      this.sql.exec("DELETE FROM fiyat_sabit WHERE zaman < ?", simdi - 30 * 60e3);
+      this.sql.exec("INSERT OR IGNORE INTO fiyat_sabit (anahtar, zaman, veri) VALUES (?, ?, ?)", anahtar, simdi, JSON.stringify(veri));
+      const r = this.sql.exec("SELECT veri FROM fiyat_sabit WHERE anahtar = ?", anahtar).toArray()[0];
+      out = r ? JSON.parse(r.veri) : veri;
+    }
+    if (kayit) {
+      this.sql.exec("INSERT INTO fiyat_kayit (zaman, veri) VALUES (?, ?)", simdi, JSON.stringify(kayit).slice(0, 4000));
+      if (Math.random() < 0.05) this.sql.exec("DELETE FROM fiyat_kayit WHERE zaman < ?", simdi - 14 * 86400e3);
+    }
+    return out;
+  }
+  async fiyatKayitlar(gun) {
+    const g = Math.max(1, Math.min(14, gun || 7));
+    return this.sql.exec("SELECT zaman, veri FROM fiyat_kayit WHERE zaman > ? ORDER BY id DESC LIMIT 5000", Date.now() - g * 86400e3).toArray()
+      .map((r) => ({ zaman: new Date(r.zaman + 3 * 3600e3).toISOString().slice(0, 19).replace("T", " "), ...JSON.parse(r.veri) }));
   }
   // Aynı oturumda aynı güzergâh + zaman için ilk söylenen fiyat 30 dk sabit kalır
   async fiyatAl(anahtar) {
@@ -194,8 +217,8 @@ async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
     // Tek yol: hesapla + aynı oturumda aynı güzergâh/saat için ilk fiyatı 30 dk sabit tut
     const tekYol = async (nereden, nereye, zs) => {
       const z = zamanAl(zs), zk = z ? zs.slice(0, 16) : "hemen";
-      const r = await fiyatHesapla(nereden || {}, nereye || {}, z || new Date(), env);
-      if (r) { delete r.ucBolge; delete r.hizliYol; delete r.yolSecenek; } // iç alanlar, asistana gösterilmez
+      const r = await fiyatHesapla(nereden || {}, nereye || {}, z || new Date(), env, "asistan");
+      if (r) for (const k of IC_ALANLAR) delete r[k]; // iç alanlar, asistana gösterilmez
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
           const anahtar = [oturum, sade(r.nereden), sade(r.nereye), zk].join("|");

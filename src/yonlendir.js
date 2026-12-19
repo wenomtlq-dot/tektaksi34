@@ -369,12 +369,15 @@ export default {
       const ds = q.get("donus");
       let dz = ds && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(ds) ? new Date(ds.slice(0, 16) + ":00+03:00") : null;
       if (dz && (isNaN(dz.getTime()) || dz.getTime() < z.getTime())) dz = null;
+      // kaynak: sitenin kendi formu (tarayıcıdan aynı siteden) ya da dışarıdan fiyat servisi (Oto Asistan vb.)
+      const sf = request.headers.get("sec-fetch-site") || "", rf = request.headers.get("referer") || "";
+      const kaynak = sf === "same-origin" || rf.indexOf("://" + ANA + "/") > 0 ? "site formu" : "fiyat-site";
       try {
-        if (!dz) return json(await fiyatHesapla(A, B, z, env));
-        const [g, d] = await Promise.all([fiyatHesapla(A, B, z, env), fiyatHesapla(B, A, dz, env)]);
+        if (!dz) return json(await fiyatHesapla(A, B, z, env, kaynak));
+        const [g, d] = await Promise.all([fiyatHesapla(A, B, z, env, kaynak), fiyatHesapla(B, A, dz, env, kaynak)]);
         if (g.hata) return json(g);
         if (d.hata) return json({ ...g, donusHata: d.hata });
-        return json({ ...g, donus: { nereden: d.nereden, nereye: d.nereye, km: d.km, dakika: d.dakika, fiyatlar: d.fiyatlar, trafik: d.trafik, hizliYol: d.hizliYol, yolSecenek: d.yolSecenek },
+        return json({ ...g, donus: { nereden: d.nereden, nereye: d.nereye, km: d.km, dakika: d.dakika, fiyatlar: d.fiyatlar, trafik: d.trafik, hizliYol: d.hizliYol, yolSecenek: d.yolSecenek, kusUcusu: d.kusUcusu, kmDuzeltme: d.kmDuzeltme, noktalar: d.noktalar },
           gidisDonus: gidisDonus(g.fiyatlar, d.fiyatlar), indirimYuzde: GIDIS_DONUS_INDIRIM });
       } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
     }
@@ -384,7 +387,13 @@ export default {
       const parca = (on) => ({ il: url.searchParams.get(on + "_il") || "", ilce: url.searchParams.get(on + "_ilce") || "", mahalle: url.searchParams.get(on + "_mahalle") || "", adres: url.searchParams.get(on) || url.searchParams.get(on + "_adres") || "" });
       const zs = url.searchParams.get("zaman");
       const z = zs && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(zs) ? new Date(zs.slice(0, 16) + ":00+03:00") : new Date();
-      try { return json(await fiyatHesapla(parca("nereden"), parca("nereye"), z, env)); } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
+      try { return json(await fiyatHesapla(parca("nereden"), parca("nereye"), z, env, "fiyat-api")); } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
+    }
+    // Fiyat hesap kaydı (son 14 gün): GET /api/fiyat-kayit?k=ISLER_ANAHTAR&gun=7
+    if (url.pathname === "/api/fiyat-kayit") {
+      if (!env.ISLER_ANAHTAR || url.searchParams.get("k") !== env.ISLER_ANAHTAR) return json({ hata: "yetki" }, 403);
+      const gun = parseInt(url.searchParams.get("gun"), 10) || 7;
+      return json({ kayitlar: await masaAl(env).fiyatKayitlar(gun) });
     }
     if (url.searchParams.has("isler")) {
       if (!env.ISLER_ANAHTAR || url.searchParams.get("isler") !== env.ISLER_ANAHTAR) return new Response("Bulunamadı", { status: 404 });
