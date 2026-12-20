@@ -2,7 +2,7 @@
 // Kaydedilen işler: /?isler=ISLER_ANAHTAR (liste ekranı) ve GET /api/isler?k=ISLER_ANAHTAR (Oto Asistan çeker).
 // Gerekli gizli ayarlar (Cloudflare > tektaksi34 > Ayarlar > Değişkenler): ASISTAN_ANAHTAR, ISLER_ANAHTAR; isteğe bağlı TRAFIK_ANAHTAR (TomTom).
 import { DurableObject } from "cloudflare:workers";
-import { fiyatHesapla, gidisDonus, GIDIS_DONUS_INDIRIM, IC_ALANLAR } from "./fiyat.js";
+import { fiyatHesapla, gidisDonus, GIDIS_DONUS_INDIRIM, IC_ALANLAR, bilinenYer } from "./fiyat.js";
 
 const MODEL = ["claude-haiku-5-5", "claude-haiku-4-5"];
 const SINIR = { ipSaat: 40, oturum: 60, gun: 2000, mesajUzun: 600 };
@@ -133,6 +133,7 @@ FİYAT
 - ÖNCE FİYAT: Müşteri nereden ve nereye gideceğini yazdığı an (sadece ilçe adı olsa bile, ör. "Darıca Tuzla", "Bağcılar Silivri") hiçbir soru sormadan HEMEN fiyat_hesapla çağır ve fiyatı söyle. Saat yazmadıysa "hemen" kabul et (zaman boş kalsın). Fiyat vermeden önce mahalle, saat, kişi sayısı gibi hiçbir şey sorma.
 - Sadece ilçe yazdıysa araç ortalama fiyat verir: fiyatı söyle ve AYNI mesajın sonuna bir kez ekle: "Mahalle yazarsanız daha net fiyat çıkarırım." Mahalle ya da saat sorusunu konuşma boyunca en fazla BİR kez, o da fiyatla aynı mesajda sor; cevap gelmezse bir daha sorma, ısrar etme.
 - Müşteri sonradan mahalle, saat ya da araç değiştirirse yeniden hesapla. Bunun dışında aynı güzergâh için söylediğin fiyatı ASLA değiştirme ve fiyat_hesapla'yı aynı güzergâh için tekrar çağırma; ilk söylediğin fiyat geçerlidir.
+- "Havalimanı" yazıp hangisi olduğunu söylemediyse İstanbul Havalimanı kabul et (nereye = {adres: "İstanbul Havalimanı"}, ilçe ekleme), fiyatı ver ve aynı mesajda bir kez ekle: "Sabiha Gökçen ise yazın." Havalimanı, otogar gibi yerlere müşterinin diğer ilçesini ekleme.
 - Müşteri tek yer yazdıysa (ör. "Havalimanı transferi istiyorum", "Bağcılar") eksik olanı tek kısa soruyla sor: "Nereden nereye gideceksiniz?"
 - Fiyatı söylerken sadece ekonomik binek fiyatını ver (binek en fazla 4 kişi). Vito fiyatını sadece müşteri 5-8 kişi ya da çok bagaj dediyse ver; kendiliğinden Vito önerme. Müşteri sorarsa üst segment / Doblo fiyatını, ticari taksi için "taksimetreden %10 indirimli" bilgisini ver.
 - sehirDisi true ise "köprü/otoyol gibi ücretli yollar fiyata dahil değildir" de.
@@ -244,6 +245,8 @@ const yerVar = (y) => !!y && typeof y === "object" && ["il", "ilce", "mahalle", 
 async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
   if (ad === "fiyat_hesapla") {
     if (!yerVar(girdi.nereden) || !yerVar(girdi.nereye)) return { hata: "yer_eksik", aciklama: "Nereden ve nereye bilgisini müşterinin mesajından doldurup tekrar çağır; mesajda yoksa müşteriye sadece eksik olanı sor." };
+    // Havalimanı / otogar gibi bilinen tek noktalı yerlere karşı tarafın ilçesi eklenmişse atılır ("Havalimanı, Bağcılar" Bağcılar içinde aranmasın)
+    for (const yon of ["nereden", "nereye"]) { const y = girdi[yon]; if (y && !y.il && y.adres && bilinenYer(y.adres)) girdi = { ...girdi, [yon]: { adres: y.adres } }; }
     // Saatler esnek biçimde de kabul edilir ("06:30", "6,30"); dönüş, gidişten sonraki ilk o saat olur
     const gz = girdi.zaman ? zamanCoz(girdi.zaman) : null;
     if (gz) girdi = { ...girdi, zaman: gz.k };
