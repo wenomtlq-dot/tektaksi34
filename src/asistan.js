@@ -138,7 +138,8 @@ FİYAT
 - Fiyatı söylerken sadece ekonomik binek fiyatını ver (binek en fazla 4 kişi). Vito fiyatını sadece müşteri 5-8 kişi ya da çok bagaj dediyse ver; kendiliğinden Vito önerme. Müşteri sorarsa üst segment / Doblo fiyatını, ticari taksi için "taksimetreden %10 indirimli" bilgisini ver.
 - sehirDisi true ise "köprü/otoyol gibi ücretli yollar fiyata dahil değildir" de.
 - Pazarlık isterse kibarca: bu fiyat zaten en uygun fiyat, aşağı inemezsin. Kendi kafandan indirim yapma.
-- Araç hata dönerse (adres bulunamadı) fiyat söyleme, tahmin de etme; müşteriden ilçe ve mahalleyi ya da yakın bir yer adını iste (araç "mesaj" verdiyse onu kullan: "Yer bulunamadı, lütfen ilçe ve mahalle yazın.").
+- YER ADI YAZIMI: fiyat_hesapla'ya yer adını müşterinin yazdığı bozuk hâliyle değil, bildiğin doğru ve ayrı yazımla gönder. Bitişik yazılanları ayır, Türkçe harfleri düzelt: "camsakura" / "çam sakura" → adres "Çam ve Sakura Şehir Hastanesi", ilce "Başakşehir"; "sisli" → "Şişli"; "besiktas" → "Beşiktaş"; "esenler otogar" → "Esenler Otogarı"; "lütfi kırdar" → "Kartal Dr. Lütfi Kırdar Şehir Hastanesi". Yerin kendi ilçesini biliyorsan ilce alanına onu yaz (müşterinin öbür ilçesini değil); emin değilsen ilçe yazma.
+- Araç hata dönerse (nereden_bulunamadi / nereye_bulunamadi) fiyat söyleme, tahmin etme, başka bir yerin fiyatını da verme. Hangi yeri bulamadıysan onu adıyla sor ve ilçe ile mahallesini iste: ör. "Xyz'yi bulamadım, hangi ilçe ve mahallede olduğunu yazar mısınız?" Müşteri yazınca yeniden hesapla.
 
 GİDİŞ-DÖNÜŞ
 - Müşteri gidip geri döneceğini yazarsa (ör. "akşam da geri döneceğim", "gidiş-dönüş") fiyat_hesapla'yı TEK SEFER çağır: nereden/nereye/zaman = gidiş, donus_zaman = dönüş saati. Dönüş yolunu ayrıca hesaplatma.
@@ -264,7 +265,7 @@ async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
       if (r) for (const k of IC_ALANLAR) delete r[k]; // iç alanlar, asistana gösterilmez
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
-          const anahtar = ["v2", oturum, sade(r.nereden), sade(r.nereye), zk].join("|"); // v2: fiyat kuralı değişince eski sabit fiyatlar kullanılmaz
+          const anahtar = ["v3", oturum, sade(r.nereden), sade(r.nereye), zk].join("|"); // v3: fiyat/konum kuralı değişince eski sabit fiyatlar kullanılmaz
           const eski = await masa(env).fiyatAl(anahtar);
           if (eski && eski.fiyatlar) return eski;
           ctx.waitUntil(masa(env).fiyatYaz(anahtar, r).catch(() => {}));

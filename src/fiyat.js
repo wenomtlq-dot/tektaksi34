@@ -8,6 +8,42 @@ import MESAFE from "./mesafe.json"; // "A|B": [km_yakın, dk_yakın, km_uç, dk_
 export const YER = { "İstanbul Havalimanı": [41.2620, 28.7420], "Sabiha Gökçen": [40.9050, 29.3170], "Taksim": [41.0369, 28.9850], "Sultanahmet": [41.0054, 28.9768],
   "Esenler Otogarı": [41.0410, 28.8950], "Bostancı": [40.9640, 29.0930], "Tekirdağ": [40.9780, 27.5110], "Sakarya": [40.7731, 30.3948] };
 
+/* Çok sorulan tek noktalı yerler (tabloda yok; yol servisiyle hesaplanır). Koordinatlar harita servisinden (OSM) alındı.
+   [ad, [enlem, boylam], yazım çeşitleri]. Yazım çeşitleri Türkçe karaktersiz ve bitişik yazılışlarıyla da tanınır. */
+const YER_EK = [
+  ["Başakşehir Çam ve Sakura Şehir Hastanesi", [41.10502, 28.77642], ["çam sakura", "çam ve sakura", "çam ve sakura şehir hastanesi", "çam sakura şehir hastanesi", "çam sakura hastanesi", "çam ve sakura hastanesi", "başakşehir şehir hastanesi", "başakşehir çam sakura", "başakşehir çam ve sakura şehir hastanesi", "sakura şehir hastanesi", "sakura hastanesi", "çam sakura hastane"]],
+  ["Kartal Dr. Lütfi Kırdar Şehir Hastanesi", [40.91547, 29.17521], ["lütfi kırdar", "lütfü kırdar", "kartal lütfi kırdar", "lütfi kırdar hastanesi", "lütfi kırdar şehir hastanesi", "kartal şehir hastanesi", "kartal lütfi kırdar hastanesi", "dr lütfi kırdar"]],
+  ["Sancaktepe Prof. Dr. İlhan Varank Eğitim ve Araştırma Hastanesi", [41.00530, 29.19699], ["ilhan varank", "ilhan varank hastanesi", "sancaktepe ilhan varank", "ilhan varank eğitim araştırma", "ilhan varank eğitim ve araştırma hastanesi", "sancaktepe eğitim araştırma hastanesi", "sancaktepe eğitim ve araştırma hastanesi"]],
+  ["Göztepe Prof. Dr. Süleyman Yalçın Şehir Hastanesi", [40.98715, 29.05652], ["süleyman yalçın", "süleyman yalçın hastanesi", "süleyman yalçın şehir hastanesi", "göztepe şehir hastanesi", "göztepe hastanesi", "göztepe eğitim araştırma", "göztepe eğitim ve araştırma hastanesi", "göztepe süleyman yalçın"]],
+  ["Bağcılar Eğitim ve Araştırma Hastanesi", [41.03013, 28.87130], ["bağcılar eğitim araştırma", "bağcılar eğitim ve araştırma hastanesi", "bağcılar eğitim araştırma hastanesi", "bağcılar devlet hastanesi", "bağcılar hastanesi"]],
+  ["Bakırköy Dr. Sadi Konuk Eğitim ve Araştırma Hastanesi", [40.99375, 28.86535], ["sadi konuk", "bakırköy sadi konuk", "sadi konuk hastanesi", "bakırköy sadi konuk hastanesi", "bakırköy devlet hastanesi"]],
+  ["Okmeydanı Prof. Dr. Cemil Taşcıoğlu Şehir Hastanesi", [41.06449, 28.97502], ["cemil taşcıoğlu", "cemil taşçıoğlu", "cemil taşcıoğlu hastanesi", "okmeydanı hastanesi", "okmeydanı şehir hastanesi", "okmeydanı eğitim araştırma", "okmeydanı eğitim ve araştırma hastanesi", "okmeydanı cemil taşcıoğlu"]],
+  ["Kanuni Sultan Süleyman Eğitim ve Araştırma Hastanesi", [41.05465, 28.75948], ["kanuni sultan süleyman", "kanuni sultan süleyman hastanesi", "kanuni sultan süleyman eğitim araştırma", "kanuni hastanesi", "halkalı kanuni", "kanuni sultan süleyman eğitim ve araştırma hastanesi"]],
+  ["Seyrantepe Hamidiye Etfal Eğitim ve Araştırma Hastanesi", [41.10359, 28.99615], ["şişli etfal", "şişli etfal hastanesi", "hamidiye etfal", "etfal hastanesi", "seyrantepe etfal", "seyrantepe hastanesi", "şişli hamidiye etfal", "etfal eğitim araştırma"]],
+  ["Ümraniye Eğitim ve Araştırma Hastanesi", [41.03228, 29.10166], ["ümraniye eğitim araştırma", "ümraniye eğitim ve araştırma hastanesi", "ümraniye eğitim araştırma hastanesi", "ümraniye devlet hastanesi"]],
+  ["Cerrahpaşa Tıp Fakültesi Hastanesi", [41.00402, 28.94155], ["cerrahpaşa", "cerrahpaşa hastanesi", "cerrahpaşa tıp", "cerrahpaşa tıp fakültesi"]],
+  ["Çapa Tıp Fakültesi Hastanesi", [41.01686, 28.93396], ["çapa", "çapa tıp", "çapa hastanesi", "çapa tıp fakültesi", "istanbul tıp fakültesi", "istanbul tıp fakültesi hastanesi"]],
+  ["Alibeyköy Cep Otogarı", [41.08764, 28.94507], ["alibeyköy otogar", "alibeyköy otogarı", "alibeyköy cep otogarı", "alibeyköy cep otogar", "cep otogarı", "cep otogar"]],
+  ["Harem Otogarı", [41.01136, 29.01138], ["harem", "harem otogar", "harem otogarı", "harem garajı", "üsküdar harem"]],
+  ["Dudullu Otogarı", [40.99834, 29.15505], ["dudullu otogar", "dudullu otogarı", "dudullu terminal"]],
+  ["Halkalı Garı", [41.01841, 28.76664], ["halkalı garı", "halkalı gar", "halkalı istasyonu", "halkalı tren istasyonu", "halkalı marmaray"]],
+  ["Söğütlüçeşme", [40.99065, 29.03791], ["söğütlüçeşme", "söğütlüçeşme garı", "söğütlüçeşme istasyonu", "söğütlüçeşme metrobüs", "söğütlüçeşme yht"]],
+  ["Pendik YHT Garı", [40.87994, 29.23124], ["pendik yht", "pendik garı", "pendik gar", "pendik hızlı tren", "pendik yht garı", "pendik tren garı", "pendik istasyonu"]],
+  ["Yenikapı İDO", [41.00217, 28.95712], ["yenikapı ido", "ido yenikapı", "yenikapı feribot", "yenikapı deniz otobüsü", "yenikapı ido terminali", "yenikapı iskelesi"]],
+  ["Mall of İstanbul", [41.06323, 28.80756], ["mall of istanbul", "mall of istanbul avm", "moi avm", "mallofistanbul"]],
+  ["Marmara Forum", [40.99678, 28.88591], ["marmara forum", "marmara forum avm", "marmaraforum"]],
+  ["Forum İstanbul", [41.04684, 28.89766], ["forum istanbul", "forum istanbul avm", "forumistanbul", "bayrampaşa forum"]],
+  ["Cevahir AVM", [41.06260, 28.99299], ["cevahir", "cevahir avm", "istanbul cevahir", "şişli cevahir"]],
+  ["İstinyePark", [41.11033, 29.03264], ["istinye park", "istinyepark", "istinye park avm", "istinyepark avm"]],
+  ["Zorlu Center", [41.06649, 29.01804], ["zorlu center", "zorlu avm", "zorlu center avm", "zorlu psm"]],
+  ["Akasya AVM", [41.00160, 29.05487], ["akasya avm", "akasya acıbadem", "akasya alışveriş merkezi"]],
+  ["Emaar Square", [41.00310, 29.07086], ["emaar", "emaar square", "emaar avm", "emaar square avm"]],
+  ["Vialand (İsfanbul)", [41.07426, 28.92301], ["vialand", "vialand avm", "isfanbul", "isfanbul avm", "isfanbul tema park", "vialand tema park"]],
+  ["Tüyap Fuar Merkezi", [41.02420, 28.62349], ["tüyap", "tüyap fuar", "tüyap fuar merkezi", "tüyap kongre merkezi", "tüyap beylikdüzü", "tüyap büyükçekmece"]],
+  ["İstanbul Fuar Merkezi (CNR Expo)", [40.98860, 28.82396], ["cnr expo", "cnr", "cnr fuar", "istanbul fuar merkezi", "yeşilköy fuar merkezi", "ifm", "istanbul expo center"]],
+];
+for (const [ad, n] of YER_EK) YER[ad] = n;
+
 /* ---------- km tablosu ---------- */
 const TABLO = [[0, 400], [10, 400], [12, 500], [15, 600], [17, 700], [20, 800], [25, 900], [30, 1000], [35, 1100], [40, 1200], [45, 1300], [50, 1400],
   [60, 1600], [70, 1800], [80, 2000], [90, 2200], [100, 2400], [110, 2600], [120, 2800], [130, 3000], [140, 3200], [150, 3400]];
@@ -88,7 +124,54 @@ const YER_ADI = {};
 for (const k of Object.keys(YER)) YER_ADI[sade(k)] = k;
 Object.assign(YER_ADI, { "ist": "İstanbul Havalimanı", "istanbul havalimani": "İstanbul Havalimanı", "yeni havalimani": "İstanbul Havalimanı", "istanbul airport": "İstanbul Havalimanı", "havalimani": "İstanbul Havalimanı",
   "saw": "Sabiha Gökçen", "sabiha": "Sabiha Gökçen", "sabiha gokcen havalimani": "Sabiha Gökçen", "sabiha gokcen havalimani saw": "Sabiha Gökçen", "esenler otogari": "Esenler Otogarı", "otogar": "Esenler Otogarı", "taksim meydani": "Taksim" });
-export function bilinenYer(metin) { return YER_ADI[sade(metin).replace(/\b(istanbul)\b$/, "").trim()] || YER_ADI[sade(metin)] || null; }
+for (const x of ["esenler otogar", "esenler otogari", "esenler terminali", "15 temmuz demokrasi otogari", "15 temmuz otogari", "15 temmuz demokrasi otogar", "demokrasi otogari", "buyuk istanbul otogari", "istanbul otogari", "bayrampasa otogar", "bayrampasa otogari", "esenler garaji"]) YER_ADI[x] = "Esenler Otogarı";
+for (const x of ["sabiha gokcen", "sabiha gokcen havalimani", "sabiha havalimani", "sabiha gokcen airport", "kurtkoy havalimani", "pendik havalimani"]) YER_ADI[x] = "Sabiha Gökçen";
+for (const x of ["istanbul havalimani", "istanbul havaalani", "yeni havalimani", "yeni havaalani", "arnavutkoy havalimani", "3 havalimani", "ucuncu havalimani"]) YER_ADI[x] = "İstanbul Havalimanı";
+for (const [ad, , l] of YER_EK) { YER_ADI[sade(ad)] = ad; for (const x of l) YER_ADI[sade(x)] = ad; }
+// Yalnız tam yazılınca tanınan genel adlar (önüne/arkasına ilçe gelirse o ilçedeki yer kastedilebilir: "Kadıköy otogar")
+const YER_GENEL = new Set(["ist", "saw", "otogar", "havalimani", "cnr", "ifm", "harem", "capa", "emaar", "cevahir"]);
+// Bitişik yazım: "camsakura", "mallofistanbul" (genel adlar hariç)
+const bitisik = (s) => s.replace(/ /g, "");
+const YER_BITISIK = {};
+for (const [k, v] of Object.entries(YER_ADI)) if (!YER_GENEL.has(k) && v !== "Tekirdağ" && v !== "Sakarya" && bitisik(k).length >= 6) YER_BITISIK[bitisik(k)] = v;
+// Yer adının yanında kalabilen kelimeler: ilçe adı, "istanbul", ek parçaları ("Çam Sakura'ya" → "cam sakura ya")
+const DOLGU = /^(istanbul|ilcesi|ilce|tarafi|civari|ya|ye|a|e|na|ne|dan|den|tan|ten|ndan|nden|da|de|ta|te|nda|nde|yi|yu|i|u|in|un|nin|nun)$/;
+function dolguMu(kel, i) { // kel[i]'den başlayan dolgu/ilçe kelime sayısı (0: değil)
+  if (DOLGU.test(kel[i])) return 1;
+  if (kel[i + 1] && ILCE_ADI[kel[i] + " " + kel[i + 1]]) return 2;
+  return ILCE_ADI[kel[i]] ? 1 : 0;
+}
+// Yazı bilinen bir yer mi? "Çam ve Sakura Şehir Hastanesi, Başakşehir", "Bağcılar Esenler Otogar", "Camsakura" → yer adı; değilse null
+export function bilinenYer(metin, ekAtildi) {
+  const s = sade(metin);
+  if (!s) return null;
+  const tam = YER_ADI[s.replace(/\b(istanbul)\b$/, "").trim()] || YER_ADI[s];
+  if (tam) return tam;
+  const kel = s.split(" ");
+  // Yazının içindeki yer adı: geri kalan kelimelerin hepsi ilçe/dolgu olmalı
+  for (let n = Math.min(kel.length, 8); n >= 1; n--) {
+    for (let i = 0; i + n <= kel.length; i++) {
+      const w = kel.slice(i, i + n).join(" "), y = YER_ADI[w];
+      if (!y || YER_GENEL.has(w) || y === "Tekirdağ" || y === "Sakarya") continue; // il adları ("Sapanca Sakarya") ilçe olarak kalır
+      let ok = true;
+      for (let j = 0; j < kel.length && ok;) { if (j >= i && j < i + n) { j = i + n; continue; } const d = dolguMu(kel, j); if (!d || (j < i && j + d > i)) ok = false; else j += d; }
+      if (ok) return y;
+    }
+  }
+  // Bitişik / ayrık yazım farkı: ilçe ve dolgu kelimeleri atılıp boşluksuz karşılaştırılır
+  const kalan = [];
+  for (let j = 0; j < kel.length;) { const d = dolguMu(kel, j); if (d) j += d; else kalan.push(kel[j++]); }
+  const b = bitisik(kalan.join(" "));
+  const y = (b.length >= 6 && YER_BITISIK[b]) || (bitisik(s).length >= 6 && YER_BITISIK[bitisik(s)]) || null;
+  if (y || ekAtildi) return y;
+  // Son kelimeye bitişik yön eki: "çam sakuraya", "lütfi kırdardan"
+  for (const ek of ["ndan", "nden", "dan", "den", "tan", "ten", "ya", "ye", "na", "ne", "da", "de", "ta", "te", "a", "e"]) {
+    if (s.length - ek.length < 4 || !s.endsWith(ek)) continue;
+    const z = bilinenYer(s.slice(0, -ek.length), true);
+    if (z) return z;
+  }
+  return null;
+}
 ILCE_ADI["eyup"] = "Eyüpsultan"; ILCE_ADI["eyup sultan"] = "Eyüpsultan"; ILCE_ADI["izmit"] = "İzmit"; ILCE_ADI["kocaeli"] = "İzmit";
 
 // Metin sadece bir ilçe adıysa (ör. "Esenyurt", "esenyurt ilçesi", "Şişli istanbul") ilçeyi döndürür
@@ -204,14 +287,18 @@ async function onbellekli(anahtar, sure, uret) {
   const c = caches.default, u = new Request("https://onbellek.tektaksi34.local/" + encodeURIComponent(anahtar));
   try { const r = await c.match(u); if (r) return await r.json(); } catch (e) {}
   const v = await uret();
-  if (v != null) { try { await c.put(u, new Response(JSON.stringify(v), { headers: { "Cache-Control": "max-age=" + sure } })); } catch (e) {} }
+  if (v != null && !(v.tur === "hata" && v.sebep === "bulunamadi")) { try { await c.put(u, new Response(JSON.stringify(v), { headers: { "Cache-Control": "max-age=" + sure } })); } catch (e) {} }
   return v;
 }
 
 // Adres → nokta. Parçalar: {il, ilce, mahalle, adres}. Sadece ilçe varsa {tur:"ilce"} (orta fiyat kuralı)
 let sonIstek = 0;
 export const sonHata = {};
+// Aynı sorgu 7 gün önbellekten (boş sonuç da): yeniden denemeler gecikme yaratmasın
 async function nominatim(q) {
+  return onbellekli("nom1:" + sade(q), 7 * 86400, () => nominatimAg(q));
+}
+async function nominatimAg(q) {
   const bekle = sonIstek + 1100 - Date.now();
   if (bekle > 0) await new Promise((r) => setTimeout(r, bekle));
   sonIstek = Date.now();
@@ -261,15 +348,67 @@ export function parcaMetin(x) {
   return { il: String(x.il || "").trim(), ilce: String(x.ilce || "").trim(), mahalle: String(x.mahalle || "").trim(), adres: String(x.adres || "").trim(), lat: x.lat, lon: x.lon };
 }
 
+/* ---------- bulunamayan yer: genel sonuç reddi + yazım denemeleri ----------
+   "Camsakura" gibi bulunamayan bir yer, aramanın "İstanbul" şehir sonucuna (şehir merkezi) düşüp yanlış fiyat vermemeli. */
+const GENEL_TUR = new Set(["country", "state", "province", "region"]);
+// Arama sonucu yalnız il/şehir düzeyinde mi ("İstanbul [city]", "İstanbul [province]")
+export function genelSonuc(d) {
+  if (!d) return true;
+  const t = d.addresstype || d.type;
+  if (GENEL_TUR.has(t)) return true;
+  if ((t === "city" || t === "municipality" || d.type === "administrative") && /^istanbul( buyuksehir belediyesi| ili)?$/.test(sade(d.name))) return true;
+  return false;
+}
+const yerYok = (ad, sebep) => ({ tur: "hata", sebep: sebep || "bulunamadi", ad: String(ad || "").slice(0, 80) });
+// Yazımı düzeltmek için bilinen kelimeler (Türkçe karaktersiz → doğru yazım). Bitişik yazılan kelimeler bunlarla ayrılır.
+const SOZ = {};
+const sozEkle = (t) => { for (const w of String(t).split(/[\s,()./-]+/)) { const k = sade(w); if (k.length >= 3 && !/\d/.test(k) && !SOZ[k]) SOZ[k] = w.replace(/^./, (c) => c.toLocaleUpperCase("tr-TR")); } };
+for (const k of Object.keys(ILCE)) sozEkle(k);
+for (const [ad, , l] of YER_EK) { sozEkle(ad); for (const x of l) sozEkle(x); }
+sozEkle("Havalimanı Otogarı Otogar Hastanesi Şehir Eğitim Araştırma Devlet Üniversitesi Fakültesi Tıp Çarşı Çarşısı Meydanı Mahallesi Caddesi Sokağı İstasyonu Durağı Köprüsü Sitesi Konutları Evleri Alışveriş Merkezi Çam Sakura " +
+  "Bahçeşehir Ispartakule Kıraç Haramidere Şirinevler Yenibosna Güneşli Halkalı Sefaköy Firuzköy Ataköy Florya Yeşilköy Kocasinan Mecidiyeköy Levent Maslak Etiler Bebek Ortaköy Kuruçeşme Çengelköy Kandilli Kozyatağı Göztepe Erenköy Suadiye " +
+  "Bostancı Kurtköy Ağva Kavacık Karaköy Eminönü Sirkeci Aksaray Yenikapı Topkapı Cevizlibağ Merter Mahmutbey Hadımköy Selimpaşa Mimarsinan Gürpınar İstinye Tarabya Zekeriyaköy Kilyos Göktürk Kemerburgaz Taksim Sultanahmet Sabiha Gökçen " +
+  "Okmeydanı Seyrantepe Söğütlüçeşme Harem Dudullu Alibeyköy Gaziosmanpaşa Bayrampaşa Güngören Küçükçekmece Büyükçekmece Çekmeköy Ümraniye Üsküdar Şişli Beşiktaş Beyoğlu Kağıthane Sarıyer Çatalca Arnavutköy Ataşehir");
+const EK_AT = /^(ve|dr|prof|doc|doktor|profesor|sehir|egitim|arastirma|alisveris|merkezi|avm|devlet|universitesi|fakultesi|tip)$/;
+const SON_EK = /^(hastanesi|hastane|otogari|otogar|metro|metrosu|istasyonu|istasyon|duragi|durak|terminali|gari|avm|carsisi|meydani)$/;
+// Bulunamayan yazı için en çok 2 yeni arama: 1) bitişikleri ayır + Türkçe yazım, 2) "ve / şehir / eğitim…" ve sondaki "hastanesi / avm / otogar" eki atılmış hâli, 3) ilk iki kelime
+export function yazimDenemeleri(metin) {
+  const kel = String(metin || "").split(/[\s,/]+/).filter((w) => sade(w));
+  if (!kel.length) return [];
+  const duz = kel.map((w) => {
+    const k = sade(w).replace(/ /g, "");
+    if (SOZ[k]) return SOZ[k];
+    if (k.length >= 6 && !/\d/.test(k)) for (let i = 3; i <= k.length - 3; i++) if (SOZ[k.slice(0, i)] && SOZ[k.slice(i)]) return SOZ[k.slice(0, i)] + " " + SOZ[k.slice(i)];
+    return w;
+  });
+  const v1 = duz.join(" ");
+  const parca = v1.split(" ");
+  let v2 = parca.filter((w) => !EK_AT.test(sade(w)));
+  if (v2.length > 1 && SON_EK.test(sade(v2[v2.length - 1]))) v2 = v2.slice(0, -1);
+  // 3) uzun adın ilk iki kelimesi ("Çam Sakura Millet Bahçesi" → "Çam Sakura"); yaklaşık sayılır
+  const v3 = v2.length >= 3 ? v2.slice(0, 2).join(" ") : "";
+  const out = [];
+  for (const [v, tam] of [[v1, true], [v2.join(" "), true], [v3, false]]) if (v && sade(v).replace(/ /g, "").length >= 4 && kucuk(v) !== kucuk(kel.join(" ")) && !out.some((o) => kucuk(o.q) === kucuk(v))) out.push({ q: v, tam });
+  return out.slice(0, 2);
+}
+// Yazı tek başına "İstanbul" mu (şehir sonucu kabul edilir)
+const sadeceIstanbul = (g) => { const k = sade([g.adres, g.mahalle, g.ilce, g.il].join(" ")).split(" ").filter(Boolean); return k.includes("istanbul") && k.every((w) => /^(istanbul|il|ili|sehir|merkez|merkezi)$/.test(w)); };
+
 export async function adresBul(girdi) {
   const g = parcaMetin(girdi);
+  const konum = g.lat && g.lon && isFinite(+g.lat) && isFinite(+g.lon);
+  // Boş ya da anlamsız (1-2 harf) yazı: bulunamadı
+  if (!konum && sade([g.adres, g.mahalle, g.ilce, g.il].join(" ")).replace(/ /g, "").length < 3) return yerYok([g.adres, g.mahalle, g.ilce, g.il].join(" ").trim(), "bos");
   const istanbul = !g.il || /istanbul/.test(sade(g.il));
   let ilce = sadeceIlce(g.ilce) || (!g.mahalle && !g.adres ? sadeceIlce(g.il) : null);
   if (!g.ilce && !g.mahalle && g.adres) { const t = sadeceIlce(g.adres); if (t) { ilce = t; g.adres = ""; } }
-  if (!g.ilce && !g.mahalle && g.adres) { const y = bilinenYer(g.adres); if (y) return { tur: "yer", yer: y, n: YER[y], ad: y, ilce: "", il: "İstanbul" }; }
-  if (!g.adres && !g.ilce && g.mahalle) { const y = bilinenYer(g.mahalle); if (y) return { tur: "yer", yer: y, n: YER[y], ad: y, ilce: "", il: "İstanbul" }; }
+  // Bilinen yer (havalimanı, otogar, büyük hastane, AVM…): yanında ilçe yazılı olsa da ("Çam ve Sakura Şehir Hastanesi, Başakşehir")
+  {
+    const y = (g.adres && !g.mahalle && bilinenYer([g.adres, g.ilce].join(" "))) || (g.mahalle && !g.adres && bilinenYer([g.mahalle, g.ilce].join(" ")));
+    if (y && (istanbul || y === "Tekirdağ" || y === "Sakarya")) return { tur: "yer", yer: y, n: YER[y], ad: y, ilce: "", il: "İstanbul" };
+  }
   if (ilce && !g.mahalle && !g.adres) return { tur: "ilce", ilce, ad: ilce };
-  if (g.lat && g.lon && isFinite(+g.lat) && isFinite(+g.lon)) return { tur: "nokta", n: [+g.lat, +g.lon], ad: (g.adres || g.mahalle || "Konum").replace(/^📍\s*/, ""), ilce: ilce || "", il: istanbul ? "İstanbul" : g.il };
+  if (konum) return { tur: "nokta", n: [+g.lat, +g.lon], ad: (g.adres || g.mahalle || "Konum").replace(/^📍\s*/, ""), ilce: ilce || "", il: istanbul ? "İstanbul" : g.il };
   // serbest yazıda ilçe adı geçiyorsa ayır: "Kadıköy, Moda Cd. No:5" → ilçe Kadıköy, adres "Moda Cd. No:5"
   if (!ilce && g.adres) {
     const parca = g.adres.split(/[,/]+/).map((x) => x.trim()).filter(Boolean);
@@ -296,24 +435,36 @@ export async function adresBul(girdi) {
   if (semt && ilce) ekle({ hedef: semt, sadeceAlan: true }, semt, ilceYazi, il); // "Avcılar Firuzköy" → önce "Firuzköy, Avcılar, İstanbul"
   ekle({ hedef: g.adres ? semt : g.mahalle, ana: true }, g.adres, g.mahalle, ilceYazi, il);
   ekle({ hedef: g.mahalle }, g.mahalle, ilceYazi, il);
-  if (g.adres && !g.mahalle) ekle({}, g.adres.split(/\s+/).slice(0, 1).join(" "), ilceYazi, il);
-  ekle({}, ilceYazi, il);
-  const anahtar = "adres4:" + sade(denemeler.map((x) => x.q).join("|"));
-  return onbellekli(anahtar, 7 * 86400, async () => {
+  // Bulunamazsa yazım denemeleri (en çok 2): "Camsakura" → "Çam Sakura", "Çam ve Sakura Şehir Hastanesi" → "Çam Sakura"
+  // İlçe yazıdaysa çıkarılır (sorguya ayrıca eklenir)
+  const yazi = (g.adres || g.mahalle) ? String(g.adres || g.mahalle).split(/[\s,/]+/).filter((w) => w && !(ilce && sadeceIlce(w) === ilce)).join(" ") : "";
+  for (const v of yazimDenemeleri(yazi)) ekle({ ana: v.tam, deneme: true }, v.q, ilceYazi, il);
+  // İlk kelime ("Firuzköy Mahallesi 12. Sokak" → "Firuzköy"): yalnız aynı adlı semt/mahalle bulunursa kabul (aynı adlı rastgele işletmeye düşmesin)
+  if (g.adres && !g.mahalle) { const ilk = g.adres.split(/[\s,/]+/)[0]; if (!(ilce && sadeceIlce(ilk) === ilce)) ekle({ hedef: ilk, sadeceAlan: true }, ilk, ilceYazi, il); }
+  const acikIstanbul = sadeceIstanbul(g);
+  if (ilceYazi || acikIstanbul || !istanbul) ekle({}, ilceYazi, il); // ilçe yoksa tek başına "İstanbul" aranmaz (şehir merkezine düşmesin)
+  const aranan = [g.adres, g.mahalle, g.ilce].filter(Boolean).join(", ") || g.il;
+  const anahtar = "adres5:" + sade(denemeler.map((x) => x.q).join("|"));
+  const r = await onbellekli(anahtar, 7 * 86400, async () => {
+    let ag = false; // harita servisine hiç ulaşılamadıysa sonuç önbelleğe yazılmaz
     for (const x of denemeler) {
       if (ilce && x.q === [ilceYazi, il].filter(Boolean).join(", ")) return { tur: "ilce", ilce, ad: ilce };
-      const liste = await nominatim(x.q);
-      if (!liste || !liste.length) continue;
+      const ham = await nominatim(x.q);
+      if (ham) ag = true;
+      // Yalnız il/şehir düzeyindeki sonuç ("İstanbul [city]" = şehir merkezi) yer bulundu sayılmaz; kullanıcı yalnız "İstanbul" yazdıysa sayılır
+      const liste = (ham || []).filter((d) => acikIstanbul || !genelSonuc(d));
+      if (!liste.length) continue;
       const alan = alanSec(liste, x.hedef, ilce);
       if (x.sadeceAlan && !alan) continue;
       const d = alan || liste[0];
       const ad = d.address || {};
       const bul = sadeceIlce(ad.town || ad.county || ad.city_district || "") || ilce || "";
       const tam = x.ana || !!alan;
-      return { tur: "nokta", il: ad.province || ad.state || "", n: [+d.lat, +d.lon], ad: tam ? (g.adres || g.mahalle || d.name) : (g.mahalle || d.name), ilce: bul, yaklasik: !tam, bulunan: kisaAd(d) };
+      return { tur: "nokta", il: ad.province || ad.state || "", n: [+d.lat, +d.lon], ad: tam ? (g.adres || g.mahalle || d.name) : (g.mahalle || d.name), ilce: bul, yaklasik: !tam, bulunan: kisaAd(d) + (x.deneme ? " ~" + x.q.split(",")[0] : "") };
     }
-    return null;
+    return ag ? yerYok(aranan) : null;
   });
+  return r || yerYok(aranan, "servis");
 }
 
 // İstanbul dışı ilde arama: sonuçlardan yalnız o ildekiler alınır; hiçbiri o ilde değilse fiyat verilmez (tur "hata")
@@ -330,7 +481,7 @@ async function ilDisiAra(g, d) {
   }
   if (d.ilce) ekle({ ana: !d.kalan, merkez: true }, d.ilce, d.il); // "Gemlik, Bursa"
   ekle({ ana: !d.kalan && !d.ilce, merkez: true }, d.il);           // il merkezi
-  const anahtar = "adresil1:" + sade(denemeler.map((x) => x.q).join("|"));
+  const anahtar = "adresil2:" + sade(denemeler.map((x) => x.q).join("|"));
   return onbellekli(anahtar, 7 * 86400, async () => {
     let disari = "";
     const bellek = {};
@@ -544,7 +695,7 @@ export const IC_ALANLAR = ["ucBolge", "hizliYol", "yolSecenek", "kusUcusu", "kmD
 function yerOzet(y) {
   if (!y) return null;
   if (y.tur === "ilce") return { tur: "ilce", ad: y.ilce };
-  if (y.tur === "hata") return { tur: "hata", ad: y.bulunan, il: y.il };
+  if (y.tur === "hata") return { tur: "hata", ad: y.bulunan || y.ad, il: y.il, sebep: y.sebep };
   return { tur: y.tur, ad: y.bulunan || y.yer || y.ad, n: Array.isArray(y.n) ? [+(+y.n[0]).toFixed(5), +(+y.n[1]).toFixed(5)] : undefined };
 }
 // Aynı yer anahtarı: ilçe adı / bilinen yer / koordinat (~100 m)
@@ -579,11 +730,13 @@ export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak) {
   if (hataA || hataB) {
     const Y = hataA ? A : B;
     const s = hataA ? { hata: "nereden_bulunamadi", nereden } : { hata: "nereye_bulunamadi", nereye };
-    if (Y && Y.sebep) Object.assign(s, { sebep: Y.sebep, bulunan: Y.bulunan, mesaj: "Yer bulunamadı, lütfen ilçe ve mahalle yazın." });
+    if (Y && Y.sebep) Object.assign(s, { sebep: Y.sebep, bulunan: Y.bulunan });
+    // Fiyat verilmez: site formu bu mesajı gösterir, asistan bulunamayan yeri sorar
+    s.mesaj = "Yer bulunamadı, lütfen ilçe ve mahalle yazın.";
     await kaydet(s, "");
     return s;
   }
-  const anahtar = "g2|" + yerAnahtar(A) + "|" + yerAnahtar(B) + "|" + kayit.saat;
+  const anahtar = "g3|" + yerAnahtar(A) + "|" + yerAnahtar(B) + "|" + kayit.saat;
   if (m) {
     try {
       const eski = await m.fiyatAl(anahtar);
