@@ -309,6 +309,7 @@ export async function sohbet(request, env, ctx) {
   if (engel) return json({ cevap: "Şu an çok yoğunuz, size hemen WhatsApp'tan yardımcı olalım 👇", wa: true });
   const konusma = mesajlar.slice();
   let cevap = "", kayit = false, fiyat = false;
+  const iz = /^testtolga/i.test(oturum) ? [] : null; // sadece deneme oturumlarında: araç çağrılarının kısa izi
   try {
     for (let tur = 0; tur < 7; tur++) {
       const r = await modelCagir(env, konusma);
@@ -319,6 +320,7 @@ export async function sohbet(request, env, ctx) {
       const sonuc = [];
       for (const t of istek) {
         const s = await aracCalistir(t.name, t.input || {}, env, ctx, oturum, kaynak);
+        if (iz) iz.push({ a: t.name, g: t.input, h: s && (s.hata || s.donus_hata) || undefined, b: s && s.fiyatlar ? s.fiyatlar.binek : s && s.toplam_indirimli ? s.toplam_indirimli.binek : undefined });
         if (t.name === "is_kaydet" && s.ok) kayit = true;
         if (t.name === "fiyat_hesapla" && !s.hata) fiyat = true;
         sonuc.push({ type: "tool_result", tool_use_id: t.id, content: JSON.stringify(s) });
@@ -338,7 +340,7 @@ export async function sohbet(request, env, ctx) {
   if (!cevap) cevap = kayit ? "Tamam, not aldım. Aracınız ayarlanınca size hemen dönüş yapılacak." : "Nereden nereye ve saat kaçta gideceğinizi tek cümleyle yazar mısınız? Hemen fiyat vereyim.";
   cevap = cevap.replace(/yapay zek[aâ]|claude|anthropic/gi, "asistan");
   ctx.waitUntil(masa(env).sohbetYaz(oturum, ip, kaynak, [...mesajlar.map((m) => ({ r: m.role === "user" ? "m" : "a", t: typeof m.content === "string" ? m.content : "" })), { r: "a", t: cevap }]).catch(() => {}));
-  return json({ cevap, kayit, fiyat });
+  return json(iz ? { cevap, kayit, fiyat, iz } : { cevap, kayit, fiyat });
 }
 
 /* ---------------- iş listesi (Tolga + Oto Asistan) ---------------- */
