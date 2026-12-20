@@ -402,7 +402,7 @@ export async function sohbet(request, env, ctx) {
       const r = await modelCagir(env, konusma);
       const metin = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
       const istek = (r.content || []).filter((c) => c.type === "tool_use");
-      if (iz) iz.push({ tur, model: r.model, dur: r.stop_reason, tip: ozet(r) });
+      if (iz) iz.push({ tur, dur: r.stop_reason, tip: ozet(r) });
       // Yanıt sınırda kesildiyse araç girdisi yarım olabilir: çalıştırma, yeniden iste
       if (r.stop_reason === "max_tokens" && (istek.length || !metin)) { if (++kesik >= 2) break; continue; }
       if (!istek.length) { cevap = metin; break; }
