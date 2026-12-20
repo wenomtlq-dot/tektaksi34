@@ -112,6 +112,92 @@ export function saatKatsayi(tarih) {
 }
 
 const DIS_IL = new Set(["Gebze", "Darıca", "Çayırova", "Dilovası", "İzmit", "Kartepe", "Çorlu", "Çerkezköy", "Kapaklı", "Saray", "Süleymanpaşa", "Sapanca"]);
+// İstanbul dışındaki tabloda olan ilçelerin ili (adres yazılınca bu ilde aranır)
+const DIS_IL_IL = { "Gebze": "Kocaeli", "Darıca": "Kocaeli", "Çayırova": "Kocaeli", "Dilovası": "Kocaeli", "İzmit": "Kocaeli", "Kartepe": "Kocaeli",
+  "Çorlu": "Tekirdağ", "Çerkezköy": "Tekirdağ", "Kapaklı": "Tekirdağ", "Saray": "Tekirdağ", "Süleymanpaşa": "Tekirdağ", "Sapanca": "Sakarya" };
+
+/* ---------- İstanbul dışı yer adları ----------
+   Yazıda başka bir il (ya da yakın illerin bir ilçesi) geçiyorsa aramaya "İstanbul" eklenmez, o ilde aranır;
+   bulunan nokta o ilin dışındaysa fiyat verilmez. İl kodu = plaka (arama sonucundaki ISO3166-2 "TR-16" ile denetlenir). */
+const IL_PLAKA = { "Adana": 1, "Adıyaman": 2, "Afyonkarahisar": 3, "Ağrı": 4, "Amasya": 5, "Ankara": 6, "Antalya": 7, "Artvin": 8, "Aydın": 9, "Balıkesir": 10,
+  "Bilecik": 11, "Bingöl": 12, "Bitlis": 13, "Bolu": 14, "Burdur": 15, "Bursa": 16, "Çanakkale": 17, "Çankırı": 18, "Çorum": 19, "Denizli": 20,
+  "Diyarbakır": 21, "Edirne": 22, "Elazığ": 23, "Erzincan": 24, "Erzurum": 25, "Eskişehir": 26, "Gaziantep": 27, "Giresun": 28, "Gümüşhane": 29, "Hakkari": 30,
+  "Hatay": 31, "Isparta": 32, "Mersin": 33, "İstanbul": 34, "İzmir": 35, "Kars": 36, "Kastamonu": 37, "Kayseri": 38, "Kırklareli": 39, "Kırşehir": 40,
+  "Kocaeli": 41, "Konya": 42, "Kütahya": 43, "Malatya": 44, "Manisa": 45, "Kahramanmaraş": 46, "Mardin": 47, "Muğla": 48, "Muş": 49, "Nevşehir": 50,
+  "Niğde": 51, "Ordu": 52, "Rize": 53, "Sakarya": 54, "Samsun": 55, "Siirt": 56, "Sinop": 57, "Sivas": 58, "Tekirdağ": 59, "Tokat": 60,
+  "Trabzon": 61, "Tunceli": 62, "Şanlıurfa": 63, "Uşak": 64, "Van": 65, "Yozgat": 66, "Zonguldak": 67, "Aksaray": 68, "Bayburt": 69, "Karaman": 70,
+  "Kırıkkale": 71, "Batman": 72, "Şırnak": 73, "Bartın": 74, "Ardahan": 75, "Iğdır": 76, "Yalova": 77, "Karabük": 78, "Kilis": 79, "Osmaniye": 80, "Düzce": 81 };
+const IL_ADI = {};
+for (const k of Object.keys(IL_PLAKA)) IL_ADI[sade(k)] = k;
+Object.assign(IL_ADI, { "izmit": "Kocaeli", "adapazari": "Sakarya", "afyon": "Afyonkarahisar", "antep": "Gaziantep", "urfa": "Şanlıurfa", "maras": "Kahramanmaraş", "icel": "Mersin", "antakya": "Hatay" });
+// Yazıda tek başına geçince il sayılmayanlar (İstanbul'da da aynı adlı semt var): Aksaray (Fatih)
+const IL_TEK_DEGIL = new Set(["aksaray"]);
+// İstanbul'a yakın illerin ilçeleri (yalnız ilçe yazılınca o il + ilçe olarak aranır). İstanbul'da aynı adlı yaygın semt/mahalle olanlar yok.
+const YAKIN_ILCE = {
+  "Kocaeli": ["Başiskele", "Derince", "Gölcük", "Kandıra", "Karamürsel", "İzmit Merkez"],
+  "Tekirdağ": ["Ergene", "Hayrabolu", "Malkara", "Marmaraereğlisi", "Muratlı", "Şarköy"],
+  "Yalova": ["Altınova", "Armutlu", "Çınarcık", "Çiftlikköy", "Termal"],
+  "Sakarya": ["Adapazarı", "Akyazı", "Arifiye", "Erenler", "Ferizli", "Geyve", "Hendek", "Karapürçek", "Karasu", "Kocaali", "Pamukova", "Serdivan", "Söğütlü", "Taraklı"],
+  "Bursa": ["Nilüfer", "Büyükorhan", "Gemlik", "Gürsu", "Harmancık", "İnegöl", "İznik", "Karacabey", "Keles", "Kestel", "Mudanya", "Mustafakemalpaşa", "Orhaneli"],
+  "Kırklareli": ["Babaeski", "Demirköy", "Kofçaz", "Lüleburgaz", "Pehlivanköy", "Pınarhisar"],
+  "Edirne": ["Enez", "Havsa", "İpsala", "Keşan", "Lalapaşa", "Süloğlu", "Uzunköprü"],
+  "Düzce": ["Akçakoca", "Cumayeri", "Çilimli", "Gümüşova", "Kaynaşlı", "Yığılca"],
+  "Bolu": ["Gerede", "Göynük", "Kıbrıscık", "Mengen", "Mudurnu", "Seben", "Dörtdivan", "Yeniçağa"],
+  "Balıkesir": ["Ayvalık", "Balya", "Bandırma", "Bigadiç", "Burhaniye", "Dursunbey", "Edremit", "Erdek", "Gömeç", "Gönen", "Havran", "İvrindi", "Kepsut", "Manyas", "Savaştepe", "Sındırgı", "Susurluk"],
+  "Çanakkale": ["Ayvacık", "Bayramiç", "Biga", "Bozcaada", "Eceabat", "Ezine", "Gelibolu", "Gökçeada", "Lapseki"],
+  "Bilecik": ["Bozüyük", "Gölpazarı", "İnhisar", "Osmaneli", "Pazaryeri", "Söğüt"],
+};
+const YAKIN_ILCE_ADI = {};
+for (const [il, l] of Object.entries(YAKIN_ILCE)) for (const x of l) YAKIN_ILCE_ADI[sade(x)] = [il, x];
+// Adın sokak/cadde/mahalle adı olarak geçtiğini gösteren sonraki kelime ("Ankara Asfaltı", "Bursa Caddesi", "Gemlik Sokağı")
+const SOKAK_SONRA = /^(cad|cd|cadde|caddesi|sok|sk|sokak|sokagi|bulvar|bulvari|blv|asfalti|yolu|kapi|kapisi|mahallesi|mahalle|mah|mh|apt|apartmani|sitesi|evleri|konaklari|park|parki|plaza|is|han|hani|pasaji|carsisi|meydani)$/;
+// İstanbul'da olduğunu açıkça gösteren kelime var mı (İstanbul'un ilçesi, "istanbul", bilinen İstanbul yeri)
+function istanbulIpucu(kel) {
+  for (let i = 0; i < kel.length; i++) {
+    if (kel[i] === "istanbul") return true;
+    const t = sadeceIlce(kel[i]) || (kel[i + 1] ? sadeceIlce(kel[i] + " " + kel[i + 1]) : null);
+    if (t && !DIS_IL.has(t)) return true;
+    const y = bilinenYer(kel[i]) || (kel[i + 1] ? bilinenYer(kel[i] + " " + kel[i + 1]) : null);
+    if (y && y !== "Tekirdağ" && y !== "Sakarya" && kel[i] !== "otogar" && kel[i] !== "havalimani") return true;
+  }
+  return false;
+}
+// Yazıdan İstanbul dışı il bulur: { il, plaka, ilce, kalan } ya da null. ilAcik: ayrı il alanı (asistan)
+export function ilDisiBul(metin, ilAcik) {
+  const ia = IL_ADI[sade(ilAcik)] || null;
+  const ham = String(metin || "").split(/[\s,/]+/).filter((w) => sade(w)), kel = ham.map((w) => sade(w));
+  let il = ia && ia !== "İstanbul" ? ia : null, ilce = null;
+  const sil = new Set(), silIlce = new Set();
+  for (let i = 0; i < kel.length; i++) {
+    for (const n of [2, 1]) {
+      if (i + n > kel.length) continue;
+      const w = kel.slice(i, i + n).join(" ");
+      if (SOKAK_SONRA.test(kel[i + n] || "")) continue; // "Bursa Caddesi", "Gemlik Sokağı", "Ankara Asfaltı"
+      const bIl = IL_ADI[w], bIlce = YAKIN_ILCE_ADI[w];
+      if (bIl && bIl !== "İstanbul" && !(n === 1 && IL_TEK_DEGIL.has(w))) {
+        if (!il) il = bIl;
+        if (bIl === il) for (let j = i; j < i + n; j++) sil.add(j);
+        break;
+      }
+      if (bIlce && !ilce) { ilce = bIlce; for (let j = i; j < i + n; j++) silIlce.add(j); break; }
+    }
+  }
+  if (ilce && il && ilce[0] !== il) ilce = null; // il ile uyuşmayan ilçe sayılmaz (yazıda kalır)
+  if (ilce) for (const j of silIlce) sil.add(j);
+  if (!il && ilce) il = ilce[0];
+  if (!il) return null;
+  // Açık İstanbul ipucu varsa (ör. "Üsküdar Gemlik Sokağı") İstanbul'da aranır; il alanı açıkça başka il ise o ilde
+  if (!(ia && ia !== "İstanbul") && istanbulIpucu(kel)) return null;
+  return { il, plaka: IL_PLAKA[il], ilce: ilce ? ilce[1] : "", kalan: ham.filter((w, i) => !sil.has(i)).join(" ") };
+}
+// Arama sonucu verilen ilde mi (ISO "TR-16"; yoksa il adı)
+function ildeMi(d, il) {
+  const ad = (d && d.address) || {};
+  const iso = ad["ISO3166-2-lvl4"];
+  if (iso) return iso === "TR-" + String(IL_PLAKA[il]).padStart(2, "0");
+  const p = ad.province || ad.state || ad.city || "";
+  return !!p && sade(p).replace(/\b(ili|province)\b/g, "").trim() === sade(il);
+}
 
 /* ---------- dış servisler (önbellekli) ---------- */
 async function onbellekli(anahtar, sure, uret) {
@@ -192,6 +278,8 @@ export async function adresBul(girdi) {
     else g.adres = parca.join(", ");
   }
   if (ilce && !g.mahalle && !g.adres) return { tur: "ilce", ilce, ad: ilce };
+  // İstanbul tablosunda ilçe yoksa ve yazıda başka il / yakın il ilçesi geçiyorsa o ilde ara (aramaya "İstanbul" eklenmez)
+  if (!ilce) { const d = ilDisiBul([g.adres, g.mahalle, g.ilce].filter(Boolean).join(" "), g.il); if (d) return ilDisiAra(g, d); }
   const il = istanbul ? (ilce && ILCE[ilce] && DIS_IL.has(ilce) ? "" : "İstanbul") : g.il;
   const ilceYazi = ilce || g.ilce;
   // Yazılan semt adı (ilçe + semt biçimi ya da tek semt adı): sonuçlardan bu adlı mahalle/semt tercih edilir
@@ -210,7 +298,7 @@ export async function adresBul(girdi) {
   ekle({ hedef: g.mahalle }, g.mahalle, ilceYazi, il);
   if (g.adres && !g.mahalle) ekle({}, g.adres.split(/\s+/).slice(0, 1).join(" "), ilceYazi, il);
   ekle({}, ilceYazi, il);
-  const anahtar = "adres3:" + sade(denemeler.map((x) => x.q).join("|"));
+  const anahtar = "adres4:" + sade(denemeler.map((x) => x.q).join("|"));
   return onbellekli(anahtar, 7 * 86400, async () => {
     for (const x of denemeler) {
       if (ilce && x.q === [ilceYazi, il].filter(Boolean).join(", ")) return { tur: "ilce", ilce, ad: ilce };
@@ -225,6 +313,38 @@ export async function adresBul(girdi) {
       return { tur: "nokta", il: ad.province || ad.state || "", n: [+d.lat, +d.lon], ad: tam ? (g.adres || g.mahalle || d.name) : (g.mahalle || d.name), ilce: bul, yaklasik: !tam, bulunan: kisaAd(d) };
     }
     return null;
+  });
+}
+
+// İstanbul dışı ilde arama: sonuçlardan yalnız o ildekiler alınır; hiçbiri o ilde değilse fiyat verilmez (tur "hata")
+const MERKEZ_TUR = new Set(["city", "town", "province"]);
+async function ilDisiAra(g, d) {
+  const T = [g.adres, g.mahalle, g.ilce].filter(Boolean).join(" ").trim();
+  const denemeler = [];
+  const ekle = (o, ...p) => { const q = p.filter(Boolean).join(", "); if (q) denemeler.push({ q, ...o }); }; // aynı sorgu ikinci kez ağa gitmez (bellek)
+  if (d.kalan) {
+    const semt = semtAdi(d.kalan, null);                   // "Ankara Kızılay" → önce "Kızılay, Ankara" (yalnız aynı adlı semt/mahalle kabul)
+    if (semt) ekle({ ana: true, hedef: semt, sadeceAlan: true }, semt, d.ilce, d.il);
+    ekle({ ana: true }, T, d.il);                     // "Bursa Otogar, Bursa", "Ankara Kızılay, Ankara"
+    ekle({ hedef: d.kalan }, d.kalan, d.ilce, d.il);           // "Kızılay, Ankara" (yaklaşık sayılır)
+  }
+  if (d.ilce) ekle({ ana: !d.kalan, merkez: true }, d.ilce, d.il); // "Gemlik, Bursa"
+  ekle({ ana: !d.kalan && !d.ilce, merkez: true }, d.il);           // il merkezi
+  const anahtar = "adresil1:" + sade(denemeler.map((x) => x.q).join("|"));
+  return onbellekli(anahtar, 7 * 86400, async () => {
+    let disari = "";
+    const bellek = {};
+    for (const x of denemeler) {
+      const liste = x.q in bellek ? bellek[x.q] : (bellek[x.q] = await nominatim(x.q));
+      if (!liste || !liste.length) continue;
+      const ilde = liste.filter((r) => ildeMi(r, d.il));
+      if (!ilde.length) { disari = disari || kisaAd(liste[0]); continue; }
+      if (x.sadeceAlan && !alanSec(ilde, x.hedef, null)) continue;
+      const r = (x.merkez && ilde.find((r) => MERKEZ_TUR.has(r.addresstype) && (r.category === "place" || r.addresstype !== "province")))
+        || (x.hedef && alanSec(ilde, x.hedef, null)) || ilde[0];
+      return { tur: "nokta", il: d.il, n: [+r.lat, +r.lon], ad: x.merkez && !x.ana ? (d.ilce || d.il) : (T || d.il), ilce: "", yaklasik: !x.ana, bulunan: kisaAd(r) };
+    }
+    return disari ? { tur: "hata", sebep: "il_disinda", il: d.il, ad: T, bulunan: disari } : null;
   });
 }
 
@@ -345,13 +465,38 @@ const ucAlis = (k) => (k === 1 ? UC_ALIS_ORAN : k === 2 ? UC2_ALIS_ORAN : 0);
 const ucBirakis = (k) => (k === 1 ? UC_BIRAKIS_ORAN : k === 2 ? UC2_BIRAKIS_ORAN : 0);
 const ucBolgeOrani = (A, B) => Math.max(ucAlis(ucKusak(A)), ucBirakis(ucKusak(B)));
 
+/* ---------- Karşıya geçiş (Boğaz / Haliç) ----------
+   İki noktayı birleştiren düz çizgi Boğaz ya da Haliç orta hattını (tek sayıda) kesiyorsa yol "karşıya geçiyor" sayılır.
+   Boğaz hattı güneyde Marmara'ya, kuzeyde Karadeniz'e biraz uzatılır (Kadıköy–Eminönü gibi ağızdan geçen çizgiler de yakalanır).
+   Haliç hattı Boğaz'dan başlar, Haliç'in bittiği yerde (Alibeyköy/Kağıthane dereleri ağzı) biter; bunun ötesindeki iç bölgeler aynı yaka sayılır. */
+const BOGAZ_HAT = [[40.800, 28.990], [40.960, 28.995], [41.000, 29.000] /* güney ağız */, [41.010, 28.998], [41.022, 29.000] /* Kız Kulesi batısı */,
+  [41.031, 29.004], [41.040, 29.018], [41.046, 29.036] /* Ortaköy–Beylerbeyi */, [41.058, 29.048], [41.072, 29.053] /* Bebek–Kandilli */,
+  [41.084, 29.061] /* Hisarlar */, [41.100, 29.060], [41.112, 29.075] /* İstinye–Paşabahçe */, [41.130, 29.085], [41.160, 29.075],
+  [41.177, 29.080] /* Kavaklar */, [41.207, 29.120] /* Garipçe–Poyrazköy */, [41.228, 29.133] /* kuzey ağız */, [41.280, 29.140]];
+const HALIC_HAT = [[41.022, 29.000] /* Boğaz'a bağlanır */, [41.020, 28.982] /* ağız */, [41.020, 28.974] /* Galata Köprüsü */, [41.025, 28.963] /* Unkapanı */,
+  [41.030, 28.957], [41.035, 28.951] /* Fener–Hasköy */, [41.041, 28.945] /* Ayvansaray–Halıcıoğlu */, [41.046, 28.940] /* Haliç Köprüsü */,
+  [41.051, 28.938] /* Eyüp–Sütlüce */, [41.058, 28.941] /* Haliç'in sonu */];
+function kesisir(p1, p2, p3, p4) { // iki doğru parçası kesişiyor mu ([enlem, boylam])
+  const yon = (a, b, c) => Math.sign((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]));
+  const d1 = yon(p3, p4, p1), d2 = yon(p3, p4, p2), d3 = yon(p1, p2, p3), d4 = yon(p1, p2, p4);
+  return d1 * d2 < 0 && d3 * d4 < 0;
+}
+// Kesişme sayısı tekse çizgi suyun öbür yakasına geçmiştir (Boğaz kıvrımında çizgi suya girip aynı yakaya dönerse çift sayılır)
+const hatKeser = (hat, a, b) => hat.reduce((n, p, i) => n + (i > 0 && kesisir(a, b, hat[i - 1], p) ? 1 : 0), 0) % 2 === 1;
+export function karsiGecer(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b)) return false;
+  return hatKeser(BOGAZ_HAT, a, b) || hatKeser(HALIC_HAT, a, b);
+}
+
 /* ---------- Kuş uçuşu emniyeti ----------
    Seçilen yolun km'si iki nokta arasındaki kuş uçuşu mesafenin 1,8 katını geçerse yol sonucu hatalı sayılır:
-   km = kuş uçuşu × 1,4; dakika aynı oranda küçültülür (yolun dk/km oranı korunur). Kuş uçuşu 1,5 km'den kısaysa uygulanmaz. */
+   km = kuş uçuşu × 1,4; dakika aynı oranda küçültülür (yolun dk/km oranı korunur). Kuş uçuşu 1,5 km'den kısaysa uygulanmaz.
+   Karşıya geçen yolda (Boğaz / Haliç) uygulanmaz: gerçek yol km'si kullanılır. */
 export const KUS_SINIR = 1.8, KUS_KAT = 1.4, KUS_EN_AZ_KM = 1.5;
 const bir = (x) => Math.round(x * 10) / 10;
 export function kmDuzelt(y, a, b) {
   const kus = mesafe(a, b);
+  if (karsiGecer(a, b)) return { y, kus, duzeltme: null, karsi: true };
   if (!y || kus < KUS_EN_AZ_KM || !(y.km > kus * KUS_SINIR)) return { y, kus, duzeltme: null };
   const km = kus * KUS_KAT;
   return { y: { ...y, km, dk: y.dk * (km / y.km) }, kus, duzeltme: { yolKm: bir(y.km), yolDk: Math.round(y.dk), kusUcusu: bir(kus), yeniKm: bir(km) } };
@@ -366,8 +511,8 @@ async function hesaplaHam(A, B, zaman, env) {
   if (sonuc) {} else if (!ortalama) {
     const y0 = await yol(A.n, B.n, zaman, env);
     if (!y0) return { hata: "yol_bulunamadi", ayrinti: sonHata };
-    const { y, kus, duzeltme } = kmDuzelt(y0, A.n, B.n);
-    sonuc = { ...hesapla(y.km, y.dk), kaynak: y.kaynak, kus: bir(kus), duzeltme };
+    const { y, kus, duzeltme, karsi } = kmDuzelt(y0, A.n, B.n);
+    sonuc = { ...hesapla(y.km, y.dk), kaynak: y.kaynak, kus: bir(kus), duzeltme, karsi: karsi || undefined };
     if (y0.hizli) { sonuc.hizliYol = { km: bir(y0.hizli.km), dakika: Math.round(y0.hizli.dk) }; sonuc.yolSecenek = y0.secenek; }
   } else {
     const [yak, uz] = ciftler(A, B);
@@ -377,7 +522,8 @@ async function hesaplaHam(A, B, zaman, env) {
     const h1 = hesapla(y1.km, y1.dk), h2 = hesapla(y2.km, y2.dk);
     sonuc = { km: Math.round((h1.km + h2.km) * 5) / 10, dk: Math.round((h1.dk + h2.dk) / 2), toplam: (h1.toplam + h2.toplam) / 2,
       enYakin: yuz(h1.toplam), enUc: yuz(h2.toplam), kaynak: y1.kaynak, kus: bir((d1.kus + d2.kus) / 2),
-      duzeltme: d1.duzeltme || d2.duzeltme ? { enYakin: d1.duzeltme || undefined, enUc: d2.duzeltme || undefined } : null };
+      duzeltme: d1.duzeltme || d2.duzeltme ? { enYakin: d1.duzeltme || undefined, enUc: d2.duzeltme || undefined } : null,
+      karsi: d1.karsi || d2.karsi ? (d1.karsi && d2.karsi ? true : { enYakin: d1.karsi || undefined, enUc: d2.karsi || undefined }) : undefined };
     if (r1.hizli && r2.hizli) { sonuc.hizliYol = { km: Math.round((r1.hizli.km + r2.hizli.km) * 5) / 10, dakika: Math.round((r1.hizli.dk + r2.hizli.dk) / 2) }; sonuc.yolSecenek = [r1.secenek, r2.secenek]; }
   }
   const ucBolge = ucBolgeOrani(A, B);
@@ -388,16 +534,17 @@ async function hesaplaHam(A, B, zaman, env) {
     km: sonuc.km, dakika: sonuc.dk, fiyatlar: araclar(sonuc.toplam), ticari: "taksimetreden %10 indirimli",
     enYakin: sonuc.enYakin, enUc: sonuc.enUc, sehirDisi: disIl, trafik: sonuc.kaynak === "trafik" ? "canlı" : "saat tahmini", ucBolge,
     // iç alanlar (kontrol için), asistana gösterilmez
-    hizliYol: sonuc.hizliYol, yolSecenek: sonuc.yolSecenek, kusUcusu: sonuc.kus, kmDuzeltme: sonuc.duzeltme || undefined, noktalar: [yerOzet(A), yerOzet(B)],
+    hizliYol: sonuc.hizliYol, yolSecenek: sonuc.yolSecenek, kusUcusu: sonuc.kus, kmDuzeltme: sonuc.duzeltme || undefined, karsiYaka: sonuc.karsi, noktalar: [yerOzet(A), yerOzet(B)],
   };
 }
 // Asistana gösterilmeyen iç alanlar
-export const IC_ALANLAR = ["ucBolge", "hizliYol", "yolSecenek", "kusUcusu", "kmDuzeltme", "noktalar"];
+export const IC_ALANLAR = ["ucBolge", "hizliYol", "yolSecenek", "kusUcusu", "kmDuzeltme", "karsiYaka", "noktalar", "sebep", "bulunan"];
 
 // Bulunan yerin kısa özeti (kayıt ve kontrol için)
 function yerOzet(y) {
   if (!y) return null;
   if (y.tur === "ilce") return { tur: "ilce", ad: y.ilce };
+  if (y.tur === "hata") return { tur: "hata", ad: y.bulunan, il: y.il };
   return { tur: y.tur, ad: y.bulunan || y.yer || y.ad, n: Array.isArray(y.n) ? [+(+y.n[0]).toFixed(5), +(+y.n[1]).toFixed(5)] : undefined };
 }
 // Aynı yer anahtarı: ilçe adı / bilinen yer / koordinat (~100 m)
@@ -424,16 +571,19 @@ export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak) {
   const kaydet = async (s, anahtar) => {
     if (!m) return null;
     const ozet = { ...kayit };
-    if (s.hata) ozet.hata = s.hata;
-    else Object.assign(ozet, { km: s.km, dk: s.dakika, hizliKm: s.hizliYol && s.hizliYol.km, hizliDk: s.hizliYol && s.hizliYol.dakika, kus: s.kusUcusu, duzeltme: s.kmDuzeltme ? 1 : 0, duzeltmeAyrinti: s.kmDuzeltme, binek: s.fiyatlar && s.fiyatlar.binek, mod: s.mod });
+    if (s.hata) { ozet.hata = s.hata + (s.sebep ? ":" + s.sebep : ""); if (s.bulunan) ozet.hataBulunan = s.bulunan; }
+    else Object.assign(ozet, { km: s.km, dk: s.dakika, hizliKm: s.hizliYol && s.hizliYol.km, hizliDk: s.hizliYol && s.hizliYol.dakika, kus: s.kusUcusu, duzeltme: s.kmDuzeltme ? 1 : 0, duzeltmeAyrinti: s.kmDuzeltme, karsi: s.karsiYaka ? (s.karsiYaka === true ? 1 : s.karsiYaka) : 0, binek: s.fiyatlar && s.fiyatlar.binek, mod: s.mod });
     try { return await m.fiyatSabitle(anahtar || "", s.hata ? null : s, ozet); } catch (e) { return null; }
   };
-  if (!A || !B) {
-    const s = !A ? { hata: "nereden_bulunamadi", nereden } : { hata: "nereye_bulunamadi", nereye };
+  const hataA = !A || A.tur === "hata", hataB = !B || B.tur === "hata";
+  if (hataA || hataB) {
+    const Y = hataA ? A : B;
+    const s = hataA ? { hata: "nereden_bulunamadi", nereden } : { hata: "nereye_bulunamadi", nereye };
+    if (Y && Y.sebep) Object.assign(s, { sebep: Y.sebep, bulunan: Y.bulunan, mesaj: "Yer bulunamadı, lütfen ilçe ve mahalle yazın." });
     await kaydet(s, "");
     return s;
   }
-  const anahtar = "g|" + yerAnahtar(A) + "|" + yerAnahtar(B) + "|" + kayit.saat;
+  const anahtar = "g2|" + yerAnahtar(A) + "|" + yerAnahtar(B) + "|" + kayit.saat;
   if (m) {
     try {
       const eski = await m.fiyatAl(anahtar);

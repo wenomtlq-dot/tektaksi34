@@ -1334,7 +1334,7 @@ function guncelle(on) {
   var d = s.d;
   if (!d || d.hata || !d.fiyatlar) {
     kutu.className = "fiyat yok";
-    kutu.textContent = d && d.hata === "cok_istek" ? "💬 Fiyat için WhatsApp'tan yazın, hemen dönüş yapalım." : "💬 Bu adresi bulamadık. Semt/mahalle adını yazın ya da WhatsApp'tan yazın, hemen dönüş yapalım.";
+    kutu.textContent = d && d.hata === "cok_istek" ? "💬 Fiyat için WhatsApp'tan yazın, hemen dönüş yapalım." : d && d.mesaj ? "📍 " + d.mesaj + " Ya da WhatsApp'tan yazın, hemen dönüş yapalım." : "💬 Bu adresi bulamadık. Semt/mahalle adını yazın ya da WhatsApp'tan yazın, hemen dönüş yapalım.";
     yazi.textContent = "WhatsApp'tan Fiyat Al";
     return;
   }

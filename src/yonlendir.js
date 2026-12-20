@@ -377,7 +377,7 @@ export default {
         const [g, d] = await Promise.all([fiyatHesapla(A, B, z, env, kaynak), fiyatHesapla(B, A, dz, env, kaynak)]);
         if (g.hata) return json(g);
         if (d.hata) return json({ ...g, donusHata: d.hata });
-        return json({ ...g, donus: { nereden: d.nereden, nereye: d.nereye, km: d.km, dakika: d.dakika, fiyatlar: d.fiyatlar, trafik: d.trafik, hizliYol: d.hizliYol, yolSecenek: d.yolSecenek, kusUcusu: d.kusUcusu, kmDuzeltme: d.kmDuzeltme, noktalar: d.noktalar },
+        return json({ ...g, donus: { nereden: d.nereden, nereye: d.nereye, km: d.km, dakika: d.dakika, fiyatlar: d.fiyatlar, trafik: d.trafik, hizliYol: d.hizliYol, yolSecenek: d.yolSecenek, kusUcusu: d.kusUcusu, kmDuzeltme: d.kmDuzeltme, karsiYaka: d.karsiYaka, noktalar: d.noktalar },
           gidisDonus: gidisDonus(g.fiyatlar, d.fiyatlar), indirimYuzde: GIDIS_DONUS_INDIRIM });
       } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
     }

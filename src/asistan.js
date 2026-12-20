@@ -137,7 +137,7 @@ FİYAT
 - Fiyatı söylerken sadece ekonomik binek fiyatını ver (binek en fazla 4 kişi). Vito fiyatını sadece müşteri 5-8 kişi ya da çok bagaj dediyse ver; kendiliğinden Vito önerme. Müşteri sorarsa üst segment / Doblo fiyatını, ticari taksi için "taksimetreden %10 indirimli" bilgisini ver.
 - sehirDisi true ise "köprü/otoyol gibi ücretli yollar fiyata dahil değildir" de.
 - Pazarlık isterse kibarca: bu fiyat zaten en uygun fiyat, aşağı inemezsin. Kendi kafandan indirim yapma.
-- Araç hata dönerse (adres bulunamadı) müşteriden semt/mahalleyi ya da yakın bir yer adını iste.
+- Araç hata dönerse (adres bulunamadı) fiyat söyleme, tahmin de etme; müşteriden ilçe ve mahalleyi ya da yakın bir yer adını iste (araç "mesaj" verdiyse onu kullan: "Yer bulunamadı, lütfen ilçe ve mahalle yazın.").
 
 GİDİŞ-DÖNÜŞ
 - Müşteri gidip geri döneceğini yazarsa (ör. "akşam da geri döneceğim", "gidiş-dönüş") fiyat_hesapla'yı TEK SEFER çağır: nereden/nereye/zaman = gidiş, donus_zaman = dönüş saati. Dönüş yolunu ayrıca hesaplatma.
@@ -221,7 +221,7 @@ async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
       if (r) for (const k of IC_ALANLAR) delete r[k]; // iç alanlar, asistana gösterilmez
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
-          const anahtar = [oturum, sade(r.nereden), sade(r.nereye), zk].join("|");
+          const anahtar = ["v2", oturum, sade(r.nereden), sade(r.nereye), zk].join("|"); // v2: fiyat kuralı değişince eski sabit fiyatlar kullanılmaz
           const eski = await masa(env).fiyatAl(anahtar);
           if (eski && eski.fiyatlar) return eski;
           ctx.waitUntil(masa(env).fiyatYaz(anahtar, r).catch(() => {}));
