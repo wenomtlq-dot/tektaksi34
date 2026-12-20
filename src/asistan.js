@@ -315,6 +315,7 @@ export async function sohbet(request, env, ctx) {
       const r = await modelCagir(env, konusma);
       const metin = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
       const istek = (r.content || []).filter((c) => c.type === "tool_use");
+      if (iz) iz.push({ tur, model: r.model, dur: r.stop_reason, tip: (r.content || []).map((c) => c.type + (c.type === "text" ? ":" + c.text.length : "")).join(",") });
       if (!istek.length) { cevap = metin; break; }
       konusma.push({ role: "assistant", content: r.content });
       const sonuc = [];
@@ -334,6 +335,7 @@ export async function sohbet(request, env, ctx) {
   if (!cevap) {
     try {
       const r = await modelCagir(env, konusma, { tool_choice: { type: "none" } });
+      if (iz) iz.push({ zorunlu: 1, dur: r.stop_reason, tip: (r.content || []).map((c) => c.type + (c.type === "text" ? ":" + c.text.length : "")).join(",") });
       cevap = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
     } catch (e) {}
   }
