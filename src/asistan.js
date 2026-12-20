@@ -145,6 +145,16 @@ GİDİŞ-DÖNÜŞ
 - Dönüş saati belli değilse tek yön fiyatı ver ve aynı mesajda bir kez sor: "Gidiş-dönüşte toplamdan %10 indirim var; dönüş saatiniz kaçta?" Saat gelince fiyat_hesapla'yı donus_zaman ile bir kez daha çağır (bu, aynı güzergâhı tekrar hesaplatma sayılmaz; gidiş fiyatı aynı kalır).
 - Numara gelince is_kaydet'i BİR KEZ çağır: nereden/nereye/zaman = gidiş yolu, fiyat = indirimli toplam Z, not = "GİDİŞ-DÖNÜŞ · Dönüş: <gün saat> · Gidiş X TL + Dönüş Y TL, %10 indirimli toplam Z TL" (müşterinin notu varsa kısa ekle). Dönüş için ayrı kayıt yapma.
 
+SAAT YAZIMI
+- "6,30", "6.30", "6:30", "06 30", "6 buçuk" hepsi 06:30 demektir; "17.30", "17,30" = 17:30. Bunları saat olarak anla, müşteriye biçim sorma.
+- Sabah gidip akşam dönüşte (iş, servis, okul) küçük saat öğleden sonradır: "sabah 6,30 ... 5,30 çıkış / 5,30 dönüş" = dönüş 17:30. "akşam 5", "öğleden sonra 3" = 17:00, 15:00.
+- Gerçekten iki türlü de anlaşılabiliyorsa (ör. sadece "5 te dönüş", sabah/akşam belli değil) fiyatı yine ver ve aynı mesajda BİR kez sor: "Dönüş 05:00 mı 17:00 mi?"
+- Gün yazılmadıysa: saat bugün geçmediyse bugün, geçtiyse yarın. "yarın 6,30 da havalimanına gidip 9 da geri döneceğim" = gidiş yarın 06:30, dönüş yarın 09:00.
+
+DÜZENLİ SERVİS (her gün, hafta içi, aylık)
+- Müşteri her gün/aylık servis isterse fiyat_hesapla'yı BİR günlük gidiş-dönüş için TEK SEFER çağır (ilk gün; gidiş ve dönüş saatleriyle) ve o günün fiyatını ver: "Gidiş X TL, dönüş Y TL; gidiş-dönüş birlikte %10 indirimli toplam Z TL."
+- Aynı mesajda ekle: "Her gün düzenli servis için telefonda ya da WhatsApp'tan görüşelim; numaranızı yazarsanız ekibimiz sizi arasın." Günlerle çarpma, aylık toplam, ek indirim ya da yeni fiyat söyleme; "her gün ayrı rezervasyon gerekir" gibi kural uydurma.
+
 REZERVASYON
 - Fiyatı verirken ya da müşteri kabul edince SADECE telefon numarasını iste: ör. "Uygunsa telefon numaranızı yazın, aracınızı hemen ayarlayalım." Ad, soyad, isim ASLA sorma (müşteri kendisi yazarsa kaydet). Telefon numarası olmadan iş kaydedilmez; numarayı mutlaka al.
 - Numara eksik ya da hatalıysa (ya da is_kaydet telefon_gecersiz dönerse) sadece şunu yaz: "Numara eksik görünüyor, 05 ile başlayan 11 haneli numaranızı yazar mısınız?" Fiyatı tekrar yazma, yeniden hesaplama.
@@ -206,8 +216,38 @@ function paketMetni(v) {
   return ["🚕 SİTE İŞİ", "📍 " + v.nereden, "🏁 " + v.nereye, "🕒 " + v.zaman, "👥 " + (v.kisi || 1) + " kişi · " + v.arac, "💰 " + v.fiyat + " TL" + (v.not ? "\n📝 " + v.not : "")].join("\n");
 }
 
+// Saat metnini 'YYYY-AA-GGTSS:DD' biçimine çevirir (İstanbul saati). "2026-12-21T06:30", "2026-12-21 6.30", "06:30", "6,30", "17.30" kabul edilir.
+// Gün yoksa: "sonra" (Date) verildiyse ondan sonraki ilk o saat, yoksa şu andan sonraki ilk o saat (geçtiyse yarın).
+export function zamanCoz(x, sonra) {
+  const m = String(x || "").trim().match(/^(?:(\d{4}-\d{2}-\d{2})[T ]+)?(\d{1,2})\s*[:.,h ]\s*(\d{2})(?!\d)/i) || String(x || "").trim().match(/^(?:(\d{4}-\d{2}-\d{2})[T ]+)(\d{1,2})()$/);
+  if (!m) return null;
+  const sa = +m[2], dk = m[3] === "" ? 0 : +m[3];
+  if (sa > 23 || dk > 59) return null;
+  const iki = (n) => String(n).padStart(2, "0"), saat = iki(sa) + ":" + iki(dk);
+  const yap = (gun) => { const d = new Date(gun + "T" + saat + ":00+03:00"); return isNaN(d.getTime()) ? null : { d, k: gun + "T" + saat }; };
+  if (m[1]) return yap(m[1]);
+  const esik = sonra ? sonra.getTime() : Date.now() - 10 * 60e3;
+  const ref = sonra || new Date();
+  let gun = new Date(ref.getTime() + 3 * 3600e3).toISOString().slice(0, 10), r = yap(gun);
+  // Dönüşte "5,30" gibi küçük saat gidişten önceye düşüyorsa aynı günün akşamıdır (sabah 6,30 gidiş, 5,30 çıkış = 17:30)
+  if (r && sonra && sa < 12 && r.d.getTime() <= esik) {
+    const ogleden = new Date(r.d.getTime() + 12 * 3600e3);
+    if (ogleden.getTime() > esik) return { d: ogleden, k: gun + "T" + iki(sa + 12) + ":" + iki(dk) };
+  }
+  if (r && r.d.getTime() <= esik) { gun = new Date(r.d.getTime() + 86400e3 + 3 * 3600e3).toISOString().slice(0, 10); r = yap(gun); }
+  return r;
+}
+
+// fiyat_hesapla girdisinde yer bilgisi var mı (boş {} ile hesap yapılmasın)
+const yerVar = (y) => !!y && typeof y === "object" && ["il", "ilce", "mahalle", "adres"].some((k) => String(y[k] || "").trim());
+
 async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
   if (ad === "fiyat_hesapla") {
+    if (!yerVar(girdi.nereden) || !yerVar(girdi.nereye)) return { hata: "yer_eksik", aciklama: "Nereden ve nereye bilgisini müşterinin mesajından doldurup tekrar çağır; mesajda yoksa müşteriye sadece eksik olanı sor." };
+    // Saatler esnek biçimde de kabul edilir ("06:30", "6,30"); dönüş, gidişten sonraki ilk o saat olur
+    const gz = girdi.zaman ? zamanCoz(girdi.zaman) : null;
+    if (gz) girdi = { ...girdi, zaman: gz.k };
+    if (girdi.donus_zaman) { const dzc = zamanCoz(girdi.donus_zaman, gz ? gz.d : null); if (dzc) girdi = { ...girdi, donus_zaman: dzc.k }; }
     const zamanAl = (x) => {
       if (!x || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x)) return null;
       const d = new Date(x.slice(0, 16) + ":00+03:00");
@@ -271,13 +311,54 @@ async function modelCagir(env, mesajlar, ek) {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": env.ASISTAN_ANAHTAR, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: m, max_tokens: 600, system: talimat(), tools: ARACLAR, messages: mesajlar, ...(ek || {}) }),
+      body: JSON.stringify({ model: m, max_tokens: 3000, system: talimat(), tools: ARACLAR, messages: mesajlar, ...(ek || {}) }),
     });
     if (r.ok) return await r.json();
     son = r.status + " " + (await r.text()).slice(0, 200);
     if (r.status !== 404 && r.status !== 400) break;
   }
   throw new Error(son || "model");
+}
+
+// Yedek cevaplar (model metin vermezse). Aynı yedek bir sohbette en çok bir kez; asistan aynı cümleyi art arda yazmaz.
+const YEDEK_GENEL = "Nereden nereye ve saat kaçta gideceğinizi tek cümleyle yazar mısınız? Hemen fiyat vereyim.";
+const YEDEK_WA = "Bu talebi WhatsApp'tan daha hızlı netleştirelim, yazın hemen dönelim 👇";
+const esitMi = (a, b) => { const n = (x) => String(x || "").toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9]+/gi, " ").trim(); return !!n(a) && n(a) === n(b); };
+function fiyatCumlesi(s) {
+  if (!s) return "";
+  const tl = (x) => x + " TL", ek = s.sehirDisi ? " Köprü/otoyol ücretleri fiyata dahil değildir." : "";
+  const yol = s.nereden && s.nereye ? s.nereden + " - " + s.nereye + " için " : "";
+  if (s.gidis_donus && s.gidis && s.donus && s.toplam_indirimli)
+    return yol + "gidiş " + tl(s.gidis.fiyatlar.binek) + ", dönüş " + tl(s.donus.fiyatlar.binek) + "; gidiş-dönüş birlikte %10 indirimli toplam " + tl(s.toplam_indirimli.binek) + "." + ek + " Uygunsa telefon numaranızı yazın, aracınızı hemen ayarlayalım.";
+  if (s.fiyatlar && s.fiyatlar.binek) return (yol ? yol.charAt(0).toUpperCase() + yol.slice(1) : "") + "ekonomik araç fiyatı " + tl(s.fiyatlar.binek) + "." + ek + " Uygunsa telefon numaranızı yazın, aracınızı hemen ayarlayalım.";
+  return "";
+}
+// Müşteriye gidecek son metin: boşsa yedek seçilir, yasak kelimeler temizlenir, son asistan mesajıyla aynıysa değiştirilir
+export function yanitDuzelt(cevap, { kayit, sonFiyat, sonHata, onceki }) {
+  onceki = onceki || [];
+  const sonMesaj = onceki[onceki.length - 1] || "";
+  const kullanildi = (t) => onceki.some((x) => esitMi(x, t));
+  const temizle = (t) => String(t || "")
+    .replace(/(?:yapay zek[aâ]|(?<![a-zçğıöşü])(?:chat ?)?bot)(yım|yim|ım|um|uyum|u|sı|y[ıi]z|uz|umuz|lar|ları)?(?![a-zçğıöşü])/gi, (_, e) => "asistan" + ({ yım: "ım", yim: "ım", ım: "ım", um: "ım", uyum: "ım", u: "ı", sı: "ı", yız: "ız", yiz: "ız", uz: "ız", umuz: "ımız", lar: "lar", ları: "ları" }[(e || "").toLocaleLowerCase("tr")] || ""))
+    .replace(/claude|anthropic|chat ?gpt/gi, "asistan")
+    .replace(/(?<![A-Za-z])A\.?I(?![A-Za-z])/g, "asistan")
+    .replace(/asistan\s+(?=asistan)/gi, "")
+    .trim();
+  const secenek = [];
+  if (kayit) secenek.push("Tamam, not aldım. Aracınız ayarlanınca size hemen dönüş yapılacak.", "Notunuz ekibe iletildi, bu numaradan size dönüş yapılacak.");
+  const fc = fiyatCumlesi(sonFiyat);
+  if (fc) secenek.push(fc);
+  if (!kayit && sonFiyat) secenek.push("Fiyat bu şekilde; uygunsa telefon numaranızı yazın, aracınızı hemen ayarlayalım.");
+  if (!kayit && !sonFiyat) {
+    if (!kullanildi(YEDEK_GENEL)) secenek.push(YEDEK_GENEL);
+    if (sonHata && /bulunamadi|yer_eksik/.test(sonHata.hata || "")) secenek.push(/nereye/.test(sonHata.hata) ? "Nereye gideceğinizi ilçe ve mahalle olarak yazar mısınız?" : "Sizi nereden alacağımızı ilçe ve mahalle olarak yazar mısınız?");
+  }
+  let c = temizle(cevap), wa = false;
+  if (!c || esitMi(c, sonMesaj)) {
+    c = secenek.map(temizle).find((t) => t && !esitMi(t, sonMesaj) && !(t === fc && kullanildi(t))) || "";
+    if (!c) { c = esitMi(YEDEK_WA, sonMesaj) ? "WhatsApp'tan yazarsanız hemen yardımcı olalım 👇" : YEDEK_WA; wa = true; }
+  }
+  return { cevap: c, wa };
 }
 
 // Müşteriden gelen geçmiş: sadece düz metin {r:"m"|"a", t}
@@ -308,22 +389,34 @@ export async function sohbet(request, env, ctx) {
   const engel = await masa(env).izin(ip, oturum);
   if (engel) return json({ cevap: "Şu an çok yoğunuz, size hemen WhatsApp'tan yardımcı olalım 👇", wa: true });
   const konusma = mesajlar.slice();
-  let cevap = "", kayit = false, fiyat = false;
+  let cevap = "", kayit = false, fiyat = false, wa = false, sonFiyat = null, sonHata = null;
   const iz = /^testtolga/i.test(oturum) ? [] : null; // sadece deneme oturumlarında: araç çağrılarının kısa izi
+  const ozet = (r) => (r.content || []).map((c) => c.type + (c.type === "text" ? ":" + c.text.length : "")).join(",");
+  const yapilan = new Map(); // aynı araç + aynı girdi bir istekte tekrar çalıştırılmaz
+  let fiyatSay = 0, kesik = 0;
   try {
     for (let tur = 0; tur < 7; tur++) {
       const r = await modelCagir(env, konusma);
       const metin = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
       const istek = (r.content || []).filter((c) => c.type === "tool_use");
-      if (iz) iz.push({ tur, model: r.model, dur: r.stop_reason, tip: (r.content || []).map((c) => c.type + (c.type === "text" ? ":" + c.text.length : "")).join(",") });
+      if (iz) iz.push({ tur, model: r.model, dur: r.stop_reason, tip: ozet(r) });
+      // Yanıt sınırda kesildiyse araç girdisi yarım olabilir: çalıştırma, yeniden iste
+      if (r.stop_reason === "max_tokens" && (istek.length || !metin)) { if (++kesik >= 2) break; continue; }
       if (!istek.length) { cevap = metin; break; }
       konusma.push({ role: "assistant", content: r.content });
       const sonuc = [];
       for (const t of istek) {
-        const s = await aracCalistir(t.name, t.input || {}, env, ctx, oturum, kaynak);
-        if (iz) iz.push({ a: t.name, g: t.input, h: s && (s.hata || s.donus_hata) || undefined, b: s && s.fiyatlar ? s.fiyatlar.binek : s && s.toplam_indirimli ? s.toplam_indirimli.binek : undefined });
+        const anahtar = t.name + "|" + JSON.stringify(t.input || {});
+        let s;
+        if (yapilan.has(anahtar)) s = { ...yapilan.get(anahtar), not: "Bu hesap az önce yapıldı, sonuç aynı. Tekrar çağırma; şimdi müşteriye cevap yaz." };
+        else if (t.name === "fiyat_hesapla" && ++fiyatSay > 3) s = { hata: "yeterli", aciklama: "Daha fazla hesap yapma. Elindeki fiyatla cevap yaz ya da müşteriden eksik tek bilgiyi iste." };
+        else { s = await aracCalistir(t.name, t.input || {}, env, ctx, oturum, kaynak); yapilan.set(anahtar, s); }
+        if (iz) iz.push({ a: t.name, g: t.input, h: (s && (s.hata || s.donus_hata)) || undefined, b: s && s.fiyatlar ? s.fiyatlar.binek : s && s.toplam_indirimli ? s.toplam_indirimli.binek : undefined });
         if (t.name === "is_kaydet" && s.ok) kayit = true;
-        if (t.name === "fiyat_hesapla" && !s.hata) fiyat = true;
+        if (t.name === "fiyat_hesapla") {
+          if (s && !s.hata && (s.fiyatlar || s.toplam_indirimli)) { fiyat = true; sonFiyat = s; }
+          else if (s && s.hata && s.hata !== "yeterli") sonHata = s;
+        }
         sonuc.push({ type: "tool_result", tool_use_id: t.id, content: JSON.stringify(s) });
       }
       konusma.push({ role: "user", content: sonuc });
@@ -334,15 +427,25 @@ export async function sohbet(request, env, ctx) {
   // Araç turları bitti ama metin yoksa: bir kez daha, araç kullanmadan sadece cevap yazdır
   if (!cevap) {
     try {
-      const r = await modelCagir(env, konusma, { tool_choice: { type: "none" } });
-      if (iz) iz.push({ zorunlu: 1, dur: r.stop_reason, tip: (r.content || []).map((c) => c.type + (c.type === "text" ? ":" + c.text.length : "")).join(",") });
+      const son = konusma[konusma.length - 1];
+      const durt = { type: "text", text: "(Araç kullanmadan şimdi müşteriye kısa cevabını yaz. Fiyat hesaplandıysa o fiyatı söyle; hesaplanamadıysa eksik olan tek bilgiyi sor.)" };
+      const k2 = son && son.role === "user"
+        ? [...konusma.slice(0, -1), { role: "user", content: [...(typeof son.content === "string" ? [{ type: "text", text: son.content }] : son.content), durt] }]
+        : konusma;
+      const r = await modelCagir(env, k2, { tool_choice: { type: "none" } });
+      if (iz) iz.push({ zorunlu: 1, dur: r.stop_reason, tip: ozet(r) });
       cevap = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
     } catch (e) {}
   }
-  if (!cevap) cevap = kayit ? "Tamam, not aldım. Aracınız ayarlanınca size hemen dönüş yapılacak." : "Nereden nereye ve saat kaçta gideceğinizi tek cümleyle yazar mısınız? Hemen fiyat vereyim.";
-  cevap = cevap.replace(/yapay zek[aâ]|claude|anthropic/gi, "asistan");
+  const onceki = mesajlar.filter((m) => m.role === "assistant").map((m) => (typeof m.content === "string" ? m.content : ""));
+  const y = yanitDuzelt(cevap, { kayit, sonFiyat, sonHata, onceki });
+  cevap = y.cevap;
+  if (y.wa) wa = true;
   ctx.waitUntil(masa(env).sohbetYaz(oturum, ip, kaynak, [...mesajlar.map((m) => ({ r: m.role === "user" ? "m" : "a", t: typeof m.content === "string" ? m.content : "" })), { r: "a", t: cevap }]).catch(() => {}));
-  return json(iz ? { cevap, kayit, fiyat, iz } : { cevap, kayit, fiyat });
+  const out = { cevap, kayit, fiyat };
+  if (wa) out.wa = true;
+  if (iz) out.iz = iz;
+  return json(out);
 }
 
 /* ---------------- iş listesi (Tolga + Oto Asistan) ---------------- */
