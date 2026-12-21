@@ -240,7 +240,7 @@ export function yazimCoz(metin, ilceYazi, bag) {
     // "Florya Şenlikköy", "Bağcılar Güneşli" gibi aynı ilçede iki tam ad: sondaki (daha ayrıntılı) ad alınır
     if (ist.length > 1 && ist.every((r) => r.ipucu) && new Set(ist.map((r) => r.ilce)).size === 1) ist = [ist.reduce((m, r) => (r.pos > m.pos ? r : m))];
     // 3 ve daha çok ayrı yer (Cumhuriyet, Göztepe…): hemen sorulur. 2 yer: önce harita araması (en bilinen olanı bulur), bulamazsa sorulur.
-    if (ist.length > 1) return { ...sonuc("oneri"), aday: ist.slice(0, 3).map(ozet), zayif: ist.length < 3 };
+    if (ist.length > 1) return { ...sonuc("oneri"), aday: ist.slice(0, 3).map(ozet), zayif: ist.length < 3, ayniAd: true };
     if (ist.length === 1) return sonuc(ilceDuzeltme ? "duzeltme" : "tam", ist[0]);
     return sonuc(ilceDuzeltme ? "duzeltme" : "tam", ayni[0]);
   }
