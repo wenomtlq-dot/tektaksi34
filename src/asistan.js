@@ -2,7 +2,7 @@
 // Kaydedilen işler: /?isler=ISLER_ANAHTAR (liste ekranı) ve GET /api/isler?k=ISLER_ANAHTAR (Oto Asistan çeker).
 // Gerekli gizli ayarlar (Cloudflare > tektaksi34 > Ayarlar > Değişkenler): ASISTAN_ANAHTAR, ISLER_ANAHTAR; isteğe bağlı TRAFIK_ANAHTAR (TomTom).
 import { DurableObject } from "cloudflare:workers";
-import { fiyatHesapla, gidisDonus, GIDIS_DONUS_INDIRIM, IC_ALANLAR, bilinenYer } from "./fiyat.js";
+import { fiyatHesapla, gidisDonusHesap, GIDIS_DONUS_INDIRIM, IC_ALANLAR, bilinenYer, piyasaAl, tarifePaylari } from "./fiyat.js";
 
 const MODEL = ["claude-haiku-5-5", "claude-haiku-4-5"];
 const SINIR = { ipSaat: 40, oturum: 60, gun: 2000, mesajUzun: 600 };
@@ -19,7 +19,38 @@ export class Masa extends DurableObject {
       CREATE TABLE IF NOT EXISTS sayim (anahtar TEXT PRIMARY KEY, adet INTEGER, bitis INTEGER);
       CREATE TABLE IF NOT EXISTS fiyat_sabit (anahtar TEXT PRIMARY KEY, zaman INTEGER, veri TEXT);
       CREATE TABLE IF NOT EXISTS fiyat_kayit (id INTEGER PRIMARY KEY AUTOINCREMENT, zaman INTEGER, veri TEXT);
-      CREATE INDEX IF NOT EXISTS fiyat_kayit_zaman ON fiyat_kayit(zaman);`);
+      CREATE INDEX IF NOT EXISTS fiyat_kayit_zaman ON fiyat_kayit(zaman);
+      CREATE TABLE IF NOT EXISTS depo (ad TEXT PRIMARY KEY, zaman INTEGER, veri TEXT);
+      CREATE TABLE IF NOT EXISTS merkez_km (anahtar TEXT PRIMARY KEY, km REAL, zaman INTEGER);
+      CREATE TABLE IF NOT EXISTS oturum_fiyat (id INTEGER PRIMARY KEY AUTOINCREMENT, oturum TEXT, zaman INTEGER, veri TEXT);
+      CREATE INDEX IF NOT EXISTS oturum_fiyat_oturum ON oturum_fiyat(oturum);`);
+  }
+  // Piyasa tablosu kaydı ("piyasa"; bir önceki "piyasa-onceki")
+  async piyasaOku(ad) {
+    const r = this.sql.exec("SELECT veri FROM depo WHERE ad = ?", ad || "piyasa").toArray()[0];
+    try { return r ? JSON.parse(r.veri) : null; } catch (e) { return null; }
+  }
+  async piyasaZaman(ad) {
+    const r = this.sql.exec("SELECT zaman FROM depo WHERE ad = ?", ad || "piyasa").toArray()[0];
+    return r ? r.zaman : null;
+  }
+  async piyasaYaz(kayit) {
+    const eski = this.sql.exec("SELECT zaman, veri FROM depo WHERE ad = 'piyasa'").toArray()[0];
+    if (eski) this.sql.exec("INSERT OR REPLACE INTO depo (ad, zaman, veri) VALUES ('piyasa-onceki', ?, ?)", eski.zaman, eski.veri);
+    this.sql.exec("INSERT OR REPLACE INTO depo (ad, zaman, veri) VALUES ('piyasa', ?, ?)", Date.now(), JSON.stringify(kayit));
+    return { onceki: eski ? (JSON.parse(eski.veri) || {}).surum || null : null };
+  }
+  // İlçe merkezleri / özel noktalar arası yol km'si (kalıcı)
+  async merkezKmAl(k) { const r = this.sql.exec("SELECT km FROM merkez_km WHERE anahtar = ?", k).toArray()[0]; return r ? r.km : null; }
+  async merkezKmYaz(k, km) { this.sql.exec("INSERT OR REPLACE INTO merkez_km (anahtar, km, zaman) VALUES (?, ?, ?)", k, km, Date.now()); return true; }
+  // Asistanın oturumda söylediği fiyatların şoför payı (iş kaydına yazmak için; 2 gün tutulur)
+  async oturumFiyatEkle(oturum, veri) {
+    this.sql.exec("INSERT INTO oturum_fiyat (oturum, zaman, veri) VALUES (?, ?, ?)", oturum, Date.now(), JSON.stringify(veri));
+    if (Math.random() < 0.05) this.sql.exec("DELETE FROM oturum_fiyat WHERE zaman < ?", Date.now() - 2 * 86400e3);
+    return true;
+  }
+  async oturumFiyatlar(oturum) {
+    return this.sql.exec("SELECT veri FROM oturum_fiyat WHERE oturum = ? ORDER BY id DESC LIMIT 30", oturum).toArray().map((r) => JSON.parse(r.veri));
   }
   // Ortak fiyat sabitleme (site formu, fiyat servisi, asistan): ilk hesaplanan fiyat 30 dk aynen döner; hesap kaydı 14 gün tutulur
   async fiyatSabitle(anahtar, veri, kayit) {
@@ -215,7 +246,7 @@ function telefonDuzelt(t) {
 }
 
 function paketMetni(v) {
-  return ["🚕 SİTE İŞİ", "📍 " + v.nereden, "🏁 " + v.nereye, "🕒 " + v.zaman, "👥 " + (v.kisi || 1) + " kişi · " + v.arac, "💰 " + v.fiyat + " TL" + (v.not ? "\n📝 " + v.not : "")].join("\n");
+  return ["🚕 SİTE İŞİ", "📍 " + v.nereden, "🏁 " + v.nereye, "🕒 " + v.zaman, "👥 " + (v.kisi || 1) + " kişi · " + v.arac, "💰 " + v.fiyat + " TL" + (v.soforPayi ? "\n🚖 Şoför: " + v.soforPayi + " TL" : "") + (v.not ? "\n📝 " + v.not : "")].join("\n");
 }
 
 // Saat metnini 'YYYY-AA-GGTSS:DD' biçimine çevirir (İstanbul saati). "2026-12-21T06:30", "2026-12-21 6.30", "06:30", "6,30", "17.30" kabul edilir.
@@ -243,7 +274,7 @@ export function zamanCoz(x, sonra) {
 // fiyat_hesapla girdisinde yer bilgisi var mı (boş {} ile hesap yapılmasın)
 const yerVar = (y) => !!y && typeof y === "object" && ["il", "ilce", "mahalle", "adres"].some((k) => String(y[k] || "").trim());
 
-async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
+export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
   if (ad === "fiyat_hesapla") {
     if (!yerVar(girdi.nereden) || !yerVar(girdi.nereye)) return { hata: "yer_eksik", aciklama: "Nereden ve nereye bilgisini müşterinin mesajından doldurup tekrar çağır; mesajda yoksa müşteriye sadece eksik olanı sor." };
     // Havalimanı / otogar gibi bilinen tek noktalı yerlere karşı tarafın ilçesi eklenmişse atılır ("Havalimanı, Bağcılar" Bağcılar içinde aranmasın)
@@ -258,14 +289,14 @@ async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
       return isNaN(d.getTime()) ? null : d;
     };
     const sade = (x) => String(x || "").toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
-    // Tek yol: hesapla + aynı oturumda aynı güzergâh/saat için ilk fiyatı 30 dk sabit tut
+    // Tek yol: hesapla + aynı oturumda aynı güzergâh/saat için ilk fiyatı 30 dk sabit tut (tam sonuç; iç alanlar gosterilecek() ile atılır)
     const tekYol = async (nereden, nereye, zs) => {
       const z = zamanAl(zs), zk = z ? zs.slice(0, 16) : "hemen";
       const r = await fiyatHesapla(nereden || {}, nereye || {}, z || new Date(), env, "asistan");
-      if (r) for (const k of IC_ALANLAR) delete r[k]; // iç alanlar, asistana gösterilmez
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
-          const anahtar = ["v3", oturum, sade(r.nereden), sade(r.nereye), zk].join("|"); // v3: fiyat/konum kuralı değişince eski sabit fiyatlar kullanılmaz
+          // v4: piyasa tablosu; sürümü değişince eski sabit fiyatlar kullanılmaz
+          const anahtar = ["v4", oturum, sade(r.nereden), sade(r.nereye), zk, r.piyasaSurum || "-"].join("|");
           const eski = await masa(env).fiyatAl(anahtar);
           if (eski && eski.fiyatlar) return eski;
           ctx.waitUntil(masa(env).fiyatYaz(anahtar, r).catch(() => {}));
@@ -273,18 +304,30 @@ async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
       }
       return r;
     };
+    // Asistana (model metnine) gidecek hâli: şoför payı, komisyon ve iç alanlar yok
+    const gosterilecek = (r) => { if (!r) return r; const o = { ...r }; for (const k of IC_ALANLAR) delete o[k]; return o; };
+    // Söylenen fiyatın şoför payı oturuma yazılır (iş kaydında kullanılır; müşteriye gösterilmez)
+    const payYaz = (fiyatlar, sp, kom, kaynak, ek) => {
+      if (!oturum || !sp || !fiyatlar) return;
+      ctx.waitUntil(masa(env).oturumFiyatEkle(oturum, { fiyatlar, soforPayi: sp, komisyon: kom, kaynak, ...(ek || {}) }).catch(() => {}));
+    };
     try {
       const dz = girdi.donus_zaman ? zamanAl(girdi.donus_zaman) : null;
       if (!dz) {
-        const r = await tekYol(girdi.nereden, girdi.nereye, girdi.zaman);
+        const tam = await tekYol(girdi.nereden, girdi.nereye, girdi.zaman);
+        if (tam && !tam.hata) payYaz(tam.fiyatlar, tam.soforPayi, tam.komisyon, tam.kaynak);
+        const r = gosterilecek(tam);
         if (girdi.donus_zaman && r && !r.hata) r.donus_hata = "donus_zaman 'YYYY-AA-GGTSS:DD' biçiminde olmalı; dönüş saatini müşteriden bir kez sor.";
         return r;
       }
       // Gidiş-dönüş: her yol kendi saatiyle ayrı hesaplanır (ve ayrı sabitlenir), toplamdan %10 indirim
-      const [g, d] = await Promise.all([tekYol(girdi.nereden, girdi.nereye, girdi.zaman), tekYol(girdi.nereye, girdi.nereden, girdi.donus_zaman)]);
+      const [gt, dt] = await Promise.all([tekYol(girdi.nereden, girdi.nereye, girdi.zaman), tekYol(girdi.nereye, girdi.nereden, girdi.donus_zaman)]);
+      if (gt && !gt.hata) payYaz(gt.fiyatlar, gt.soforPayi, gt.komisyon, gt.kaynak);
+      const g = gosterilecek(gt), d = gosterilecek(dt);
       if (!g || g.hata) return g || { hata: "hesaplanamadi" };
       if (!d || d.hata) return { ...g, donus_hata: (d && d.hata) || "hesaplanamadi" };
-      const gd = gidisDonus(g.fiyatlar, d.fiyatlar), al = (k) => Object.fromEntries(Object.entries(gd).map(([a, v]) => [a, v[k]]));
+      const gdh = await gidisDonusHesap(gt, dt, env), gd = gdh.gidisDonus, al = (k) => Object.fromEntries(Object.entries(gd).map(([a, v]) => [a, v[k]]));
+      payYaz(al("toplam"), gdh.soforPayi, gdh.komisyon, gdh.kaynak, { gidisDonus: true });
       return {
         gidis_donus: true, nereden: g.nereden, nereye: g.nereye, yaklasik: !!(g.yaklasik || d.yaklasik), mod: g.mod, sehirDisi: !!(g.sehirDisi || d.sehirDisi),
         gidis: { zaman: girdi.zaman || "hemen", km: g.km, dakika: g.dakika, fiyatlar: al("gidis") },
@@ -302,6 +345,19 @@ async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
       fiyat: Math.max(0, Math.min(200000, parseInt(girdi.fiyat, 10) || 0)), ad: String(girdi.ad || "").slice(0, 80), telefon: tel,
       not: String(girdi.not || "").slice(0, 300), kaynak,
     };
+    // Şoför payı ve komisyon (iç kayıt; müşteriye söylenmez): oturumda bu araç için söylenen aynı fiyatın payı, yoksa tarife kuralıyla
+    try {
+      const ak = /vito|minib|vip/i.test(v.arac) ? "vito" : /doblo|geni/i.test(v.arac) ? "doblo" : /üst|ust|segment/i.test(v.arac) ? "ust" : /ticari|taksimetre/i.test(v.arac) ? "" : "binek";
+      if (ak && v.fiyat > 0) {
+        const l = await masa(env).oturumFiyatlar(oturum);
+        const bul = l.find((x) => x && x.fiyatlar && x.fiyatlar[ak] === v.fiyat && x.soforPayi && x.soforPayi[ak] != null);
+        if (bul) Object.assign(v, { soforPayi: bul.soforPayi[ak], komisyon: bul.komisyon[ak], fiyatKaynagi: bul.kaynak });
+        else {
+          const P = await piyasaAl(env);
+          if (P) { const t = tarifePaylari({ [ak]: v.fiyat }, P.kom); Object.assign(v, { soforPayi: t.soforPayi[ak], komisyon: t.komisyon[ak], fiyatKaynagi: "hesap" }); }
+        }
+      }
+    } catch (e) {}
     v.paket = paketMetni(v);
     const r = await masa(env).isKaydet(oturum, v);
     return { ok: true, kayit_no: r.id, guncelleme: r.guncelleme };

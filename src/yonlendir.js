@@ -7,7 +7,7 @@
 import { DurableObject } from "cloudflare:workers";
 import EKRAN from "./sayac-ekran.html";
 import { Masa, sohbet, islerApi, islerEkrani, PANEL, masaAl } from "./asistan.js";
-import { fiyatHesapla, tabloFiyatlari, gidisDonus, GIDIS_DONUS_INDIRIM } from "./fiyat.js";
+import { fiyatHesapla, tabloFiyatlari, gidisDonusHesap, GIDIS_DONUS_INDIRIM, piyasaAl, piyasaDenetle, piyasaBellekSil, gizle } from "./fiyat.js";
 export { Masa };
 // Konuşma paneli herkese açık mı? false iken sadece ?deneme=1 ile açılan tarayıcıda görünür.
 const PANEL_HERKES = true;
@@ -306,6 +306,8 @@ export class Sayac extends DurableObject {
 }
 
 function sayac(env) { return env.SAYAC.get(env.SAYAC.idFromName("tt")); }
+// Fiyat servisi anahtarı (/api/fiyat ve /api/fiyat-site?k=): şoför payı ve komisyon yalnız bununla döner
+function fiyatAnahtari(k, env) { return !!k && ((env.ISLER_ANAHTAR && k === env.ISLER_ANAHTAR) || k === ANAHTAR); }
 
 async function olayAl(request, env) {
   const bos = new Response(null, { status: 204, headers: BASLIK_YOK });
@@ -355,7 +357,7 @@ export default {
     if (url.pathname === "/api/fiyat-tablo" && request.method === "POST") {
       let d = null; try { d = await request.json(); } catch (e) {}
       const c = Array.isArray(d && d.c) ? d.c.filter((x) => Array.isArray(x) && x.length === 2).map((x) => [String(x[0]).slice(0, 60), String(x[1]).slice(0, 60)]) : [];
-      return json({ f: tabloFiyatlari(c, new Date()) });
+      return json({ f: tabloFiyatlari(c, new Date(), await piyasaAl(env).catch(() => null)) });
     }
     if (url.pathname === "/api/fiyat-site") {
       const ip = request.headers.get("cf-connecting-ip") || "?";
@@ -372,22 +374,47 @@ export default {
       // kaynak: sitenin kendi formu (tarayıcıdan aynı siteden) ya da dışarıdan fiyat servisi (Oto Asistan vb.)
       const sf = request.headers.get("sec-fetch-site") || "", rf = request.headers.get("referer") || "";
       const kaynak = sf === "same-origin" || rf.indexOf("://" + ANA + "/") > 0 ? "site formu" : "fiyat-site";
+      // Şoför payı ve komisyon yalnız geçerli anahtarla (k=) gelen isteğe döner; site formu anahtarsızdır, müşteri görmez
+      const yetkili = fiyatAnahtari(q.get("k"), env), cik = (o) => json(yetkili ? o : gizle(o));
       try {
-        if (!dz) return json(await fiyatHesapla(A, B, z, env, kaynak));
+        if (!dz) return cik(await fiyatHesapla(A, B, z, env, kaynak));
         const [g, d] = await Promise.all([fiyatHesapla(A, B, z, env, kaynak), fiyatHesapla(B, A, dz, env, kaynak)]);
-        if (g.hata) return json(g);
-        if (d.hata) return json({ ...g, donusHata: d.hata });
-        return json({ ...g, donus: { nereden: d.nereden, nereye: d.nereye, km: d.km, dakika: d.dakika, fiyatlar: d.fiyatlar, trafik: d.trafik, hizliYol: d.hizliYol, yolSecenek: d.yolSecenek, kusUcusu: d.kusUcusu, kmDuzeltme: d.kmDuzeltme, karsiYaka: d.karsiYaka, noktalar: d.noktalar },
-          gidisDonus: gidisDonus(g.fiyatlar, d.fiyatlar), indirimYuzde: GIDIS_DONUS_INDIRIM });
+        if (g.hata) return cik(g);
+        if (d.hata) return cik({ ...g, donusHata: d.hata });
+        const gd = await gidisDonusHesap(g, d, env);
+        return cik({ ...g, donus: { nereden: d.nereden, nereye: d.nereye, km: d.km, dakika: d.dakika, fiyatlar: d.fiyatlar, trafik: d.trafik, hizliYol: d.hizliYol, yolSecenek: d.yolSecenek, kusUcusu: d.kusUcusu, kmDuzeltme: d.kmDuzeltme, karsiYaka: d.karsiYaka, noktalar: d.noktalar,
+            kaynak: d.kaynak, soforPayi: d.soforPayi, komisyon: d.komisyon, piyasa: d.piyasa },
+          gidisDonus: gd.gidisDonus, indirimYuzde: GIDIS_DONUS_INDIRIM, gidisDonusKaynak: gd.kaynak, gidisDonusPay: gd.soforPayi ? { soforPayi: gd.soforPayi, komisyon: gd.komisyon } : undefined });
       } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
     }
     if (url.pathname === "/api/fiyat") {
-      const fk = url.searchParams.get("k");
-      if (!((env.ISLER_ANAHTAR && fk === env.ISLER_ANAHTAR) || fk === ANAHTAR)) return json({ hata: "yetki" }, 403);
+      if (!fiyatAnahtari(url.searchParams.get("k"), env)) return json({ hata: "yetki" }, 403);
       const parca = (on) => ({ il: url.searchParams.get(on + "_il") || "", ilce: url.searchParams.get(on + "_ilce") || "", mahalle: url.searchParams.get(on + "_mahalle") || "", adres: url.searchParams.get(on) || url.searchParams.get(on + "_adres") || "" });
       const zs = url.searchParams.get("zaman");
       const z = zs && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(zs) ? new Date(zs.slice(0, 16) + ":00+03:00") : new Date();
       try { return json(await fiyatHesapla(parca("nereden"), parca("nereye"), z, env, "fiyat-api")); } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
+    }
+    // Piyasa tablosu (şoför payı): PUT/POST yükler (önceki "piyasa-onceki" olarak saklanır), GET okur (&ozet=1: sürüm, tarih, yol sayısı)
+    if (url.pathname === "/api/piyasa") {
+      if (!env.ISLER_ANAHTAR || url.searchParams.get("k") !== env.ISLER_ANAHTAR) return json({ hata: "yetki" }, 403);
+      const m = masaAl(env);
+      if (request.method === "PUT" || request.method === "POST") {
+        let d = null;
+        try { d = JSON.parse(await request.text()); } catch (e) { return json({ ok: false, hata: "json", ayrinti: ["gövde geçerli JSON değil"] }, 400); }
+        const r = piyasaDenetle(d);
+        if (!r.ok) return json({ ok: false, hata: "denetim", ayrinti: r.hatalar }, 400);
+        const y = await m.piyasaYaz(r.kayit);
+        piyasaBellekSil();
+        return json({ ok: true, surum: r.kayit.surum, tarih: r.kayit.tarih, yol: r.yol, onceki: y.onceki });
+      }
+      if (request.method !== "GET") return json({ hata: "yontem" }, 405);
+      const ad = url.searchParams.get("onceki") ? "piyasa-onceki" : "piyasa";
+      const k = await m.piyasaOku(ad);
+      if (!k) return json({ kayit: null, not: "piyasa kaydı yok: fiyatlar tamamen tarifeden" });
+      const d = piyasaDenetle(k), zaman = await m.piyasaZaman(ad);
+      const yuklenme = zaman ? new Date(zaman + 3 * 3600e3).toISOString().slice(0, 19).replace("T", " ") : null;
+      if (url.searchParams.get("ozet")) return json({ surum: k.surum, tarih: k.tarih, yol: d.ok ? d.yol : 0, gecerli: d.ok, yuklenme });
+      return json({ kayit: k, gecerli: d.ok, yol: d.ok ? d.yol : 0, yuklenme, hatalar: d.ok ? undefined : d.hatalar });
     }
     // Fiyat hesap kaydı (son 14 gün): GET /api/fiyat-kayit?k=ISLER_ANAHTAR&gun=7
     if (url.pathname === "/api/fiyat-kayit") {
