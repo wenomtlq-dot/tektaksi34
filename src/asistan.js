@@ -1,6 +1,6 @@
 // tektaksi34 sitedeki konuşma paneli: müşteri siteden yazışır, fiyatı canlı alır, telefon bırakınca iş kaydedilir.
 // Kaydedilen işler: /?isler=ISLER_ANAHTAR (liste ekranı) ve GET /api/isler?k=ISLER_ANAHTAR (Oto Asistan çeker).
-// Gerekli gizli ayarlar (Cloudflare > tektaksi34 > Ayarlar > Değişkenler): ASISTAN_ANAHTAR, ISLER_ANAHTAR; isteğe bağlı TRAFIK_ANAHTAR (TomTom).
+// Gerekli gizli ayarlar (Cloudflare > tektaksi34 > Ayarlar > Değişkenler): ASISTAN_ANAHTAR, ISLER_ANAHTAR; isteğe bağlı TRAFIK_ANAHTAR (TomTom), SOFOR_ANAHTAR (şoför payı/komisyon dönen fiyat servisi anahtarı).
 import { DurableObject } from "cloudflare:workers";
 import { fiyatHesapla, gidisDonusHesap, GIDIS_DONUS_INDIRIM, IC_ALANLAR, bilinenYer, piyasaAl, tarifePaylari } from "./fiyat.js";
 
@@ -40,6 +40,8 @@ export class Masa extends DurableObject {
     this.sql.exec("INSERT OR REPLACE INTO depo (ad, zaman, veri) VALUES ('piyasa', ?, ?)", Date.now(), JSON.stringify(kayit));
     return { onceki: eski ? (JSON.parse(eski.veri) || {}).surum || null : null };
   }
+  // Küçük ayar kaydı (ör. "piyasa-ayar")
+  async depoYaz(ad, veri) { this.sql.exec("INSERT OR REPLACE INTO depo (ad, zaman, veri) VALUES (?, ?, ?)", ad, Date.now(), JSON.stringify(veri)); return true; }
   // İlçe merkezleri / özel noktalar arası yol km'si (kalıcı)
   async merkezKmAl(k) { const r = this.sql.exec("SELECT km FROM merkez_km WHERE anahtar = ?", k).toArray()[0]; return r ? r.km : null; }
   async merkezKmYaz(k, km) { this.sql.exec("INSERT OR REPLACE INTO merkez_km (anahtar, km, zaman) VALUES (?, ?, ?)", k, km, Date.now()); return true; }
@@ -295,8 +297,8 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
       const r = await fiyatHesapla(nereden || {}, nereye || {}, z || new Date(), env, "asistan");
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
-          // v4: piyasa tablosu; sürümü değişince eski sabit fiyatlar kullanılmaz
-          const anahtar = ["v4", oturum, sade(r.nereden), sade(r.nereye), zk, r.piyasaSurum || "-"].join("|");
+          // v5: araç fiyatları sedan müşteri fiyatından, yumuşak mesafe düzeltmesi; piyasa sürümü değişince eski sabit fiyatlar kullanılmaz
+          const anahtar = ["v5", oturum, sade(r.nereden), sade(r.nereye), zk, r.piyasaSurum || "-"].join("|");
           const eski = await masa(env).fiyatAl(anahtar);
           if (eski && eski.fiyatlar) return eski;
           ctx.waitUntil(masa(env).fiyatYaz(anahtar, r).catch(() => {}));

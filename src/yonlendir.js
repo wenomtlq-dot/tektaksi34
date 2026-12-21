@@ -306,8 +306,33 @@ export class Sayac extends DurableObject {
 }
 
 function sayac(env) { return env.SAYAC.get(env.SAYAC.idFromName("tt")); }
-// Fiyat servisi anahtarı (/api/fiyat ve /api/fiyat-site?k=): şoför payı ve komisyon yalnız bununla döner
-function fiyatAnahtari(k, env) { return !!k && ((env.ISLER_ANAHTAR && k === env.ISLER_ANAHTAR) || k === ANAHTAR); }
+// Anahtar karşılaştırması: süreye göre ipucu vermesin; değerler hiçbir yere yazılmaz
+function ayni(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || !a || !b) return false;
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let f = x.length ^ y.length;
+  for (let i = 0; i < x.length; i++) f |= x[i] ^ (y[i % (y.length || 1)] || 0);
+  return f === 0;
+}
+// Geçiş ayarı (depoda "piyasa-ayar"): eskiAnahtarPay = eski açık anahtarla da şoför payı dönsün mü (varsayılan: evet). 30 sn bellekte.
+let ayarBellek = { zaman: 0, ayar: null };
+async function piyasaAyar(env) {
+  if (Date.now() - ayarBellek.zaman > 30e3) {
+    let a = ayarBellek.ayar;
+    try { a = (await masaAl(env).piyasaOku("piyasa-ayar")) || {}; } catch (e) {}
+    ayarBellek = { zaman: Date.now(), ayar: a };
+  }
+  const a = ayarBellek.ayar || {};
+  return { eskiAnahtarPay: a.eskiAnahtarPay !== false };
+}
+// Fiyat servisine (/api/fiyat) giriş: gizli anahtarlar ya da eski açık anahtar (asistanın eski sürümü için her zaman açık)
+function fiyatAnahtari(k, env) { return ayni(k, env.SOFOR_ANAHTAR) || ayni(k, env.ISLER_ANAHTAR) || ayni(k, ANAHTAR); }
+// Şoför payı / komisyon: SOFOR_ANAHTAR ya da ISLER_ANAHTAR ile her zaman; eski açık anahtarla yalnız geçiş ayarı açıkken
+async function payAnahtari(k, env) {
+  if (ayni(k, env.SOFOR_ANAHTAR) || ayni(k, env.ISLER_ANAHTAR)) return true;
+  if (ayni(k, ANAHTAR)) { try { return (await piyasaAyar(env)).eskiAnahtarPay; } catch (e) { return true; } }
+  return false;
+}
 
 async function olayAl(request, env) {
   const bos = new Response(null, { status: 204, headers: BASLIK_YOK });
@@ -375,7 +400,7 @@ export default {
       const sf = request.headers.get("sec-fetch-site") || "", rf = request.headers.get("referer") || "";
       const kaynak = sf === "same-origin" || rf.indexOf("://" + ANA + "/") > 0 ? "site formu" : "fiyat-site";
       // Şoför payı ve komisyon yalnız geçerli anahtarla (k=) gelen isteğe döner; site formu anahtarsızdır, müşteri görmez
-      const yetkili = fiyatAnahtari(q.get("k"), env), cik = (o) => json(yetkili ? o : gizle(o));
+      const yetkili = await payAnahtari(q.get("k"), env), cik = (o) => json(yetkili ? o : gizle(o));
       try {
         if (!dz) return cik(await fiyatHesapla(A, B, z, env, kaynak));
         const [g, d] = await Promise.all([fiyatHesapla(A, B, z, env, kaynak), fiyatHesapla(B, A, dz, env, kaynak)]);
@@ -383,7 +408,7 @@ export default {
         if (d.hata) return cik({ ...g, donusHata: d.hata });
         const gd = await gidisDonusHesap(g, d, env);
         return cik({ ...g, donus: { nereden: d.nereden, nereye: d.nereye, km: d.km, dakika: d.dakika, fiyatlar: d.fiyatlar, trafik: d.trafik, hizliYol: d.hizliYol, yolSecenek: d.yolSecenek, kusUcusu: d.kusUcusu, kmDuzeltme: d.kmDuzeltme, karsiYaka: d.karsiYaka, noktalar: d.noktalar,
-            kaynak: d.kaynak, soforPayi: d.soforPayi, komisyon: d.komisyon, piyasa: d.piyasa },
+            kaynak: d.kaynak, kaynakArac: d.kaynakArac, soforPayi: d.soforPayi, komisyon: d.komisyon, piyasa: d.piyasa },
           gidisDonus: gd.gidisDonus, indirimYuzde: GIDIS_DONUS_INDIRIM, gidisDonusKaynak: gd.kaynak, gidisDonusPay: gd.soforPayi ? { soforPayi: gd.soforPayi, komisyon: gd.komisyon } : undefined });
       } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
     }
@@ -392,7 +417,23 @@ export default {
       const parca = (on) => ({ il: url.searchParams.get(on + "_il") || "", ilce: url.searchParams.get(on + "_ilce") || "", mahalle: url.searchParams.get(on + "_mahalle") || "", adres: url.searchParams.get(on) || url.searchParams.get(on + "_adres") || "" });
       const zs = url.searchParams.get("zaman");
       const z = zs && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(zs) ? new Date(zs.slice(0, 16) + ":00+03:00") : new Date();
-      try { return json(await fiyatHesapla(parca("nereden"), parca("nereye"), z, env, "fiyat-api")); } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
+      const yetkili = await payAnahtari(url.searchParams.get("k"), env);
+      try { const r = await fiyatHesapla(parca("nereden"), parca("nereye"), z, env, "fiyat-api"); return json(yetkili ? r : gizle(r)); } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
+    }
+    // Şoför payı geçiş ayarı: GET durum; PUT/POST {"eskiAnahtarPay": true|false} (false = eski açık anahtarla şoför payı dönmez)
+    if (url.pathname === "/api/piyasa-ayar") {
+      if (!env.ISLER_ANAHTAR || !ayni(url.searchParams.get("k"), env.ISLER_ANAHTAR)) return json({ hata: "yetki" }, 403);
+      const m = masaAl(env);
+      if (request.method === "PUT" || request.method === "POST") {
+        let d = null;
+        try { d = JSON.parse(await request.text()); } catch (e) {}
+        if (!d || typeof d.eskiAnahtarPay !== "boolean") return json({ ok: false, hata: "gövde {\"eskiAnahtarPay\": true|false} olmalı" }, 400);
+        await m.depoYaz("piyasa-ayar", { eskiAnahtarPay: d.eskiAnahtarPay });
+        ayarBellek = { zaman: 0, ayar: null };
+      } else if (request.method !== "GET") return json({ hata: "yontem" }, 405);
+      const a = (await m.piyasaOku("piyasa-ayar")) || {}, zaman = await m.piyasaZaman("piyasa-ayar");
+      return json({ ok: true, eskiAnahtarPay: a.eskiAnahtarPay !== false, soforAnahtarTanimli: !!env.SOFOR_ANAHTAR,
+        guncelleme: zaman ? new Date(zaman + 3 * 3600e3).toISOString().slice(0, 19).replace("T", " ") : null });
     }
     // Piyasa tablosu (şoför payı): PUT/POST yükler (önceki "piyasa-onceki" olarak saklanır), GET okur (&ozet=1: sürüm, tarih, yol sayısı)
     if (url.pathname === "/api/piyasa") {

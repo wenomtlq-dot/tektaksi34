@@ -690,7 +690,7 @@ async function hesaplaHam(A, B, zaman, env) {
   };
 }
 // Asistana gösterilmeyen iç alanlar
-export const IC_ALANLAR = ["ucBolge", "hizliYol", "yolSecenek", "kusUcusu", "kmDuzeltme", "karsiYaka", "noktalar", "sebep", "bulunan", "kaynak", "soforPayi", "komisyon", "piyasa", "piyasaSurum", "tarifeFiyatlar"];
+export const IC_ALANLAR = ["ucBolge", "hizliYol", "yolSecenek", "kusUcusu", "kmDuzeltme", "karsiYaka", "noktalar", "sebep", "bulunan", "kaynak", "soforPayi", "komisyon", "piyasa", "piyasaSurum", "tarifeFiyatlar", "kaynakArac"];
 
 // Bulunan yerin kısa özeti (kayıt ve kontrol için)
 function yerOzet(y) {
@@ -711,7 +711,8 @@ function istDakika(z) { return new Date(z.getTime() + 3 * 3600e3).toISOString().
 
 /* ---------- Piyasa tablosu: şoförün işi aldığı rakam (şoför payı) ----------
    Tablo ve komisyon ayarları kodda DEĞİL, Masa deposunda tek "piyasa" kaydı olarak durur (PUT /api/piyasa ile yüklenir).
-   Kayıt: {surum, tarih, komisyon:{oran, yuvarla, enAz}, sapmaSiniri, mesafe:{esik, tavan}, tablo:{alış:{varış: şoförPayı}}}
+   Kayıt: {surum, tarih, komisyon:{oran, yuvarla, enAz}, sapmaSiniri, mesafe:{esik, tavan}, tablo:{alış:{varış: şoförPayı | {p: şoförPayı, zorla: true}}}}
+   "zorla" işaretli yolda %40 (sapmaSiniri) emniyeti uygulanmaz.
    Kayıt yoksa ya da bozuksa fiyat tamamen tarifeden gelir (soforPayi/komisyon verilmez).
    Alış/varış: önce dört özel nokta, değilse ilçe. Yol tabloda varsa: müşteri = şoför payı + komisyon; yoksa tarife aynen. */
 export const OZEL_NOKTA = ["İstanbul Havalimanı", "Sabiha Gökçen", "Esenler Otogarı", "Başakşehir Çam ve Sakura Şehir Hastanesi"];
@@ -769,6 +770,15 @@ export function piyasaYeri(Y) {
   return i ? { ad: i, merkez: ILCE[i].m, sadeceIlce: false } : null;
 }
 
+// Tablo değeri: sayı (şoför payı) ya da {p: şoför payı, zorla: true/false} → {p, zorla}; geçersizse null
+export function tabloDegeri(v) {
+  const gecerli = (x) => Number.isInteger(x) && x >= 100 && x <= 50000;
+  if (gecerli(v)) return { p: v, zorla: false };
+  if (v && typeof v === "object" && !Array.isArray(v) && gecerli(v.p) && (v.zorla === undefined || typeof v.zorla === "boolean")
+    && Object.keys(v).every((k) => k === "p" || k === "zorla")) return { p: v.p, zorla: v.zorla === true };
+  return null;
+}
+
 // Yüklenen kaydı denetler: {ok, hatalar, kayit, yol}
 export function piyasaDenetle(k) {
   const h = [];
@@ -797,7 +807,8 @@ export function piyasaDenetle(k) {
         const cb = piyasaAdi(b);
         if (!cb) { h.push("tanınmayan varış: " + a + " → " + b); continue; }
         if (ca === cb) { h.push("alış ve varış aynı yer: " + a + " → " + b); continue; }
-        if (!(Number.isInteger(v) && v >= 100 && v <= 50000)) { h.push("geçersiz şoför payı: " + a + " → " + b + " = " + JSON.stringify(v)); continue; }
+        const tv = tabloDegeri(v);
+        if (!tv) { h.push("geçersiz şoför payı: " + a + " → " + b + " = " + JSON.stringify(v)); continue; }
         const key = ca + "|" + cb;
         if (gor[key]) { h.push("aynı yol iki kez: " + gor[key] + " / " + a + " → " + b); continue; }
         gor[key] = a + " → " + b;
@@ -819,7 +830,7 @@ export function piyasaDerle(k) {
   const d = piyasaDenetle(k);
   if (!d.ok) return null;
   const harita = new Map();
-  for (const [a, l] of Object.entries(d.kayit.tablo)) for (const [b, v] of Object.entries(l)) harita.set(piyasaAdi(a) + "|" + piyasaAdi(b), v);
+  for (const [a, l] of Object.entries(d.kayit.tablo)) for (const [b, v] of Object.entries(l)) harita.set(piyasaAdi(a) + "|" + piyasaAdi(b), tabloDegeri(v));
   const P = { surum: d.kayit.surum, kom: d.kayit.komisyon, sapma: d.kayit.sapmaSiniri, esik: d.kayit.mesafe.esik, tavan: d.kayit.mesafe.tavan, harita, yol: d.yol };
   derlenmis = { k, P };
   return P;
@@ -840,16 +851,26 @@ export async function piyasaAl(env) {
 }
 
 export const komisyonHesap = (sp, kom) => Math.max(kom.enAz, yuvarla((sp * kom.oran) / 100, kom.yuvarla));
-// Araç tiplerinin şoför payı: sitedeki araç kuralları (üst segment/Doblo +%20, Vito kademesi) şoför payına, 50'ye yuvarlı
-export function aracPaylari(binek) {
-  const b = Math.max(400, binek);
-  return { binek: b, ust: Math.max(500, yuvarla(b * 1.2, 50)), doblo: Math.max(500, yuvarla(b * 1.2, 50)), vito: vitoFiyat(b, 50) };
+// Tablo yolunda araç fiyatları. Sedan (binek): şoför payı → komisyon → müşteri.
+// Üst segment / Doblo: önce müşteri fiyatı = sedan MÜŞTERİ fiyatı +%20 (tarifedeki gibi 100'e yuvarlı, en az 500);
+// sonra şoför payı = müşteri / 1,2 (50'ye yuvarlı), komisyon = kalan (en az enAz).
+// Vito: piyasa tablosu HİÇ uygulanmaz; müşteri fiyatı tarifedeki Vito (vitoTarife), şoför payı aynı / 1,2 kuralıyla.
+export function tabloFiyati(binekPay, kom, vitoTarife) {
+  const sp = Math.max(400, binekPay), bk = komisyonHesap(sp, kom), b = sp + bk;
+  const fiyatlar = { binek: b, ust: Math.max(500, yuz(b * 1.2)), doblo: Math.max(500, yuz(b * 1.2)), vito: vitoTarife };
+  const t = tarifePaylari({ ust: fiyatlar.ust, doblo: fiyatlar.doblo, vito: fiyatlar.vito }, kom);
+  return { fiyatlar, soforPayi: { binek: sp, ...t.soforPayi }, komisyon: { binek: bk, ...t.komisyon } };
 }
-// Tablo yolunda: şoför payından müşteri fiyatı
-export function tabloFiyati(paylar, kom) {
-  const soforPayi = {}, komisyon = {}, fiyatlar = {};
-  for (const k of ARAC_ANAHTAR) { soforPayi[k] = paylar[k]; komisyon[k] = komisyonHesap(paylar[k], kom); fiyatlar[k] = soforPayi[k] + komisyon[k]; }
-  return { fiyatlar, soforPayi, komisyon };
+// Araç başına fiyat kaynağı (tablo yolunda Vito her zaman tarifeden)
+export const KAYNAK_ARAC_TABLO = { binek: "tablo", ust: "tablo", doblo: "tablo", vito: "tarife" };
+
+// Mesafe düzeltmesi (yumuşak): sapma = (gerçek km − merkez km) / merkez km. |sapma| ≤ eşik → yok;
+// fazlaysa oran = işaret × min(|sapma| − eşik, tavan). esik/tavan yüzde (30, 20). Dönen: çarpan (1 + oran)
+export function mesafeCarpani(gercekKm, merkezKm, esik, tavan) {
+  if (!(gercekKm > 0 && merkezKm > 0)) return 1;
+  const sapma = (gercekKm - merkezKm) / merkezKm, fazla = Math.abs(sapma) * 100 - esik;
+  if (!(fazla > 1e-9)) return 1;
+  return 1 + (Math.sign(sapma) * Math.min(fazla, tavan)) / 100;
 }
 // Tarife yolunda: müşteri fiyatı aynen; şoför payı = müşteri / (1 + oran) (yuvarlı), komisyon = kalan (en az enAz)
 export function tarifePaylari(fiyatlar, kom) {
@@ -890,57 +911,48 @@ export async function piyasaUygula(s, A, B, P, env) {
   s.piyasaSurum = P.surum;
   const tarifeyle = (not) => {
     const t = tarifePaylari(s.fiyatlar, P.kom);
-    s.soforPayi = t.soforPayi; s.komisyon = t.komisyon;
+    s.soforPayi = t.soforPayi; s.komisyon = t.komisyon; s.kaynakArac = { binek: "tarife", ust: "tarife", doblo: "tarife", vito: "tarife" };
     if (not) s.piyasa = not;
     return s;
   };
   const a = piyasaYeri(A), b = piyasaYeri(B);
-  const deger = a && b && a.ad !== b.ad ? P.harita.get(a.ad + "|" + b.ad) : undefined;
-  if (deger == null) return tarifeyle(a && b ? { yol: a.ad + " → " + b.ad } : null);
-  const not = { yol: a.ad + " → " + b.ad, tabloDegeri: deger };
+  const tv = a && b && a.ad !== b.ad ? P.harita.get(a.ad + "|" + b.ad) : undefined;
+  if (!tv) return tarifeyle(a && b ? { yol: a.ad + " → " + b.ad } : null);
+  const deger = tv.p, not = { yol: a.ad + " → " + b.ad, tabloDegeri: deger };
+  if (tv.zorla) not.zorla = true;
   // Mesafe düzeltmesi: iki tarafta da nokta varsa (yalnız ilçe yazılmadıysa) gerçek yol km'si / merkezler arası km
   let carpan = 1;
   if (!a.sadeceIlce && !b.sadeceIlce && s.km > 0) {
     const mk = await merkezKm(a, b, env);
     if (mk > 0) {
       const oran = s.km / mk;
-      if (Math.abs(oran - 1) * 100 > P.esik) carpan = Math.min(1 + P.tavan / 100, Math.max(1 - P.tavan / 100, oran));
+      carpan = mesafeCarpani(s.km, mk, P.esik, P.tavan);
       not.mesafe = { gercekKm: bir(s.km), merkezKm: mk, oran: Math.round(oran * 100) / 100, carpan: Math.round(carpan * 1000) / 1000 };
     }
   }
   const binek = carpan === 1 ? deger : yuvarla(deger * carpan, P.kom.yuvarla);
-  const t = tabloFiyati(aracPaylari(binek), P.kom);
-  // Emniyet: tablo müşteri fiyatı tarifeden sapmaSiniri'ndan fazla saparsa tablo kullanılmaz
+  const t = tabloFiyati(binek, P.kom, s.fiyatlar.vito);
+  // Emniyet: tablo müşteri fiyatı tarifeden sapmaSiniri'ndan fazla saparsa tablo kullanılmaz ("zorla" işaretli yolda uygulanmaz)
   const tb = s.fiyatlar.binek, sapma = tb ? ((t.fiyatlar.binek - tb) / tb) * 100 : 0;
   not.tabloMusteri = t.fiyatlar.binek; not.tarifeMusteri = tb; not.sapma = Math.round(sapma);
-  if (Math.abs(sapma) > P.sapma) return tarifeyle({ ...not, ayrisma: "tablo-tarife ayrışması" });
+  if (!tv.zorla && Math.abs(sapma) > P.sapma) return tarifeyle({ ...not, ayrisma: "tablo-tarife ayrışması" });
   s.tarifeFiyatlar = s.fiyatlar;
-  s.fiyatlar = t.fiyatlar; s.soforPayi = t.soforPayi; s.komisyon = t.komisyon; s.kaynak = "tablo"; s.piyasa = not;
+  s.fiyatlar = t.fiyatlar; s.soforPayi = t.soforPayi; s.komisyon = t.komisyon; s.kaynak = "tablo"; s.kaynakArac = { ...KAYNAK_ARAC_TABLO }; s.piyasa = not;
   delete s.enYakin; delete s.enUc; // tarife aralığı tablo fiyatıyla uyuşmaz
   return s;
 }
 
-// Gidiş-dönüş: iki yolun müşteri fiyatları (fiyatlar) ve şoför payları. Tarife + tarife: eski hesap aynen (toplamdan %10).
-// Tabloya düşen bacak varsa: iki bacağın şoför payı toplamından %10 indirim, sonra komisyon.
+// Gidiş-dönüş (Vito dahil; Vito her bacakta tarife fiyatıdır): her araçta müşteri toplamı = iki yönün müşteri fiyatı toplamından %10 indirim (100'e yuvarlı, eski kural aynen);
+// şoför payı toplamı = toplam / 1,2 (50'ye yuvarlı), komisyon = kalan (en az enAz). Kaynak: tablo / tablo+tarife / tarife.
 export async function gidisDonusHesap(g, d, env) {
   const kaynak = g.kaynak === "tablo" && d.kaynak === "tablo" ? "tablo" : g.kaynak === "tablo" || d.kaynak === "tablo" ? "tablo+tarife" : "tarife";
   const out = { gidisDonus: gidisDonus(g.fiyatlar, d.fiyatlar), kaynak };
   const P = await piyasaAl(env);
   if (!P || !g.soforPayi || !d.soforPayi) return out;
   const toplamlar = {};
-  if (kaynak === "tarife") {
-    for (const k of Object.keys(out.gidisDonus)) toplamlar[k] = out.gidisDonus[k].toplam;
-    const t = tarifePaylari(toplamlar, P.kom);
-    out.soforPayi = t.soforPayi; out.komisyon = t.komisyon;
-    return out;
-  }
-  out.soforPayi = {}; out.komisyon = {};
-  for (const k of Object.keys(out.gidisDonus)) {
-    if (!(k in g.soforPayi && k in d.soforPayi)) continue;
-    const sp = yuvarla((g.soforPayi[k] + d.soforPayi[k]) * (1 - GIDIS_DONUS_INDIRIM / 100), P.kom.yuvarla);
-    out.soforPayi[k] = sp; out.komisyon[k] = komisyonHesap(sp, P.kom);
-    out.gidisDonus[k] = { ...out.gidisDonus[k], toplam: sp + out.komisyon[k] };
-  }
+  for (const k of Object.keys(out.gidisDonus)) toplamlar[k] = out.gidisDonus[k].toplam;
+  const t = tarifePaylari(toplamlar, P.kom);
+  out.soforPayi = t.soforPayi; out.komisyon = t.komisyon;
   return out;
 }
 
@@ -988,8 +1000,8 @@ export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak) {
     return s;
   }
   const P = await piyasaAl(env);
-  // g4: piyasa tablosu eklendi; piyasa kaydı sürümü değişince eski sabit fiyatlar kullanılmaz
-  const anahtar = "g4|" + (P ? P.surum : "-") + "|" + yerAnahtar(A) + "|" + yerAnahtar(B) + "|" + kayit.saat;
+  // g5: araç fiyatları sedan müşteri fiyatından, yumuşak mesafe düzeltmesi, "zorla"; piyasa kaydı sürümü değişince eski sabit fiyatlar kullanılmaz
+  const anahtar = "g5|" + (P ? P.surum : "-") + "|" + yerAnahtar(A) + "|" + yerAnahtar(B) + "|" + kayit.saat;
   if (m) {
     try {
       const eski = await m.fiyatAl(anahtar);
@@ -1015,7 +1027,7 @@ export function tabloFiyatlari(ciftler, zaman, P) {
     let f = araclar(r.toplam);
     if (P) {
       const pa = piyasaYeri(yerAl(a0)), pb = piyasaYeri(yerAl(b0)), v = pa && pb && pa.ad !== pb.ad ? P.harita.get(pa.ad + "|" + pb.ad) : undefined;
-      if (v != null) { const t = tabloFiyati(aracPaylari(v), P.kom).fiyatlar; if (Math.abs((t.binek - f.binek) / f.binek) * 100 <= P.sapma) f = t; }
+      if (v) { const t = tabloFiyati(v.p, P.kom, f.vito).fiyatlar; if (v.zorla || Math.abs((t.binek - f.binek) / f.binek) * 100 <= P.sapma) f = t; }
     }
     out[a0 + "|" + b0] = { ...f, km: r.km, dk: r.dk };
   }
