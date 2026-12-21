@@ -175,7 +175,7 @@ FİYAT
 - YER ADI YAZIMI: fiyat_hesapla'ya yer adını müşterinin yazdığı bozuk hâliyle değil, bildiğin doğru ve ayrı yazımla gönder. Bitişik yazılanları ayır, Türkçe harfleri düzelt: "camsakura" / "çam sakura" → adres "Çam ve Sakura Şehir Hastanesi", ilce "Başakşehir"; "sisli" → "Şişli"; "besiktas" → "Beşiktaş"; "esenler otogar" → "Esenler Otogarı"; "lütfi kırdar" → "Kartal Dr. Lütfi Kırdar Şehir Hastanesi". Yerin kendi ilçesini biliyorsan ilce alanına onu yaz (müşterinin öbür ilçesini değil); emin değilsen ilçe yazma. Birden çok ilçede olan mahalle/semt adlarında (Göztepe, Cumhuriyet, Yenimahalle, Ortaköy, Cihangir, Süleymaniye vb.) ilçeyi kendin seçme: müşteri ilçeyi yazmadıysa ilçesiz gönder; soruyu sen kendiliğinden sorma, araç gerekirse "soru" verir. Müşteri bir ilçe adını "mahallesi" diye yazdıysa (ör. "Fatih Mahallesi") mahalle alanına "Fatih Mahallesi" yaz, ilçe yazma.
 - YAZIM HATALARI: Müşterinin yazım hatalarını kendin düzelt ve araca doğru yazımla, biliyorsan ilçesiyle gönder: "esenyur" → Esenyurt; "15 tammuz mh güneşli" → mahalle "15 Temmuz", ilce "Bağcılar"; "zeytnburnu" → Zeytinburnu; "bagclar" → Bağcılar; "uskudar kuplce" → mahalle "Küplüce", ilce "Üsküdar"; "esenyurdan" → Esenyurt. Açık olanları (Esenyurt, 15 Temmuz, bilinen semtler) müşteriye ASLA tekrar sorma; düzeltilmiş adı cevabında doğal kullan ("Esenyurt'tan 15 Temmuz'a …"). Doğru yazılmış bir adı başka bir yere çevirme (Maslak Maslak'tır).
 - Araç "oneri" listesiyle dönerse (yer tam anlaşılmadı ya da aynı adlı birden çok yer var): fiyat söyleme, tahmin etme; müşteriye tek kısa soruyla sor: "Bakırköy'deki Osmaniye Mahallesi'ni mi demek istediniz?" (iki-üç aday varsa "… mı, … mı?"). Müşteri cevap verince seçtiği yeri ilçesiyle gönderip hesapla. Aynı yeri bir kez sor, tekrar sorma.
-- AYNI ADLI YERLER: Araç "soru" alanıyla dönerse (ad birden çok ilçede var) fiyat söyleme, ilçe seçme; müşteriye sadece o soruyu kısa ve doğal sor (ör. "Göztepe Kadıköy'deki mi, Bağcılar'daki mi?"). Müşteri cevap verince ("kadıköydeki", "evet") aracı mahalle ve ilçe BİRLİKTE gönderip çağır (ör. mahalle "Göztepe", ilce "Kadıköy"); yalnız ilçe gönderme. Müşteri ilçeyi zaten yazdıysa ("kadıköy göztepe") ya da konuşmada önceden söylediyse sorma. Aynı yeri ikinci kez sorma.
+- AYNI ADLI YERLER: Araç "soru" alanıyla dönerse (ad birden çok ilçede var) fiyat söyleme, ilçe seçme; müşteriye sadece o soruyu kısa ve doğal sor (ör. "Göztepe Kadıköy'deki mi, Bağcılar'daki mi?"). Müşteri cevap verince ("kadıköydeki", "evet") aracı mahalle ve ilçe BİRLİKTE gönderip çağır (ör. mahalle "Göztepe", ilce "Kadıköy"); yalnız ilçe gönderme. Müşteri ilçeyi zaten yazdıysa ("kadıköy göztepe") ya da konuşmada önceden söylediyse sorma. Aynı yeri ikinci kez sorma. Araç sonucunda yer adı ilçesiyle gelirse (ör. nereden "Ortaköy (Beşiktaş)") soru sorma, fiyatı söylerken yeri öyle yaz: "Ortaköy (Beşiktaş)'tan Taksim'e …"; müşteri başka ilçeyi kastettiğini söylerse mahalle ve o ilçeyle yeniden hesapla.
 - Araç oneri olmadan hata dönerse (nereden_bulunamadi / nereye_bulunamadi) fiyat söyleme, tahmin etme, başka bir yerin fiyatını da verme. Hangi yeri bulamadıysan onu adıyla sor ve ilçe ile mahallesini iste: ör. "Xyz'yi bulamadım, hangi ilçe ve mahallede olduğunu yazar mısınız?" Müşteri yazınca yeniden hesapla.
 
 GİDİŞ-DÖNÜŞ
@@ -339,6 +339,14 @@ function ilcedeki(il) {
   return il + "'" + (/[fstkçşhp]$/.test(k) ? "t" : "d") + ("eiöü".includes(v) ? "e" : "a") + "ki";
 }
 // 2-3 aday: "Göztepe Kadıköy'deki mi, Bağcılar'daki mi?"; daha çok: en bilinen (harita aramasının bulduğu) öne, yoksa yalnız ilçe sorulur
+// Karşı uca belirgin yakın aday: en yakının uzaklığı ikincinin bu oranından kısaysa sorulmadan seçilir
+const YAKIN_ORAN = 0.5;
+function belirginYakin(uz) {
+  if (!Array.isArray(uz) || uz.length < 2 || uz.some((x) => !x || !x.ilce || !isFinite(x.km))) return null;
+  const [a, b] = uz;
+  if (uz.filter((x) => x.ilce === a.ilce).length > 1) return null; // aynı ilçede iki ayrı yer: ilçe yetmez
+  return a.km < b.km * YAKIN_ORAN ? { ilce: a.ilce, km: a.km, ikinciKm: b.km, ikinci: b.ilce } : null;
+}
 function ayniAdSorusu(ad, ilceler, bilinen) {
   if (ilceler.length <= 3) return ad + " " + ilceler.map((x) => ilcedeki(x) + " mi").join(", ") + "?";
   return ad + " Mahallesi hangi ilçede" + (bilinen ? ", " + ilcedeki(ilceler[0]) + " mi?" : "?");
@@ -365,6 +373,10 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
         const b = y.ilce ? await al("ayni1|bekle|" + oturum + "|" + yon) : null;
         const il = b && b.tur < tur ? b.ilceler.find((x) => kAd(x) === kAd(y.ilce)) : null;
         if (il) { sabitle(yon, b.ad, il); continue; }
+        // Sormadan seçilen yerden sonra müşteri başka ilçe dediyse: o ilçedeki aynı adlı yer
+        const o = y.ilce ? await al("ayni1|oto|" + oturum + "|" + yon) : null;
+        const ilO = o && o.tur < tur ? o.ilceler.find((x) => kAd(x) === kAd(y.ilce) && x !== o.ilce) : null;
+        if (ilO) { sabitle(yon, o.ad, ilO); continue; }
         // Soru araçsız sorulduysa: son asistan mesajındaki aynı adlı yer + müşterinin cevabındaki ilçe
         if (y.ilce && sonAsistan) {
           for (const w of [...new Set(kelimeler(sonAsistan))]) {
@@ -383,7 +395,10 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
       const secim = await al("ayni1|secim|" + oturum + "|" + kAd(aa.ad));
       const soru = await al("ayni1|soru|" + oturum + "|" + kAd(aa.ad));
       const sira = sorudakiAdaylar(sonAsistan, adY, aa.ilceler);
-      const musteridenMi = il && ((secim && secim.ilce === il) || sohbetteIlce(musteri, adY, aa.ilceler) === il || (soru && soru.tur < tur && cevaptanIlce(sonMusteri, soru.ilceler) === il) || (sira && cevaptanIlce(sonMusteri, sira) === il));
+      // Sormadan seçilen ilçeden farklı bir ilçe sonradan geldiyse müşterinin düzeltmesidir
+      const oto = il ? await al("ayni1|oto|" + oturum + "|" + yon) : null;
+      const otoDuzeltme = !!(oto && oto.tur < tur && kAd(oto.ad) === kAd(aa.ad) && oto.ilce !== il);
+      const musteridenMi = il && (otoDuzeltme || (secim && secim.ilce === il) || sohbetteIlce(musteri, adY, aa.ilceler) === il || (soru && soru.tur < tur && cevaptanIlce(sonMusteri, soru.ilceler) === il) || (sira && cevaptanIlce(sonMusteri, sira) === il));
       if (musteridenMi) sabitle(yon, adY, il);
       else if (il) girdi = { ...girdi, [yon]: { ...y, ilce: "" } };
     }
@@ -402,9 +417,10 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
     const sade = (x) => String(x || "").toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
     // Tek yol: hesapla + aynı oturumda aynı güzergâh/saat için ilk fiyatı 30 dk sabit tut (tam sonuç; iç alanlar gosterilecek() ile atılır)
     let sonAyni = null; // aynı adlı yer sorusuyla dönen son hesap (tam hâli)
+    const otoYer = {}, otoIz = []; // sormadan seçilen aynı adlı yer: cevaptaki ad ("Ortaköy (Beşiktaş)") ve kayıt izi
     const tekYol = async (nereden, nereye, zs) => {
       const z = zamanAl(zs), zk = z ? zs.slice(0, 16) : "hemen";
-      const r = await fiyatHesapla(nereden || {}, nereye || {}, z || new Date(), env, "asistan");
+      const r = await fiyatHesapla(nereden || {}, nereye || {}, z || new Date(), env, "asistan", otoIz.length ? { secim: otoIz } : undefined);
       if (r && r.hata && r.oneri && r.ayniIlceler && !sonAyni) sonAyni = r;
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
@@ -468,6 +484,19 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
         if (!il) { il = soru.ilceler[0]; yerNotu.push(adY + ", " + il + " olarak hesaplandı"); }
       }
       if (!il) il = sohbetteIlce(musteri, adY, ilceler);
+      // Karşı uç net ve adaylardan biri ona belirgin yakınsa sorulmaz (ör. Ortaköy → Taksim: Beşiktaş). Müşterinin seçimi gibi saklanmaz.
+      if (!il && !soru) {
+        const b = belirginYakin(s.ayniUzak);
+        if (b) {
+          girdi = { ...girdi, [yon]: { mahalle: adY, ilce: b.ilce } };
+          yaz("ayni1|oto|" + oturum + "|" + yon, { ad: adY, ilceler, ilce: b.ilce, tur });
+          otoYer[yon] = adY + " (" + b.ilce + ")";
+          otoIz.push({ yon, ad: adY, ilce: b.ilce, km: b.km, ikinci: b.ikinci, ikinciKm: b.ikinciKm });
+          yerNotu.push(adY + ", " + b.ilce + " olarak hesaplandı; cevapta yeri ilçesiyle yaz");
+          sonuc = await hesap();
+          continue;
+        }
+      }
       if (!il) {
         if (!soru) yaz("ayni1|soru|" + oturum + "|" + ka, { ad: adY, ilceler, tur, bilinen: !!s.ayniBilinen });
         yaz("ayni1|bekle|" + oturum + "|" + yon, { ad: adY, ilceler, tur });
@@ -476,6 +505,7 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
       sabitle(yon, adY, il);
       sonuc = await hesap();
     }
+    if (sonuc && !sonuc.hata) for (const yon of Object.keys(otoYer)) if (sonuc[yon]) sonuc[yon] = otoYer[yon];
     if (sonuc && !sonuc.hata && yerNotu.length) sonuc.yer_notu = yerNotu.join("; ");
     return sonuc;
   }

@@ -462,7 +462,7 @@ export async function adresBul(girdi, sec) {
       // Asistan: fiyat verilmez; aramanın bulduğu ilçedeki aday öne alınır (en çok 3 aday)
       const tum = (yz.ayniTum || yz.aday).slice(), bi = r && r.tur === "nokta" ? tum.findIndex((x) => x.ilce && x.ilce === r.ilce) : -1;
       if (bi > 0) tum.unshift(tum.splice(bi, 1)[0]);
-      return { ...oneriHata, oneri: tum.slice(0, 3).map((x) => ({ ad: x.ad, ilce: x.ilce && x.ilce !== x.ad ? x.ilce : "", metin: adIlce(x) })), ayniIlceler: tum.map((x) => x.ilce).filter(Boolean), ayniBilinen: bi >= 0 || undefined };
+      return { ...oneriHata, oneri: tum.slice(0, 3).map((x) => ({ ad: x.ad, ilce: x.ilce && x.ilce !== x.ad ? x.ilce : "", metin: adIlce(x) })), ayniIlceler: tum.map((x) => x.ilce).filter(Boolean), ayniBilinen: bi >= 0 || undefined, ayniAday: tum.map((x) => ({ ilce: x.ilce, n: x.n })) };
     }
     if (oneriHata) return !r || r.tur === "hata" || r.tur === "ilce" ? oneriHata : { ...r, yazim: { ...yb, tur: "arama" } };
     if (yerel && yerel.n && (!r || r.tur === "hata" || r.tur === "ilce")) r = { tur: "nokta", il: "İstanbul", n: yerel.n, ad: adIlce(yerel), ilce: yerel.ilce, bulunan: "liste: " + adIlce(yerel) };
@@ -772,7 +772,7 @@ async function hesaplaHam(A, B, zaman, env) {
   };
 }
 // Asistana gösterilmeyen iç alanlar
-export const IC_ALANLAR = ["yazim", "oneriYon", "ucBolge", "hizliYol", "secilenYol", "yolSecenek", "kusUcusu", "kmDuzeltme", "karsiYaka", "noktalar", "sebep", "bulunan", "kaynak", "soforPayi", "komisyon", "piyasa", "piyasaSurum", "tarifeFiyatlar", "kaynakArac", "ayniIlceler", "ayniBilinen"];
+export const IC_ALANLAR = ["yazim", "oneriYon", "ucBolge", "hizliYol", "secilenYol", "yolSecenek", "kusUcusu", "kmDuzeltme", "karsiYaka", "noktalar", "sebep", "bulunan", "kaynak", "soforPayi", "komisyon", "piyasa", "piyasaSurum", "tarifeFiyatlar", "kaynakArac", "ayniIlceler", "ayniBilinen", "ayniUzak"];
 
 // Bulunan yerin kısa özeti (kayıt ve kontrol için)
 function yerOzet(y) {
@@ -1048,6 +1048,19 @@ export function gizle(o) {
   return r;
 }
 
+// Aynı adlı yerin adayları ile karşı uç arası kuş uçuşu km (asistan, artan sırada). Karşı uç belirsizse ya da bir adayın noktası yoksa null.
+function karsiNokta(Y) {
+  if (!Y || Y.tur === "hata") return null;
+  if (Y.tur === "ilce") return ILCE[Y.ilce] && Array.isArray(ILCE[Y.ilce].m) ? ILCE[Y.ilce].m : null;
+  if (Y.tur === "yer") return Array.isArray(Y.n) ? Y.n : YER[Y.yer] || null;
+  return Array.isArray(Y.n) ? Y.n : null;
+}
+function ayniUzaklik(adaylar, karsi) {
+  const p = karsiNokta(karsi);
+  if (!p || !Array.isArray(adaylar) || adaylar.length < 2 || adaylar.some((x) => !x.ilce || !Array.isArray(x.n))) return null;
+  return adaylar.map((x) => ({ ilce: x.ilce, km: +mesafe(x.n, p).toFixed(1) })).sort((a, b) => a.km - b.km);
+}
+
 // Fiyat sabitleme süresi: aynı yol bu süre içinde yeniden sorulursa ilk fiyat aynen döner
 export const SABIT_DK = 30;
 const masaNesne = (env) => { try { return env && env.MASA ? env.MASA.get(env.MASA.idFromName("tt")) : null; } catch (e) { return null; } };
@@ -1056,7 +1069,8 @@ const masaNesne = (env) => { try { return env && env.MASA ? env.MASA.get(env.MAS
 const yazimCikti = (A, B) => (A && A.yazim) || (B && B.yazim) ? { nereden: A && A.yazim, nereye: B && B.yazim } : undefined;
 // Ana fonksiyon: nereden, nereye (metin), zaman (Date), kaynak ("site formu" / "fiyat-site" / "asistan" …) → fiyat
 // Site formu, /api/fiyat-site ve asistan aynı hesaptan ve aynı 30 dk'lık sabitlemeden geçer; her hesap kayda yazılır.
-export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak) {
+// iz (isteğe bağlı): kayda eklenecek kısa bilgi (asistanın aynı adlı yerde sormadan seçtiği ilçe ve uzaklıklar)
+export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak, iz) {
   const z = zaman || new Date();
   const sec = kaynak === "asistan" ? { ayniAdSor: true } : undefined;
   const [A, B] = await Promise.all([adresBul(nereden, sec), adresBul(nereye, sec)]);
@@ -1065,10 +1079,11 @@ export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak) {
   // Yazım: yazılan metin, eşleşen ad, eşleşme türü (tam / duzeltme / oneri), adaylar
   if (A && A.yazim) kayit.ya = A.yazim;
   if (B && B.yazim) kayit.yb = B.yazim;
+  if (iz) kayit.iz = iz;
   const kaydet = async (s, anahtar) => {
     if (!m) return null;
     const ozet = { ...kayit };
-    if (s.hata) { ozet.hata = s.hata + (s.sebep ? ":" + s.sebep : ""); if (s.bulunan) ozet.hataBulunan = s.bulunan; }
+    if (s.hata) { ozet.hata = s.hata + (s.sebep ? ":" + s.sebep : ""); if (s.bulunan) ozet.hataBulunan = s.bulunan; if (s.ayniUzak) ozet.ayniUzak = s.ayniUzak; }
     else {
       Object.assign(ozet, { km: s.km, dk: s.dakika, hizliKm: s.hizliYol && s.hizliYol.km, hizliDk: s.hizliYol && s.hizliYol.dakika, secilen: s.secilenYol, secenek: s.yolSecenek, kus: s.kusUcusu, duzeltme: s.kmDuzeltme ? 1 : 0, duzeltmeAyrinti: s.kmDuzeltme, karsi: s.karsiYaka ? (s.karsiYaka === true ? 1 : s.karsiYaka) : 0, binek: s.fiyatlar && s.fiyatlar.binek, mod: s.mod });
       // Piyasa tablosu: fiyat kaynağı (tablo/tarife), binek şoför payı ve komisyon, tablo değeri, mesafe düzeltmesi, ayrışma
@@ -1088,7 +1103,12 @@ export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak) {
     if (Y && Y.oneri && Y.oneri.length) {
       s.oneri = Y.oneri;
       s.oneriYon = hataA ? "nereden" : "nereye";
-      if (Y.ayniIlceler) { s.ayniIlceler = Y.ayniIlceler; s.ayniBilinen = Y.ayniBilinen; } // asistan: aynı adın bulunduğu tüm ilçeler (cevaptan ilçe tanımak için), ilki harita aramasının bulduğu mu
+      if (Y.ayniIlceler) {
+        s.ayniIlceler = Y.ayniIlceler; s.ayniBilinen = Y.ayniBilinen;
+        // Karşı uç net bulunduysa her adayın ona uzaklığı (asistan belirgin yakın olanı sormadan seçebilir)
+        const K = hataA ? B : A, uz = K && K.tur !== "hata" ? ayniUzaklik(Y.ayniAday, K) : null;
+        if (uz) s.ayniUzak = uz;
+      } // asistan: aynı adın bulunduğu tüm ilçeler (cevaptan ilçe tanımak için), ilki harita aramasının bulduğu mu
       s.mesaj = Y.yazim && Y.yazim.ayniAd ? "“" + String(Y.ad || "").slice(0, 40) + "” adında birden çok yer var. Hangisini kastettiniz?" : "“" + String(Y.ad || "").slice(0, 40) + "” tam anlaşılmadı. Şunu mu demek istediniz?";
     }
     await kaydet(s, "");
