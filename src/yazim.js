@@ -131,8 +131,10 @@ function adAra(D, s, tamZorunlu, sadeceIlce) {
 /* Ana çözümleyici.
    metin: yer yazısı (ilçe adı içinde olabilir), ilceYazi: ayrı ilçe alanı (asistan).
    Dönen: null (dokunulmaz) ya da
-   { tur: "tam" | "duzeltme" | "oneri", yer: {ad, ilce, tur, n} (tam/duzeltme), aday: [{ad, ilce, tur}], ilce, yakin: true (merkez/toki gibi ek vardı), metin } */
-export function yazimCoz(metin, ilceYazi, bag) {
+   { tur: "tam" | "duzeltme" | "oneri", yer: {ad, ilce, tur, n} (tam/duzeltme), aday: [{ad, ilce, tur}], ilce, yakin: true (merkez/toki gibi ek vardı), metin }
+   sec.ayniAdSor (asistan): "Fatih Mahallesi" gibi "mahallesi" ile yazılmış ilçe adı, o adlı mahallelerin sorusuna döner (ilçeye düşmez). */
+const MAH_KELIME = new Set(["mh", "mah", "mahallesi", "mahalle", "mahalesi", "mahhalesi", "mahallesı", "mahleesi"]);
+export function yazimCoz(metin, ilceYazi, bag, sec) {
   const D0 = dizin(bag);
   const ham = sade(metin);
   if (!ham) return null;
@@ -173,6 +175,14 @@ export function yazimCoz(metin, ilceYazi, bag) {
   const ad = kalan.filter((w) => !YAKIN.has(w));
   if (!ad.length) {
     if (!ilce) return null;
+    // Asistan: "Fatih Mahallesi" (ilçe yazılmadan, "mahallesi" kelimesiyle) → başka ilçelerdeki aynı adlı mahalleler
+    if (sec && sec.ayniAdSor && !ilceYazi && !ilceDuzeltme && ham.split(" ").some((w) => MAH_KELIME.has(w))) {
+      const ozetM = (r) => ({ ad: r.ad, ilce: r.ilce, tur: r.tur });
+      const ml = tekle((D0.tam.get(sade(ilce)) || D0.tam.get(bitisik(sade(ilce))) || []).filter((r) => r.tur === "mahalle" && r.ilce !== ilce).map((r) => ({ ...r, f: 0 })));
+      const yazilan = String(metin || "").slice(0, 80);
+      if (ml.length === 1) return { tur: "tam", yer: { ad: ml[0].ad, ilce: ml[0].ilce, tur: "mahalle", n: ml[0].n }, ilce: ml[0].ilce, aday: [ozetM(ml[0])], yazilan };
+      if (ml.length > 1) return { tur: "oneri", ilce, aday: ml.slice(0, 3).map(ozetM), ayniTum: ml.map(ozetM), zayif: ml.length < 3, ayniAd: true, yazilan };
+    }
     return { tur: ilceDuzeltme ? "duzeltme" : "tam", yer: { ad: ilce, ilce, tur: "ilce" }, ilce, aday: [], yazilan: String(metin || "").slice(0, 80) };
   }
   if (adresVar) return ilceDuzeltme ? { tur: "duzeltme", sadeceIlce: true, ilce, aday: [], yazilan: String(metin || "").slice(0, 80) } : null;
@@ -240,7 +250,8 @@ export function yazimCoz(metin, ilceYazi, bag) {
     // "Florya Şenlikköy", "Bağcılar Güneşli" gibi aynı ilçede iki tam ad: sondaki (daha ayrıntılı) ad alınır
     if (ist.length > 1 && ist.every((r) => r.ipucu) && new Set(ist.map((r) => r.ilce)).size === 1) ist = [ist.reduce((m, r) => (r.pos > m.pos ? r : m))];
     // 3 ve daha çok ayrı yer (Cumhuriyet, Göztepe…): hemen sorulur. 2 yer: önce harita araması (en bilinen olanı bulur), bulamazsa sorulur.
-    if (ist.length > 1) return { ...sonuc("oneri"), aday: ist.slice(0, 3).map(ozet), zayif: ist.length < 3, ayniAd: true };
+    // ayniTum: tüm ayrı yerler (asistan en bilineni öne alıp sorar)
+    if (ist.length > 1) return { ...sonuc("oneri"), aday: ist.slice(0, 3).map(ozet), ayniTum: ist.map(ozet), zayif: ist.length < 3, ayniAd: true };
     if (ist.length === 1) return sonuc(ilceDuzeltme ? "duzeltme" : "tam", ist[0]);
     return sonuc(ilceDuzeltme ? "duzeltme" : "tam", ayni[0]);
   }
