@@ -407,7 +407,7 @@ export default {
         if (g.hata) return cik(g);
         if (d.hata) return cik({ ...g, donusHata: d.hata });
         const gd = await gidisDonusHesap(g, d, env);
-        return cik({ ...g, donus: { nereden: d.nereden, nereye: d.nereye, km: d.km, dakika: d.dakika, fiyatlar: d.fiyatlar, trafik: d.trafik, hizliYol: d.hizliYol, yolSecenek: d.yolSecenek, kusUcusu: d.kusUcusu, kmDuzeltme: d.kmDuzeltme, karsiYaka: d.karsiYaka, noktalar: d.noktalar,
+        return cik({ ...g, donus: { nereden: d.nereden, nereye: d.nereye, km: d.km, dakika: d.dakika, fiyatlar: d.fiyatlar, trafik: d.trafik, hizliYol: d.hizliYol, secilenYol: d.secilenYol, yolSecenek: d.yolSecenek, kusUcusu: d.kusUcusu, kmDuzeltme: d.kmDuzeltme, karsiYaka: d.karsiYaka, noktalar: d.noktalar,
             kaynak: d.kaynak, kaynakArac: d.kaynakArac, soforPayi: d.soforPayi, komisyon: d.komisyon, piyasa: d.piyasa },
           gidisDonus: gd.gidisDonus, indirimYuzde: GIDIS_DONUS_INDIRIM, gidisDonusKaynak: gd.kaynak, gidisDonusPay: gd.soforPayi ? { soforPayi: gd.soforPayi, komisyon: gd.komisyon } : undefined });
       } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }

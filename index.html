@@ -367,6 +367,17 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
 .fiyat.var small.gdk{margin-top:2px;color:#e9c46c!important;font-weight:700}
 .fiyat.var .liste div.gdr{flex-wrap:wrap;row-gap:0}
 .fiyat.var .liste div.gdr small{flex-basis:100%;text-align:right;font-size:11.5px;margin:0}
+/* yazım önerisi: "Şunu mu demek istediniz?" */
+.fiyat.dm{background:rgba(233,196,108,.06)!important;border:1.5px solid rgba(233,196,108,.55);color:#eaf6ff!important;animation:dmGel .3s ease-out}
+.fiyat.dm .dmb{display:block;font-size:14px;font-weight:700;color:#e9c46c}
+.fiyat.dm .dml{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:11px 0 9px}
+.fiyat.dm .dml button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 15px;border-radius:999px;border:1px solid #22e3f2;background:rgba(34,227,242,.1);color:#eaf6ff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 0 12px rgba(34,227,242,.25)}
+.fiyat.dm .dml button::before{content:"📍";font-size:13px}
+.fiyat.dm .dml button:active{transform:scale(.97);background:rgba(34,227,242,.2)}
+.fiyat.dm .dml button:focus-visible{outline:2px solid #e9c46c;outline-offset:2px}
+.fiyat.dm small{display:block;font-size:12.5px;color:#8ea3bf;font-weight:500}
+@keyframes dmGel{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fiyat.dm{animation:none}}
 @media (prefers-reduced-motion:reduce){.yon::before,.donus{transition:none}}
 .dama{background:linear-gradient(90deg,transparent,#22e3f2,#e9c46c,#22e3f2,transparent)!important;height:2px!important}
 /* canlı logo halkası ve parlayan tuşlar */
@@ -1332,6 +1343,7 @@ function guncelle(on) {
   var s = fiyatIste(on);
   if (!s) { kutu.className = "fiyat bekle"; kutu.textContent = "⏳ Yol ve trafik hesaplanıyor…"; return; }
   var d = s.d;
+  if (d && d.oneri && d.oneri.length) { oneriGoster(on, d, kutu); yazi.textContent = "WhatsApp'tan Fiyat Al"; return; }
   if (!d || d.hata || !d.fiyatlar) {
     kutu.className = "fiyat yok";
     kutu.textContent = d && d.hata === "cok_istek" ? "💬 Fiyat için WhatsApp'tan yazın, hemen dönüş yapalım." : d && d.mesaj ? "📍 " + d.mesaj + " Ya da WhatsApp'tan yazın, hemen dönüş yapalım." : "💬 Bu adresi bulamadık. Semt/mahalle adını yazın ya da WhatsApp'tan yazın, hemen dönüş yapalım.";
@@ -1372,6 +1384,25 @@ function guncelle(on) {
     gn.textContent = "📍 Mahalle yazılmadığı için ilçenin en yakın ve en uç noktasının ortalaması. Mahalleyi de yazarsanız size en uygun fiyatı çıkarırız.";
     kutu.appendChild(gn);
   }
+}
+// --- yazım önerisi: yer tam anlaşılmadıysa "Şunu mu demek istediniz?" seçenekleri; seçilen yer kutuya yazılır, fiyat hesaplanır ---
+function oneriGoster(on, d, kutu) {
+  var yon = /^nereden/.test(d.hata || "") ? "nereden" : "nereye", inp = $(on + "_" + yon);
+  kutu.className = "fiyat dm";
+  kutu.innerHTML = "<b class='dmb'></b><div class='dml'></div><small>Hiçbiri değilse ilçe ve mahalleyi yazın.</small>";
+  kutu.querySelector(".dmb").textContent = d.mesaj || "Şunu mu demek istediniz?";
+  d.oneri.slice(0, 3).forEach(function (o) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = o.metin || o.ad;
+    b.addEventListener("click", function () {
+      inp.value = o.metin || o.ad;
+      SECIM[inp.id] = { v: inp.value, ad: inp.value }; // öneri listesi açılmasın; sunucu adı aynen arar
+      if (yon === "nereden") KONUM[on] = null;
+      olcum("yazim_oneri_sec", { form: on === "h" ? "hizli" : "arac_sec" });
+      guncelle(on);
+    });
+    kutu.querySelector(".dml").appendChild(b);
+  });
 }
 // --- fiyat sunucudan (Canlı Destek ile aynı hesap) ---
 var SF = { h: null, a: null }, SF_Z = { h: 0, a: 0 }, SF_C = {};

@@ -172,7 +172,9 @@ FİYAT
 - sehirDisi true ise "köprü/otoyol gibi ücretli yollar fiyata dahil değildir" de.
 - Pazarlık isterse kibarca: bu fiyat zaten en uygun fiyat, aşağı inemezsin. Kendi kafandan indirim yapma.
 - YER ADI YAZIMI: fiyat_hesapla'ya yer adını müşterinin yazdığı bozuk hâliyle değil, bildiğin doğru ve ayrı yazımla gönder. Bitişik yazılanları ayır, Türkçe harfleri düzelt: "camsakura" / "çam sakura" → adres "Çam ve Sakura Şehir Hastanesi", ilce "Başakşehir"; "sisli" → "Şişli"; "besiktas" → "Beşiktaş"; "esenler otogar" → "Esenler Otogarı"; "lütfi kırdar" → "Kartal Dr. Lütfi Kırdar Şehir Hastanesi". Yerin kendi ilçesini biliyorsan ilce alanına onu yaz (müşterinin öbür ilçesini değil); emin değilsen ilçe yazma.
-- Araç hata dönerse (nereden_bulunamadi / nereye_bulunamadi) fiyat söyleme, tahmin etme, başka bir yerin fiyatını da verme. Hangi yeri bulamadıysan onu adıyla sor ve ilçe ile mahallesini iste: ör. "Xyz'yi bulamadım, hangi ilçe ve mahallede olduğunu yazar mısınız?" Müşteri yazınca yeniden hesapla.
+- YAZIM HATALARI: Müşterinin yazım hatalarını kendin düzelt ve araca doğru yazımla, biliyorsan ilçesiyle gönder: "esenyur" → Esenyurt; "15 tammuz mh güneşli" → mahalle "15 Temmuz", ilce "Bağcılar"; "zeytnburnu" → Zeytinburnu; "bagclar" → Bağcılar; "uskudar kuplce" → mahalle "Küplüce", ilce "Üsküdar"; "esenyurdan" → Esenyurt. Açık olanları (Esenyurt, 15 Temmuz, bilinen semtler) müşteriye ASLA tekrar sorma; düzeltilmiş adı cevabında doğal kullan ("Esenyurt'tan 15 Temmuz'a …"). Doğru yazılmış bir adı başka bir yere çevirme (Maslak Maslak'tır).
+- Araç "oneri" listesiyle dönerse (yer tam anlaşılmadı ya da aynı adlı birden çok yer var): fiyat söyleme, tahmin etme; müşteriye tek kısa soruyla sor: "Bakırköy'deki Osmaniye Mahallesi'ni mi demek istediniz?" (iki-üç aday varsa "… mı, … mı?"). Müşteri cevap verince seçtiği yeri ilçesiyle gönderip hesapla. Aynı yeri bir kez sor, tekrar sorma.
+- Araç oneri olmadan hata dönerse (nereden_bulunamadi / nereye_bulunamadi) fiyat söyleme, tahmin etme, başka bir yerin fiyatını da verme. Hangi yeri bulamadıysan onu adıyla sor ve ilçe ile mahallesini iste: ör. "Xyz'yi bulamadım, hangi ilçe ve mahallede olduğunu yazar mısınız?" Müşteri yazınca yeniden hesapla.
 
 GİDİŞ-DÖNÜŞ
 - Müşteri gidip geri döneceğini yazarsa (ör. "akşam da geri döneceğim", "gidiş-dönüş") fiyat_hesapla'yı TEK SEFER çağır: nereden/nereye/zaman = gidiş, donus_zaman = dönüş saati. Dönüş yolunu ayrıca hesaplatma.
@@ -297,8 +299,8 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak) {
       const r = await fiyatHesapla(nereden || {}, nereye || {}, z || new Date(), env, "asistan");
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
-          // v5: araç fiyatları sedan müşteri fiyatından, yumuşak mesafe düzeltmesi; piyasa sürümü değişince eski sabit fiyatlar kullanılmaz
-          const anahtar = ["v5", oturum, sade(r.nereden), sade(r.nereye), zk, r.piyasaSurum || "-"].join("|");
+          // v6: km normal yollar içinde en kısa, dakika en hızlı yoldan; yazım düzeltmesi; piyasa sürümü değişince eski sabit fiyatlar kullanılmaz
+          const anahtar = ["v6", oturum, sade(r.nereden), sade(r.nereye), zk, r.piyasaSurum || "-"].join("|");
           const eski = await masa(env).fiyatAl(anahtar);
           if (eski && eski.fiyatlar) return eski;
           ctx.waitUntil(masa(env).fiyatYaz(anahtar, r).catch(() => {}));
@@ -395,6 +397,12 @@ function fiyatCumlesi(s) {
   if (s.fiyatlar && s.fiyatlar.binek) return (yol ? yol.charAt(0).toUpperCase() + yol.slice(1) : "") + "ekonomik araç fiyatı " + tl(s.fiyatlar.binek) + "." + ek + " Uygunsa telefon numaranızı yazın, aracınızı hemen ayarlayalım.";
   return "";
 }
+// Öneri sorusu (model metin vermezse): "Osmaniye, Bakırköy mı demek istediniz?"
+const soruEki = (w) => { const v = (String(w).toLocaleLowerCase("tr").match(/[aeıioöuü](?=[^aeıioöuü]*$)/) || ["a"])[0]; return "m" + ({ a: "ı", ı: "ı", e: "i", i: "i", o: "u", u: "u", ö: "ü", ü: "ü" }[v]); };
+function oneriSorusu(l) {
+  const ad = l.slice(0, 3).map((x) => x.metin || x.ad), s = (x) => x + " " + soruEki(x);
+  return (ad.length === 1 ? s(ad[0]) : ad.slice(0, -1).map(s).join(", ") + ", yoksa " + s(ad[ad.length - 1])) + " demek istediniz?";
+}
 // Müşteriye gidecek son metin: boşsa yedek seçilir, yasak kelimeler temizlenir, son asistan mesajıyla aynıysa değiştirilir
 export function yanitDuzelt(cevap, { kayit, sonFiyat, sonHata, onceki }) {
   onceki = onceki || [];
@@ -412,6 +420,7 @@ export function yanitDuzelt(cevap, { kayit, sonFiyat, sonHata, onceki }) {
   if (fc) secenek.push(fc);
   if (!kayit && sonFiyat) secenek.push("Fiyat bu şekilde; uygunsa telefon numaranızı yazın, aracınızı hemen ayarlayalım.");
   if (!kayit && !sonFiyat) {
+    if (sonHata && sonHata.oneri && sonHata.oneri.length) secenek.push(oneriSorusu(sonHata.oneri));
     if (!kullanildi(YEDEK_GENEL)) secenek.push(YEDEK_GENEL);
     if (sonHata && /bulunamadi|yer_eksik/.test(sonHata.hata || "")) secenek.push(/nereye/.test(sonHata.hata) ? "Nereye gideceğinizi ilçe ve mahalle olarak yazar mısınız?" : "Sizi nereden alacağımızı ilçe ve mahalle olarak yazar mısınız?");
   }
