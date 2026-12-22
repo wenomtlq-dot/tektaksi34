@@ -717,6 +717,10 @@ const KENAR_KOY = {
   "Beykoz": ["Riva", "Anadolufeneri", "Poyrazköy", "Polonezköy", "Kaynarca", "Alibahadır", "Değirmendere", "Paşamandıra", "Göllü", "Öğümce", "Bozhane", "Kılıçlı", "İshaklı", "Cumhuriyetköy", "Mahmutşevketpaşa"],
   "Eyüpsultan": ["Ağaçlı", "Akpınar", "Çiftalan", "Işıklar", "İhsaniye", "Odayeri"],
 };
+// Zor giden şehir içi semtler: aynı %10 alış eki; kenar köylerden farkı, ilçesinin tablo satırını kullanmaya devam eder (Kayaşehir = Kayabaşı mahallesi)
+const ZOR_SEMT = new Set(["Levent, Beşiktaş", "Kayabaşı, Başakşehir", "Bahçeşehir 1. Kısım, Başakşehir", "Bahçeşehir 2. Kısım, Başakşehir", "Yakuplu, Beylikdüzü", "Kavaklı, Beylikdüzü", "Kıraç, Esenyurt"]);
+const ZOR_DISI = new Set(["Sahil", "Hoşdere", "Boğazköy"]); // sınırın içinde kalan ama ayrı semt sayılan yerler
+const KIRAC_KM = 1;              // Kıraç resmi mahalle değil: adı yazıldıysa ya da en yakın semt merkezi Kıraç'sa (en çok bu kadar uzakta)
 const KENAR_SINIR_PAY_KM = 0.2;  // sınırla tanınan yerde (iskele, sahil gibi) sınırın en çok bu kadar dışı, en yakın yer yine orasıysa
 const KENAR_KOY_KM = 6;          // kısmen kapsamdaki ilçede en yakın köye en çok bu kadar uzaklık
 const KENAR_ILCESIZ_KM = 3;      // ilçesi bilinmeyen noktada (haritadan seçim) en yakın mahalleye en çok bu kadar uzaklık
@@ -739,11 +743,15 @@ function sinirYeri(y) {
   const n = [+y.n[0], +y.n[1]], yazi = y.yazim && y.yazim.eslesen;
   const liste = Object.entries(KENAR_SINIR.ilce).filter(([i]) => !y.ilce || y.ilce === i);
   for (const [ilce, l] of liste) for (const ad of Object.keys(l)) if (yazi === ad + ", " + ilce || (yazi === "Bahçeköy, Sarıyer" && ad === "Bahçeköy Merkez")) return { ad, ilce };
-  for (const [ilce, l] of liste) for (const [ad, u] of Object.entries(l)) if (icinde(n, u)) return { ad, ilce };
+  for (const [ilce, l] of liste) for (const [ad, u] of Object.entries(l)) if (icinde(n, u) && !(ZOR_SEMT.has(ad + ", " + ilce) && ZOR_DISI.has((enYakinYer(n, ilce) || {}).ad))) return { ad, ilce };
   for (const [ilce, l] of liste) for (const [ad, u] of Object.entries(l)) {
-    if (ad === "Ayazağa" || kenaraUzaklik(n, u) > KENAR_SINIR_PAY_KM) continue;
+    if (ad === "Ayazağa" || ZOR_SEMT.has(ad + ", " + ilce) || kenaraUzaklik(n, u) > KENAR_SINIR_PAY_KM) continue;
     const e = enYakinYer(n, ilce);
     if (e && e.ad === ad) return { ad, ilce };
+  }
+  if (!y.ilce || y.ilce === "Esenyurt") {
+    const e = yazi === "Kıraç, Esenyurt" ? { ad: "Kıraç", km: 0 } : enYakinYer(n, y.ilce);
+    if (e && e.ad === "Kıraç" && e.km <= KIRAC_KM) return { ad: "Kıraç", ilce: "Esenyurt" };
   }
   return null;
 }
@@ -939,7 +947,7 @@ export function piyasaYeri(Y) {
   // İlçesinin yalnız bir bölümü kenar sayılan köyler (Riva, Ömerli…) ilçe merkezinin satırına düşmez: tarife + kenar eki.
   // Tamamı kenar olan ilçelerde (Şile, Çatalca, Silivri) ilçenin kendi satırı kullanılır.
   const k = kenarYer(Y);
-  if (k && k.yer.includes(", ")) return { ad: k.yer, merkez: Y.n, sadeceIlce: false };
+  if (k && k.yer.includes(", ") && !ZOR_SEMT.has(k.yer)) return { ad: k.yer, merkez: Y.n, sadeceIlce: false };
   const n = Y.tur === "yer" ? YER[Y.yer] : Y.n;
   // Harita aramasıyla bulunan havalimanı da (adı havalimanı, noktası 3 km içinde) özel noktadır; bulunduğu ilçenin satırı kullanılmaz
   if (Y.tur === "nokta" && Array.isArray(n) && /havaliman|\[aeroway\]/i.test(String(Y.ad || ""))) {
@@ -1244,9 +1252,9 @@ export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak, iz, tasl
     return s;
   }
   const P = await piyasaAl(env);
-  // g9: tablodaki yol her zaman tablodan, havalimanı kodlu yazım, Kumburgaz ve kenar köyler ilçe satırına düşmez; g8: kenar alış oranı yere göre, Ayazağa özel noktası (anahtarın sonunda); g7: kenar alış eki; g6: km normal yollar içinde en kısa, dakika en hızlı yoldan; yazım düzeltmesi. Piyasa kaydı sürümü değişince eski sabit fiyatlar kullanılmaz
+  // g10: tablodaki yol her zaman tablodan, havalimanı kodlu yazım, Kumburgaz ve kenar köyler ilçe satırına düşmez, zor giden semtler; g8: kenar alış oranı yere göre, Ayazağa özel noktası (anahtarın sonunda); g7: kenar alış eki; g6: km normal yollar içinde en kısa, dakika en hızlı yoldan; yazım düzeltmesi. Piyasa kaydı sürümü değişince eski sabit fiyatlar kullanılmaz
   const ek = [A, B].map((y) => { const s = sinirYeri(y); return s ? s.ad : ""; }).join("/");
-  const anahtar = "g9|" + (P ? P.surum : "-") + "|" + yerAnahtar(A) + "|" + yerAnahtar(B) + "|" + kayit.saat + (ek !== "/" ? "|" + ek : "");
+  const anahtar = "g10|" + (P ? P.surum : "-") + "|" + yerAnahtar(A) + "|" + yerAnahtar(B) + "|" + kayit.saat + (ek !== "/" ? "|" + ek : "");
   if (m) {
     try {
       const eski = await m.fiyatAl(anahtar);
