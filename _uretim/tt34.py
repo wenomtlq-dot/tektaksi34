@@ -146,7 +146,9 @@ def ustluk(baslik, aciklama, yol, ek_ld, wa_mesaj, ilce=""):
 <meta property="og:image" content="{SITE}/og.png">
 <meta property="og:locale" content="tr_TR">
 <meta name="theme-color" content="#121316">
-<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
