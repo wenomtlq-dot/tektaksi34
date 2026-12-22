@@ -361,6 +361,9 @@ async function payAnahtari(k, env) {
   return false;
 }
 
+// Fiyat cevabına eklenir: ekonomik fiyat piyasa tablosundaki satırdan geldiyse tablo: true, tarifeden geldiyse false (gidiş-dönüşte gidiş yolu)
+const tabloAlani = (o) => (o && o.fiyatlar ? { ...o, tablo: o.kaynak === "tablo" } : o);
+
 // Site formu IP sınırı: çalışan kopyanın belleğinde tutulur, veritabanına yazılmaz (IP başına 1 saatlik pencerede en çok ust istek)
 const ipSayim = new Map();
 function ipSinir(ip, sure, ust) {
@@ -439,7 +442,7 @@ export default {
       // Şoför payı ve komisyon yalnız geçerli anahtarla (k=) gelen isteğe döner; site formu anahtarsızdır, müşteri görmez
       // taslak=1: form yazılırken gelen ara istek; fiyat aynı hesaplanır, sabitleme ve hesap kaydı yazılmaz. Anahtarlı istek her zaman kesindir
       const taslak = q.get("taslak") === "1" && !q.get("k");
-      const yetkili = await payAnahtari(q.get("k"), env), cik = (o) => json(yetkili ? o : gizle(o));
+      const yetkili = await payAnahtari(q.get("k"), env), cik = (o) => json(tabloAlani(yetkili ? o : gizle(o)));
       try {
         if (!dz) return cik(await fiyatHesapla(A, B, z, env, kaynak, null, taslak));
         const [g, d] = await Promise.all([fiyatHesapla(A, B, z, env, kaynak, null, taslak), fiyatHesapla(B, A, dz, env, kaynak, null, taslak)]);
@@ -457,7 +460,7 @@ export default {
       const zs = url.searchParams.get("zaman");
       const z = zs && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(zs) ? new Date(zs.slice(0, 16) + ":00+03:00") : new Date();
       const yetkili = await payAnahtari(url.searchParams.get("k"), env);
-      try { const r = await fiyatHesapla(parca("nereden"), parca("nereye"), z, env, "fiyat-api"); return json(yetkili ? r : gizle(r)); } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
+      try { const r = await fiyatHesapla(parca("nereden"), parca("nereye"), z, env, "fiyat-api"); return json(tabloAlani(yetkili ? r : gizle(r))); } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
     }
     // Şoför payı geçiş ayarı: GET durum; PUT/POST {"eskiAnahtarPay": true|false} (false = eski açık anahtarla şoför payı dönmez)
     if (url.pathname === "/api/piyasa-ayar") {
