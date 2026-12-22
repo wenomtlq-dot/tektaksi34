@@ -423,8 +423,8 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
       if (r && r.hata && r.oneri && r.ayniIlceler && !sonAyni) sonAyni = r;
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
-          // v8: kenar alış eki; v7: v6 + yer adının yanında gönderilen ilçe de anahtarda (aynı adlı yerler ayrı tutulur)
-          const anahtar = ["v8", oturum, sade(r.nereden) + "/" + sade((nereden || {}).ilce), sade(r.nereye) + "/" + sade((nereye || {}).ilce), zk, r.piyasaSurum || "-"].join("|");
+          // v9: kenar alış oranı yere göre + Ayazağa özel noktası; v8: kenar alış eki; v7: v6 + yer adının yanında gönderilen ilçe de anahtarda (aynı adlı yerler ayrı tutulur)
+          const anahtar = ["v9", oturum, sade(r.nereden) + "/" + sade((nereden || {}).ilce), sade(r.nereye) + "/" + sade((nereye || {}).ilce), zk, r.piyasaSurum || "-"].join("|");
           const eski = await masa(env).fiyatAl(anahtar);
           if (eski && eski.fiyatlar) return eski;
           ctx.waitUntil(sessiz(() => masa(env).fiyatYaz(anahtar, r)));
