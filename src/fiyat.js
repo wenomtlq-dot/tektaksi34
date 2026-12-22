@@ -428,6 +428,11 @@ export async function adresBul(girdi, sec) {
   // Boş ya da anlamsız (1-2 harf) yazı: bulunamadı
   if (!konum && sade([g.adres, g.mahalle, g.ilce, g.il].join(" ")).replace(/ /g, "").length < 3) return yerYok([g.adres, g.mahalle, g.ilce, g.il].join(" ").trim(), "bos");
   const istanbul = !g.il || /istanbul/.test(sade(g.il));
+  // Tabloda kendi satırı olan mahalle yanlış ilçeyle yazılmışsa ("Kumburgaz, Silivri", "Ayazağa, Şişli") doğru ilçesiyle aranır
+  if (istanbul && !konum) {
+    const yazi = sade([g.adres, g.mahalle].filter(Boolean).join(" ")).split(" ").filter((k) => !ILCE_ADI[k] && !/^(mahallesi|mah|mh|istanbul|merkez)$/.test(k)).join(" ");
+    for (const [m, i] of Object.entries(MAHALLE_NOKTA)) if (yazi === sade(m)) { g.adres = ""; g.mahalle = m; g.ilce = i; }
+  }
   let ilce = sadeceIlce(g.ilce) || (!g.mahalle && !g.adres ? sadeceIlce(g.il) : null);
   if (!g.ilce && !g.mahalle && g.adres) { const t = sadeceIlce(g.adres); if (t) { ilce = t; g.adres = ""; } }
   // Bilinen yer (havalimanı, otogar, büyük hastane, AVM…): yanında ilçe yazılı olsa da ("Çam ve Sakura Şehir Hastanesi, Başakşehir")
@@ -1252,9 +1257,9 @@ export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak, iz, tasl
     return s;
   }
   const P = await piyasaAl(env);
-  // g10: tablodaki yol her zaman tablodan, havalimanı kodlu yazım, Kumburgaz ve kenar köyler ilçe satırına düşmez, zor giden semtler; g8: kenar alış oranı yere göre, Ayazağa özel noktası (anahtarın sonunda); g7: kenar alış eki; g6: km normal yollar içinde en kısa, dakika en hızlı yoldan; yazım düzeltmesi. Piyasa kaydı sürümü değişince eski sabit fiyatlar kullanılmaz
+  // g11: tablodaki yol her zaman tablodan, havalimanı kodlu yazım, Kumburgaz ve kenar köyler ilçe satırına düşmez, zor giden semtler; g8: kenar alış oranı yere göre, Ayazağa özel noktası (anahtarın sonunda); g7: kenar alış eki; g6: km normal yollar içinde en kısa, dakika en hızlı yoldan; yazım düzeltmesi. Piyasa kaydı sürümü değişince eski sabit fiyatlar kullanılmaz
   const ek = [A, B].map((y) => { const s = sinirYeri(y); return s ? s.ad : ""; }).join("/");
-  const anahtar = "g10|" + (P ? P.surum : "-") + "|" + yerAnahtar(A) + "|" + yerAnahtar(B) + "|" + kayit.saat + (ek !== "/" ? "|" + ek : "");
+  const anahtar = "g11|" + (P ? P.surum : "-") + "|" + yerAnahtar(A) + "|" + yerAnahtar(B) + "|" + kayit.saat + (ek !== "/" ? "|" + ek : "");
   if (m) {
     try {
       const eski = await m.fiyatAl(anahtar);
