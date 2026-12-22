@@ -919,14 +919,22 @@ export function piyasaDerle(k) {
 }
 
 // Depodaki kayıt (60 sn bellekte). Yerel denemede env.PIYASA_KAYIT ile verilebilir.
-let piyasaBellek = { zaman: 0, kayit: null };
+// Emniyet: depo okunamazsa bellekteki, o da yoksa iç önbellekteki son kayıt kullanılır (fiyat değişmesin)
+let piyasaBellek = { zaman: 0, kayit: null }, yedekZaman = 0, yedekSurum = null;
+const PIYASA_YEDEK = "https://onbellek.tektaksi34.local/piyasa-yedek";
+async function piyasaYedekYaz(k) {
+  if (!k || (yedekSurum === k.surum && Date.now() - yedekZaman < 3600e3)) return;
+  yedekSurum = k.surum; yedekZaman = Date.now();
+  try { await caches.default.put(new Request(PIYASA_YEDEK), new Response(JSON.stringify(k), { headers: { "Cache-Control": "max-age=" + 7 * 86400 } })); } catch (e) {}
+}
+async function piyasaYedekOku() { try { const r = await caches.default.match(new Request(PIYASA_YEDEK)); return r ? await r.json() : null; } catch (e) { return null; } }
 export function piyasaBellekSil() { piyasaBellek = { zaman: 0, kayit: null }; derlenmis = null; }
 export async function piyasaAl(env) {
   if (env && env.PIYASA_KAYIT !== undefined) return piyasaDerle(env.PIYASA_KAYIT);
   if (Date.now() - piyasaBellek.zaman > 60e3) {
     const m = masaNesne(env);
     let k = null;
-    try { k = m ? await m.piyasaOku("piyasa") : null; } catch (e) { k = piyasaBellek.kayit; }
+    try { k = m ? await m.piyasaOku("piyasa") : null; await piyasaYedekYaz(k); } catch (e) { k = piyasaBellek.kayit || (await piyasaYedekOku()); }
     piyasaBellek = { zaman: Date.now(), kayit: k };
   }
   try { return piyasaDerle(piyasaBellek.kayit); } catch (e) { return null; }
@@ -1070,7 +1078,8 @@ const yazimCikti = (A, B) => (A && A.yazim) || (B && B.yazim) ? { nereden: A && 
 // Ana fonksiyon: nereden, nereye (metin), zaman (Date), kaynak ("site formu" / "fiyat-site" / "asistan" …) → fiyat
 // Site formu, /api/fiyat-site ve asistan aynı hesaptan ve aynı 30 dk'lık sabitlemeden geçer; her hesap kayda yazılır.
 // iz (isteğe bağlı): kayda eklenecek kısa bilgi (asistanın aynı adlı yerde sormadan seçtiği ilçe ve uzaklıklar)
-export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak, iz) {
+// taslak (isteğe bağlı): form yazılırken gelen ara istek; varsa sabit fiyat okunur ama sabitleme ve hesap kaydı yazılmaz
+export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak, iz, taslak) {
   const z = zaman || new Date();
   const sec = kaynak === "asistan" ? { ayniAdSor: true } : undefined;
   const [A, B] = await Promise.all([adresBul(nereden, sec), adresBul(nereye, sec)]);
@@ -1081,7 +1090,7 @@ export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak, iz) {
   if (B && B.yazim) kayit.yb = B.yazim;
   if (iz) kayit.iz = iz;
   const kaydet = async (s, anahtar) => {
-    if (!m) return null;
+    if (!m || taslak) return null;
     const ozet = { ...kayit };
     if (s.hata) { ozet.hata = s.hata + (s.sebep ? ":" + s.sebep : ""); if (s.bulunan) ozet.hataBulunan = s.bulunan; if (s.ayniUzak) ozet.ayniUzak = s.ayniUzak; }
     else {

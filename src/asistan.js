@@ -56,20 +56,26 @@ export class Masa extends DurableObject {
     return this.sql.exec("SELECT veri FROM oturum_fiyat WHERE oturum = ? ORDER BY id DESC LIMIT 30", oturum).toArray().map((r) => JSON.parse(r.veri));
   }
   // Ortak fiyat sabitleme (site formu, fiyat servisi, asistan): ilk hesaplanan fiyat 30 dk aynen döner; hesap kaydı 14 gün tutulur
+  // Aynı güzergâhın geçerli sabit fiyatı varsa hiçbir şey yazılmaz (kayıt da tekrarlanmaz)
   async fiyatSabitle(anahtar, veri, kayit) {
     const simdi = Date.now();
     let out = null;
     if (anahtar && veri) {
-      this.sql.exec("DELETE FROM fiyat_sabit WHERE zaman < ?", simdi - 30 * 60e3);
-      this.sql.exec("INSERT OR IGNORE INTO fiyat_sabit (anahtar, zaman, veri) VALUES (?, ?, ?)", anahtar, simdi, JSON.stringify(veri));
-      const r = this.sql.exec("SELECT veri FROM fiyat_sabit WHERE anahtar = ?", anahtar).toArray()[0];
-      out = r ? JSON.parse(r.veri) : veri;
+      const eski = await this.fiyatAl(anahtar);
+      if (eski) return eski;
+      this.sabitYaz(anahtar, veri, simdi);
+      out = veri;
     }
     if (kayit) {
       this.sql.exec("INSERT INTO fiyat_kayit (zaman, veri) VALUES (?, ?)", simdi, JSON.stringify(kayit).slice(0, 4000));
       if (Math.random() < 0.05) this.sql.exec("DELETE FROM fiyat_kayit WHERE zaman < ?", simdi - 14 * 86400e3);
     }
     return out;
+  }
+  // Süresi (30 dk) geçmiş satırın üstüne yazar. Eskiler toplu silinir: 90 dk'yı geçen satır varsa, yani en çok saatte bir
+  sabitYaz(anahtar, veri, simdi) {
+    this.sql.exec("INSERT INTO fiyat_sabit (anahtar, zaman, veri) VALUES (?, ?, ?) ON CONFLICT(anahtar) DO UPDATE SET zaman = excluded.zaman, veri = excluded.veri", anahtar, simdi, JSON.stringify(veri));
+    if (this.sql.exec("SELECT 1 AS v FROM fiyat_sabit WHERE zaman < ? LIMIT 1", simdi - 90 * 60e3).toArray().length) this.sql.exec("DELETE FROM fiyat_sabit WHERE zaman < ?", simdi - 30 * 60e3);
   }
   async fiyatKayitlar(gun) {
     const g = Math.max(1, Math.min(14, gun || 7));
@@ -82,8 +88,7 @@ export class Masa extends DurableObject {
     return r ? JSON.parse(r.veri) : null;
   }
   async fiyatYaz(anahtar, veri) {
-    this.sql.exec("INSERT OR IGNORE INTO fiyat_sabit (anahtar, zaman, veri) VALUES (?, ?, ?)", anahtar, Date.now(), JSON.stringify(veri));
-    this.sql.exec("DELETE FROM fiyat_sabit WHERE zaman < ?", Date.now() - 30 * 60e3);
+    if (!(await this.fiyatAl(anahtar))) this.sabitYaz(anahtar, veri, Date.now());
     return true;
   }
   // true = izin var
@@ -101,13 +106,6 @@ export class Masa extends DurableObject {
     const gun = new Date(simdi + 3 * 3600e3).toISOString().slice(0, 10);
     if (!say("gun:" + gun, 2 * 86400e3, SINIR.gun)) return "gun";
     return "";
-  }
-  async sinir(k, sure, ust) {
-    const simdi = Date.now(), r = this.sql.exec("SELECT adet, bitis FROM sayim WHERE anahtar = ?", k).toArray()[0];
-    if (!r || r.bitis < simdi) { this.sql.exec("INSERT OR REPLACE INTO sayim VALUES (?, 1, ?)", k, simdi + sure); return true; }
-    if (r.adet >= ust) return false;
-    this.sql.exec("UPDATE sayim SET adet = adet + 1 WHERE anahtar = ?", k);
-    return true;
   }
   async sohbetYaz(oturum, ip, kaynak, mesajlar) {
     this.sql.exec(`INSERT INTO sohbet (oturum, zaman, ip, kaynak, mesajlar, adet) VALUES (?, ?, ?, ?, ?, 1)
@@ -138,6 +136,8 @@ export class Masa extends DurableObject {
   }
 }
 const masa = (env) => env.MASA.get(env.MASA.idFromName("tt"));
+// Emniyet: kayıt işi (sabitleme, sohbet, şoför payı) hata verirse sessizce atlanır, müşteriye cevap etkilenmez
+const sessiz = async (is) => { try { return await is(); } catch (e) { return null; } };
 
 /* ---------------- asistan ---------------- */
 function istSaat(d) {
@@ -357,9 +357,8 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
     if (!yerVar(girdi.nereden) || !yerVar(girdi.nereye)) return { hata: "yer_eksik", aciklama: "Nereden ve nereye bilgisini müşterinin mesajından doldurup tekrar çağır; mesajda yoksa müşteriye sadece eksik olanı sor." };
     // Aynı adlı yerler: kayıtlar oturuma bağlı (30 dk); tur = müşterinin kaçıncı mesajı
     const musteri = (baglam && baglam.musteri) || [], tur = musteri.length, sonMusteri = musteri[tur - 1] || "", sonAsistan = (baglam && baglam.sonAsistan) || "";
-    const dep = oturum ? masa(env) : null;
-    const al = async (k) => { if (!dep) return null; try { return await dep.fiyatAl(k); } catch (e) { return null; } };
-    const yaz = (k, v) => { if (dep) ctx.waitUntil(dep.fiyatYaz(k, v).catch(() => {})); };
+    const al = async (k) => (oturum ? sessiz(() => masa(env).fiyatAl(k)) : null);
+    const yaz = (k, v) => { if (oturum) ctx.waitUntil(sessiz(() => masa(env).fiyatYaz(k, v))); };
     const kAd = (a) => duzYazi(a).replace(/ /g, "");
     const yerNotu = [];
     // İlçesi müşteriden belli olan aynı adlı yer: mahalle + ilçe birlikte gönderilir
@@ -428,7 +427,7 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
           const anahtar = ["v7", oturum, sade(r.nereden) + "/" + sade((nereden || {}).ilce), sade(r.nereye) + "/" + sade((nereye || {}).ilce), zk, r.piyasaSurum || "-"].join("|");
           const eski = await masa(env).fiyatAl(anahtar);
           if (eski && eski.fiyatlar) return eski;
-          ctx.waitUntil(masa(env).fiyatYaz(anahtar, r).catch(() => {}));
+          ctx.waitUntil(sessiz(() => masa(env).fiyatYaz(anahtar, r)));
         } catch (e) {}
       }
       return r;
@@ -438,7 +437,7 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
     // Söylenen fiyatın şoför payı oturuma yazılır (iş kaydında kullanılır; müşteriye gösterilmez)
     const payYaz = (fiyatlar, sp, kom, kaynak, ek) => {
       if (!oturum || !sp || !fiyatlar) return;
-      ctx.waitUntil(masa(env).oturumFiyatEkle(oturum, { fiyatlar, soforPayi: sp, komisyon: kom, kaynak, ...(ek || {}) }).catch(() => {}));
+      ctx.waitUntil(sessiz(() => masa(env).oturumFiyatEkle(oturum, { fiyatlar, soforPayi: sp, komisyon: kom, kaynak, ...(ek || {}) })));
     };
     const hesap = async () => { sonAyni = null; try {
       const dz = girdi.donus_zaman ? zamanAl(girdi.donus_zaman) : null;
@@ -522,7 +521,7 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
     try {
       const ak = /vito|minib|vip/i.test(v.arac) ? "vito" : /doblo|geni/i.test(v.arac) ? "doblo" : /üst|ust|segment/i.test(v.arac) ? "ust" : /ticari|taksimetre/i.test(v.arac) ? "" : "binek";
       if (ak && v.fiyat > 0) {
-        const l = await masa(env).oturumFiyatlar(oturum);
+        const l = (await sessiz(() => masa(env).oturumFiyatlar(oturum))) || [];
         const bul = l.find((x) => x && x.fiyatlar && x.fiyatlar[ak] === v.fiyat && x.soforPayi && x.soforPayi[ak] != null);
         if (bul) Object.assign(v, { soforPayi: bul.soforPayi[ak], komisyon: bul.komisyon[ak], fiyatKaynagi: bul.kaynak });
         else {
@@ -532,7 +531,9 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
       }
     } catch (e) {}
     v.paket = paketMetni(v);
-    const r = await masa(env).isKaydet(oturum, v);
+    const r = await sessiz(() => masa(env).isKaydet(oturum, v));
+    // Kayıt yazılamadıysa iş kaybolmasın: müşteri WhatsApp'a yönlendirilir (cevapta WhatsApp düğmesi çıkar)
+    if (!r) return { hata: "kayit_yazilamadi", aciklama: "Kayıt şu an alınamadı. Müşteriye 'kaydedildi' ya da 'alındı' DEME, numarayı tekrar isteme; hesaplanan fiyatın geçerli olduğunu söyleyip hemen alttaki WhatsApp düğmesinden yazmasını iste." };
     return { ok: true, kayit_no: r.id, guncelleme: r.guncelleme };
   }
   return { hata: "bilinmeyen_arac" };
@@ -627,7 +628,7 @@ export async function sohbet(request, env, ctx) {
   const mesajlar = gecmisTemizle(d && d.g);
   if (oturum.length < 8 || !mesajlar) return json({ hata: "istek" }, 400);
   const ip = request.headers.get("cf-connecting-ip") || "?";
-  const engel = await masa(env).izin(ip, oturum);
+  const engel = await sessiz(() => masa(env).izin(ip, oturum)); // sayılamazsa sınırlama atlanır
   if (engel) return json({ cevap: "Şu an çok yoğunuz, size hemen WhatsApp'tan yardımcı olalım 👇", wa: true });
   const konusma = mesajlar.slice();
   let cevap = "", kayit = false, fiyat = false, wa = false, sonFiyat = null, sonHata = null;
@@ -656,6 +657,7 @@ export async function sohbet(request, env, ctx) {
         else { s = await aracCalistir(t.name, t.input || {}, env, ctx, oturum, kaynak, { musteri, sonAsistan }); yapilan.set(anahtar, s); }
         if (iz) iz.push({ a: t.name, g: t.input, h: (s && (s.hata || s.donus_hata)) || undefined, b: s && s.fiyatlar ? s.fiyatlar.binek : s && s.toplam_indirimli ? s.toplam_indirimli.binek : undefined });
         if (t.name === "is_kaydet" && s.ok) kayit = true;
+        if (t.name === "is_kaydet" && s.hata === "kayit_yazilamadi") wa = true;
         if (t.name === "fiyat_hesapla") {
           if (s && !s.hata && (s.fiyatlar || s.toplam_indirimli)) { fiyat = true; sonFiyat = s; }
           else if (s && s.hata && s.hata !== "yeterli") sonHata = s;
@@ -684,7 +686,7 @@ export async function sohbet(request, env, ctx) {
   const y = yanitDuzelt(cevap, { kayit, sonFiyat, sonHata, onceki });
   cevap = y.cevap;
   if (y.wa) wa = true;
-  ctx.waitUntil(masa(env).sohbetYaz(oturum, ip, kaynak, [...mesajlar.map((m) => ({ r: m.role === "user" ? "m" : "a", t: typeof m.content === "string" ? m.content : "" })), { r: "a", t: cevap }]).catch(() => {}));
+  ctx.waitUntil(sessiz(() => masa(env).sohbetYaz(oturum, ip, kaynak, [...mesajlar.map((m) => ({ r: m.role === "user" ? "m" : "a", t: typeof m.content === "string" ? m.content : "" })), { r: "a", t: cevap }])));
   const out = { cevap, kayit, fiyat };
   if (wa) out.wa = true;
   if (iz) out.iz = iz;

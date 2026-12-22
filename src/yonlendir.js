@@ -149,8 +149,6 @@ export class Sayac extends DurableObject {
       tur TEXT NOT NULL DEFAULT '', vid TEXT NOT NULL DEFAULT '', kaynak TEXT NOT NULL DEFAULT '', ilk INTEGER NOT NULL DEFAULT 0,
       kelime TEXT NOT NULL DEFAULT '', sayfa TEXT NOT NULL DEFAULT '', baslik TEXT NOT NULL DEFAULT '');
       CREATE INDEX IF NOT EXISTS olay_gun_tur ON olay(gun, tur);
-      CREATE INDEX IF NOT EXISTS olay_zaman ON olay(zaman);
-      CREATE INDEX IF NOT EXISTS olay_vid ON olay(vid, tur, sayfa, zaman);
       CREATE TABLE IF NOT EXISTS reklam (gun TEXT NOT NULL, kelime TEXT NOT NULL DEFAULT '', tiklama INTEGER NOT NULL DEFAULT 0,
       gosterim INTEGER NOT NULL DEFAULT 0, mikro INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (gun, kelime));
       CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT NOT NULL DEFAULT '');`);
@@ -158,7 +156,12 @@ export class Sayac extends DurableObject {
     let tikVar = false;
     try { tikVar = this.sql.exec("PRAGMA table_info(olay)").toArray().some((r) => r.name === "tik"); } catch (e) {}
     if (!tikVar) { try { this.sql.exec("ALTER TABLE olay ADD COLUMN tik TEXT NOT NULL DEFAULT ''"); } catch (e) {} }
-    this.sql.exec("CREATE INDEX IF NOT EXISTS olay_tik ON olay(tik, tur)");
+    /* İndeksler: ekran sorguları olay_gun_tur (gün aralığı + tür), sunucu sayımı olay_sunucu (yalnız 'sunucu' satırları) kullanır.
+       Eski üç indeks bir kez kaldırılır; yazma hakkı doluysa eskiler kalır, sonraki açılışta yeniden denenir. Veri silinmez. */
+    try {
+      this.sql.exec("CREATE INDEX IF NOT EXISTS olay_sunucu ON olay(tik) WHERE tur = 'sunucu'");
+      for (const ad of ["olay_zaman", "olay_vid", "olay_tik"]) this.sql.exec("DROP INDEX IF EXISTS " + ad);
+    } catch (e) {}
     if (!this.ayarAl("tik_ilk")) this.ayarYaz("tik_ilk", simdi().zaman);
   }
 
@@ -168,13 +171,23 @@ export class Sayac extends DurableObject {
   kaydet(o) {
     const n = simdi();
     if (o.t === "ziyaret") {
-      const once = simdi(-20 / 86400).zaman;
-      const var_ = this.sql.exec("SELECT id FROM olay WHERE vid = ? AND tur = 'ziyaret' AND sayfa = ? AND tik = ? AND zaman >= ? LIMIT 1", o.v, o.s, o.g || "", once).toArray();
+      const once = simdi(-20 / 86400);
+      const var_ = this.sql.exec("SELECT id FROM olay WHERE gun >= ? AND vid = ? AND tur = 'ziyaret' AND sayfa = ? AND tik = ? AND zaman >= ? LIMIT 1", once.gun, o.v, o.s, o.g || "", once.zaman).toArray();
       if (var_.length) return;
     }
     this.sql.exec("INSERT INTO olay (zaman, gun, saat, tur, vid, kaynak, ilk, kelime, sayfa, baslik, tik) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
       n.zaman, n.gun, n.saat, o.t, o.v, o.k, o.i, o.w, o.s, o.b, o.g || "");
-    if (Math.random() < 1 / 200) this.sql.exec("DELETE FROM olay WHERE gun < ?", simdi(-70).gun);
+    this.temizle(n.gun);
+  }
+
+  /* 70 günden eski olaylar günde bir kez silinir (son temizlik günü kayıtlı) */
+  temizle(gun) {
+    if (this.temizlik === gun) return;
+    if (this.ayarAl("temizlik") !== gun) {
+      this.sql.exec("DELETE FROM olay WHERE gun < ?", simdi(-70).gun);
+      this.ayarYaz("temizlik", gun);
+    }
+    this.temizlik = gun;
   }
 
   /* Reklama tıklayan siteye ulaştığı an sunucuda sayılır (sayfa açılmadan çıksa bile). Aynı tıklama bir kez sayılır. */
@@ -248,7 +261,8 @@ export class Sayac extends DurableObject {
 
     const reklamVar = Number(this.sql.exec("SELECT COUNT(*) AS n FROM reklam WHERE kelime = '*'").one().n) > 0;
     const son = this.sql.exec("SELECT zaman, tur, kaynak, kelime, sayfa, baslik FROM olay WHERE tur IN ('ara','wa') OR (tur = 'ziyaret' AND ilk = 1) ORDER BY id DESC LIMIT 12").toArray();
-    const canli = Number(this.sql.exec("SELECT COUNT(DISTINCT vid) AS n FROM olay WHERE zaman >= ? AND tur <> 'sunucu'", simdi(-5 / 1440).zaman).one().n) || 0;
+    const son5 = simdi(-5 / 1440);
+    const canli = Number(this.sql.exec("SELECT COUNT(DISTINCT vid) AS n FROM olay WHERE gun >= ? AND zaman >= ? AND tur <> 'sunucu'", son5.gun, son5.zaman).one().n) || 0;
     const toplam = Number(this.sql.exec("SELECT COUNT(*) AS n FROM olay WHERE tur <> 'sunucu'").one().n) || 0;
 
     const n = simdi();
@@ -265,6 +279,7 @@ export class Sayac extends DurableObject {
     };
   }
 
+  /* Google Ads verisi: gelen satırlar mevcutla karşılaştırılır; yalnız değişen/yeni satır yazılır, artık gelmeyen kelime satırı silinir */
   ads(d) {
     const satir = {};
     let enkucuk = "", ng = 0, nk = 0;
@@ -292,14 +307,26 @@ export class Sayac extends DurableObject {
       }
       for (const key in top) { top[key][4] = Math.round(top[key][4]); satir[key] = top[key]; nk++; }
       for (const key in satir) if (enkucuk === "" || satir[key][0] < enkucuk) enkucuk = satir[key][0];
-      if (enkucuk !== "") this.sql.exec("DELETE FROM reklam WHERE kelime <> '*' AND kelime <> '#ara' AND gun >= ?", enkucuk);
+    }
+    let ilkGun = enkucuk;
+    for (const key in satir) if (ilkGun === "" || satir[key][0] < ilkGun) ilkGun = satir[key][0];
+    const eski = {};
+    if (ilkGun !== "") for (const r of this.sql.exec("SELECT gun, kelime, tiklama, gosterim, mikro FROM reklam WHERE gun >= ?", ilkGun).toArray()) eski[r.gun + "|" + r.kelime] = r;
+    if (enkucuk !== "") {
+      for (const key in eski) {
+        const r = eski[key];
+        if (r.kelime !== "*" && r.kelime !== "#ara" && r.gun >= enkucuk && !satir[key]) this.sql.exec("DELETE FROM reklam WHERE gun = ? AND kelime = ?", r.gun, r.kelime);
+      }
     }
     for (const key in satir) {
-      const v = satir[key];
-      this.sql.exec("INSERT OR REPLACE INTO reklam (gun, kelime, tiklama, gosterim, mikro) VALUES (?,?,?,?,?)", v[0], v[1], v[2], v[3], v[4]);
+      const v = satir[key], r = eski[key];
+      if (r && Number(r.tiklama) === v[2] && Number(r.gosterim) === v[3] && Number(r.mikro) === v[4]) continue;
+      if (r) this.sql.exec("UPDATE reklam SET tiklama = ?, gosterim = ?, mikro = ? WHERE gun = ? AND kelime = ?", v[2], v[3], v[4], v[0], v[1]);
+      else this.sql.exec("INSERT OR REPLACE INTO reklam (gun, kelime, tiklama, gosterim, mikro) VALUES (?,?,?,?,?)", v[0], v[1], v[2], v[3], v[4]);
     }
     this.ayarYaz("ads_son", simdi().zaman);
-    if (d.butce != null) this.ayarYaz("ads_butce", Math.max(0, Math.round(+d.butce || 0)));
+    const butce = String(Math.max(0, Math.round(+d.butce || 0)));
+    if (d.butce != null && this.ayarAl("ads_butce") !== butce) this.ayarYaz("ads_butce", butce);
     this.sql.exec("DELETE FROM reklam WHERE gun < ?", simdi(-70).gun);
     return { ok: true, gun: ng, kelime: nk };
   }
@@ -332,6 +359,16 @@ async function payAnahtari(k, env) {
   if (ayni(k, env.SOFOR_ANAHTAR) || ayni(k, env.ISLER_ANAHTAR)) return true;
   if (ayni(k, ANAHTAR)) { try { return (await piyasaAyar(env)).eskiAnahtarPay; } catch (e) { return true; } }
   return false;
+}
+
+// Site formu IP sınırı: çalışan kopyanın belleğinde tutulur, veritabanına yazılmaz (IP başına 1 saatlik pencerede en çok ust istek)
+const ipSayim = new Map();
+function ipSinir(ip, sure, ust) {
+  const n = Date.now(), r = ipSayim.get(ip);
+  if (r && r.bitis >= n) { if (r.adet >= ust) return false; r.adet++; return true; }
+  if (ipSayim.size >= 5000) { for (const [k, v] of ipSayim) if (v.bitis < n) ipSayim.delete(k); if (ipSayim.size >= 5000) ipSayim.clear(); }
+  ipSayim.set(ip, { adet: 1, bitis: n + sure });
+  return true;
 }
 
 async function olayAl(request, env) {
@@ -369,13 +406,13 @@ export default {
     if (url.pathname === "/s/say" && request.method === "POST") return olayAl(request, env);
     if (url.pathname === "/s/veri") {
       if (url.searchParams.get("k") !== ANAHTAR) return json({ hata: "yetki" }, 403);
-      return json(await sayac(env).veri(String(url.searchParams.get("p") || "bugun")));
+      try { return json(await sayac(env).veri(String(url.searchParams.get("p") || "bugun"))); } catch (e) { return json({ hata: "gecici" }, 503); }
     }
     if (url.pathname === "/s/ads" && request.method === "POST") {
       let d = null;
       try { d = await request.json(); } catch (e) {}
       if (!d || d.k !== ANAHTAR) return json({ ok: false, hata: "yetki" }, 403);
-      return json(await sayac(env).ads(d));
+      try { return json(await sayac(env).ads(d)); } catch (e) { return json({ ok: false, hata: "gecici" }, 503); }
     }
     if (url.pathname === "/api/sohbet" && request.method === "POST") return sohbet(request, env, ctx);
     if (url.pathname === "/api/isler" || url.pathname === "/api/sohbetler") return islerApi(request, env, url);
@@ -386,7 +423,7 @@ export default {
     }
     if (url.pathname === "/api/fiyat-site") {
       const ip = request.headers.get("cf-connecting-ip") || "?";
-      if (!(await masaAl(env).sinir("fs:" + ip, 3600e3, 300))) return json({ hata: "cok_istek" }, 429);
+      if (!ipSinir(ip, 3600e3, 300)) return json({ hata: "cok_istek" }, 429);
       const q = url.searchParams, nk = (v) => { const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(v || ""); return m ? { lat: m[1], lon: m[2] } : {}; };
       const A = { adres: (q.get("a") || "").slice(0, 160), ...nk(q.get("al")) }, B = { adres: (q.get("b") || "").slice(0, 160), ...nk(q.get("bl")) };
       const zs = q.get("zaman");
@@ -400,10 +437,12 @@ export default {
       const sf = request.headers.get("sec-fetch-site") || "", rf = request.headers.get("referer") || "";
       const kaynak = sf === "same-origin" || rf.indexOf("://" + ANA + "/") > 0 ? "site formu" : "fiyat-site";
       // Şoför payı ve komisyon yalnız geçerli anahtarla (k=) gelen isteğe döner; site formu anahtarsızdır, müşteri görmez
+      // taslak=1: form yazılırken gelen ara istek; fiyat aynı hesaplanır, sabitleme ve hesap kaydı yazılmaz. Anahtarlı istek her zaman kesindir
+      const taslak = q.get("taslak") === "1" && !q.get("k");
       const yetkili = await payAnahtari(q.get("k"), env), cik = (o) => json(yetkili ? o : gizle(o));
       try {
-        if (!dz) return cik(await fiyatHesapla(A, B, z, env, kaynak));
-        const [g, d] = await Promise.all([fiyatHesapla(A, B, z, env, kaynak), fiyatHesapla(B, A, dz, env, kaynak)]);
+        if (!dz) return cik(await fiyatHesapla(A, B, z, env, kaynak, null, taslak));
+        const [g, d] = await Promise.all([fiyatHesapla(A, B, z, env, kaynak, null, taslak), fiyatHesapla(B, A, dz, env, kaynak, null, taslak)]);
         if (g.hata) return cik(g);
         if (d.hata) return cik({ ...g, donusHata: d.hata });
         const gd = await gidisDonusHesap(g, d, env);

@@ -1338,7 +1338,7 @@ function guncelle(on) {
     yazi.textContent = "WhatsApp'tan Teklif Al";
     return;
   }
-  if (a.length < 2 || b.length < 2) { kutu.hidden = true; return; }
+  if (a.length < 3 || b.length < 3) { kutu.hidden = true; return; }
   kutu.hidden = false;
   var s = fiyatIste(on);
   if (!s) { kutu.className = "fiyat bekle"; kutu.textContent = "⏳ Yol ve trafik hesaplanıyor…"; return; }
@@ -1483,22 +1483,45 @@ function donusSatiri(on) {
   var t = $(on + "_dtarih").value, s = $(on + "_dsaat").value;
   return "🔁 *Gidiş-dönüş:* " + (t && s ? "Dönüş " + tarihYaz(t + "T" + s) : "Dönüş saati belirtilmedi");
 }
+// Ara istek (taslak): imleç hâlâ bu formun yer kutusunda ve oradaki yer netleşmemiş (öneriden seçilmedi, listedeki tam ad değil).
+// Taslakta fiyat aynı hesaplanır, sunucuda kayıt tutulmaz; yazma bitince ya da form gönderilince aynı sorgu bir kez kesin sorulur.
+var SF_K = {};
+function taslakMi(on) {
+  var e = document.activeElement, id = e ? e.id : "";
+  return (id === on + "_nereden" && !kutuHazir(on, "nereden")) || (id === on + "_nereye" && !kutuHazir(on, "nereye"));
+}
+function fiyatCek(on, k, taslak) {
+  if (!taslak) SF_K[k] = 1;
+  return fetch("/api/fiyat-site?" + k + (taslak ? "&taslak=1" : ""), taslak ? {} : { keepalive: true }).then(function (r) { return r.json(); });
+}
+function kesinlestir(on) {
+  var k = sfSorgu(on), s = SF[on];
+  if (!s || s.k !== k || !s.d || !(s.d.fiyatlar || /bulunamadi/.test(s.d.hata || "")) || SF_K[k]) return;
+  fiyatCek(on, k, false).then(function (d) {
+    if (!d || !d.fiyatlar) return;
+    var ayni = JSON.stringify(d.fiyatlar) === JSON.stringify(s.d.fiyatlar) && JSON.stringify(d.gidisDonus) === JSON.stringify(s.d.gidisDonus);
+    SF_C[k] = d;
+    if (SF[on] && SF[on].k === k) SF[on] = { k: k, d: d };
+    if (!ayni && sfSorgu(on) === k) guncelle(on);
+  }).catch(function () { delete SF_K[k]; });
+}
 function fiyatIste(on) {
   var k = sfSorgu(on);
   if (SF[on] && SF[on].k === k) return SF[on];
   if (SF_C[k]) return (SF[on] = { k: k, d: SF_C[k] }); // tek yön ↔ gidiş-dönüş geçişinde tekrar sorma
   clearTimeout(SF_Z[on]);
   SF_Z[on] = setTimeout(function () {
-    fetch("/api/fiyat-site?" + k).then(function (r) { return r.json(); })
-      .then(function (d) { SF[on] = { k: k, d: d }; if (d && d.fiyatlar) SF_C[k] = d; if (sfSorgu(on) === k) guncelle(on); })
+    fiyatCek(on, k, taslakMi(on))
+      .then(function (d) { SF[on] = { k: k, d: d }; if (d && d.fiyatlar) SF_C[k] = d; if (sfSorgu(on) === k) { guncelle(on); if (!taslakMi(on)) kesinlestir(on); } })
       .catch(function () { SF[on] = { k: k, d: { hata: "ag" } }; if (sfSorgu(on) === k) guncelle(on); });
-  }, 650);
+  }, 1200);
   return null;
 }
 ["tarih", "saat"].forEach(function (id) { if ($(id)) $(id).addEventListener("change", function () { guncelle("a"); }); });
 ["h", "a"].forEach(function (on) {
   $(on + "_nereden").addEventListener("input", function () { KONUM[on] = null; guncelle(on); });
   $(on + "_nereye").addEventListener("input", function () { guncelle(on); });
+  ["_nereden", "_nereye"].forEach(function (y) { $(on + y).addEventListener("blur", function () { setTimeout(function () { if (!taslakMi(on)) kesinlestir(on); }, 0); }); });
 });
 
 // --- hazir yer butonlari ---
@@ -1568,6 +1591,7 @@ $("hizli").addEventListener("submit", function (e) {
   if (gs) m.push(gs);
   var f = fiyatSatiri("h");
   if (f) m.push(f);
+  kesinlestir("h");
   gonder(m);
 });
 
@@ -1577,6 +1601,7 @@ $("arac").addEventListener("submit", function (e) {
   var m = ["🚘 *tektaksi34 – ARAÇ SEÇİMLİ ÇAĞRI*", ""];
   yerSatirlari("a", m);
   var f = fiyatSatiri("a");
+  kesinlestir("a");
   var arac = secilen("a_arac"), kisi = secilen("a_kisi"), dk = secilen("a_dk");
   if (arac) m.push("🚐 *Araç:* " + arac);
   if (kisi) m.push("👥 *Kişi:* " + kisi);
