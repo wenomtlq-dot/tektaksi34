@@ -740,6 +740,12 @@ export async function yol(a, b, zaman, env) {
 // Uç noktalar: ilçe için sınıra yakın noktalar, tek nokta için kendisi
 // Yalnız ilçe yazılınca merkezi alınan ilçe (merkez: true iken): Gebze'nin uzak köyleri ortalamaya girmesin
 const MERKEZDEN = new Set(["Gebze"]);
+// Gebze'nin km'si ve Vito'su eski hesapla (ilçe ortalaması) kalan tablo yolları; tabloya sonradan eklenen Gebze yolları merkezden hesaplanır
+const GEBZE_ORTALAMA = {
+  dan: new Set(["Beyoğlu", "Kadıköy", "Kartal", "Maltepe", "Pendik", "Sabiha Gökçen", "Sancaktepe", "Tuzla", "İzmit", "Şişli"]),
+  a: new Set(["Kartal", "Maltepe", "Pendik", "Sabiha Gökçen", "Sancaktepe", "Sultanbeyli", "Tuzla", "İzmit"]),
+};
+const ortalamadan = (t) => !!t.tv && !(t.a.ad === "Gebze" && !GEBZE_ORTALAMA.dan.has(t.b.ad)) && !(t.b.ad === "Gebze" && !GEBZE_ORTALAMA.a.has(t.a.ad));
 const noktalar = (y, merkez) => (y.tur === "ilce" ? (merkez && MERKEZDEN.has(y.ilce) ? [ILCE[y.ilce].m] : ILCE[y.ilce].u) : [y.n]);
 const tabloAdi = (y) => (y.tur === "ilce" ? y.ilce : y.tur === "yer" ? y.yer : null);
 
@@ -933,7 +939,7 @@ export function kmDuzelt(y, a, b) {
 // Seçilen (km'si en az) yolun özeti: km, o yolun kendi dakikası, hangi kümeden (trafik / normal)
 const yolOzet = (k) => (k ? { km: bir(k.km), dakika: Math.round(k.dk), kume: k.t } : undefined);
 // Hesap (önbelleksiz): A, B bulunmuş yerler
-// merkez: tabloda satırı olmayan yol (MERKEZDEN ilçeleri merkezinden hesaplanır; tablodaki yolun km'si ve Vito'su aynı kalır)
+// merkez: tabloda satırı olmayan ya da sonradan eklenen yol, bkz. GEBZE_ORTALAMA (MERKEZDEN ilçeleri merkezinden hesaplanır; tablodaki yolun km'si ve Vito'su aynı kalır)
 async function hesaplaHam(A, B, zaman, env, merkez) {
   const ortalama = A.tur === "ilce" || B.tur === "ilce";
   let sonuc, kayit = {};
@@ -1417,7 +1423,7 @@ export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak, iz, tasl
       if (eski && eski.fiyatlar) return { ...eski, nereden: A.ad, nereye: B.ad, yazim: yazimCikti(A, B) };
     } catch (e) {}
   }
-  const s = await hesaplaHam(A, B, z, env, !(P && tabloSatiri(P, A, B).tv));
+  const s = await hesaplaHam(A, B, z, env, !(P && ortalamadan(tabloSatiri(P, A, B))));
   if (!s.hata) await piyasaUygula(s, A, B, P, env, z);
   const sy = yazimCikti(A, B);
   const saklanan = await kaydet(s, s.hata ? "" : anahtar);
