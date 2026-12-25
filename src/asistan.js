@@ -146,6 +146,8 @@ function istSaat(d) {
   return x.toISOString().slice(0, 16).replace("T", " ") + " (" + gun + ")";
 }
 
+const IS_HATTI = "0554 204 82 53"; // müşteri numara isterse verilen WhatsApp iş hattı (sitedeki numara)
+
 function talimat() {
   return `Sen tektaksi34.com.tr sitesindeki rezervasyon masasısın. İstanbul ve çevresinde araçlı transfer/taksi hizmeti veriyoruz (korsan taksi diye aranan hizmet; araçlarımız ruhsatlı, şoförlü, 7/24).
 Şu an İstanbul saati: ${istSaat(new Date())}.
@@ -177,6 +179,7 @@ FİYAT
 - Araç "oneri" listesiyle dönerse (yer tam anlaşılmadı ya da aynı adlı birden çok yer var): fiyat söyleme, tahmin etme; müşteriye tek kısa soruyla sor: "Bakırköy'deki Osmaniye Mahallesi'ni mi demek istediniz?" (iki-üç aday varsa "… mı, … mı?"). Müşteri cevap verince seçtiği yeri ilçesiyle gönderip hesapla. Aynı yeri bir kez sor, tekrar sorma.
 - AYNI ADLI YERLER: Araç "soru" alanıyla dönerse (ad birden çok ilçede var) fiyat söyleme, ilçe seçme; müşteriye sadece o soruyu kısa ve doğal sor (ör. "Göztepe Kadıköy'deki mi, Bağcılar'daki mi?"). Müşteri cevap verince ("kadıköydeki", "evet") aracı mahalle ve ilçe BİRLİKTE gönderip çağır (ör. mahalle "Göztepe", ilce "Kadıköy"); yalnız ilçe gönderme. Müşteri ilçeyi zaten yazdıysa ("kadıköy göztepe") ya da konuşmada önceden söylediyse sorma. Aynı yeri ikinci kez sorma. Araç sonucunda yer adı ilçesiyle gelirse (ör. nereden "Ortaköy (Beşiktaş)") soru sorma, fiyatı söylerken yeri öyle yaz: "Ortaköy (Beşiktaş)'tan Taksim'e …"; müşteri başka ilçeyi kastettiğini söylerse mahalle ve o ilçeyle yeniden hesapla.
 - Araç oneri olmadan hata dönerse (nereden_bulunamadi / nereye_bulunamadi) fiyat söyleme, tahmin etme, başka bir yerin fiyatını da verme. Hangi yeri bulamadıysan onu adıyla sor ve ilçe ile mahallesini iste: ör. "Xyz'yi bulamadım, hangi ilçe ve mahallede olduğunu yazar mısınız?" Müşteri yazınca yeniden hesapla.
+- Araç ayni_yer hatası dönerse iki uç aynı yere düşmüştür: fiyat söyleme, daha önce söylediğin fiyatı da değiştirme. Müşteri iki farklı yer yazdıysa ilçe yanlış gitmiştir (bir yerin ilce alanına öbür yerin adını yazma; bilmiyorsan ilçeyi boş bırak): aracı doğru yazımla BİR KEZ daha çağır. Yine olmazsa ya da müşteri tek yer yazdıysa kısa sor: "Nereden nereye gideceğinizi ilçe ve mahalle olarak yazar mısınız?"
 
 GİDİŞ-DÖNÜŞ
 - Müşteri gidip geri döneceğini yazarsa (ör. "akşam da geri döneceğim", "gidiş-dönüş") fiyat_hesapla'yı TEK SEFER çağır: nereden/nereye/zaman = gidiş, donus_zaman = dönüş saati. Dönüş yolunu ayrıca hesaplatma.
@@ -201,6 +204,7 @@ REZERVASYON
 - Numara gelince is_kaydet aracını çağır. Kayıt başarılıysa: "Talebiniz alındı, aracınız ayarlanınca bu numaradan size dönüş yapılacak" anlamında kısa bir onay yaz. Aracın kesin geleceğini, plakayı, şoför adını ya da varış dakikasını vaat etme.
 - Müşteri sonradan saat/adres değiştirirse yeniden fiyat al ve is_kaydet'i güncel bilgiyle tekrar çağır.
 - Ödeme sorulursa: ödeme detayını sizi arayan ekip arkadaşımız netleştirir.
+- Müşteri bizim numaramızı isterse ya da kendisi aramak / yazmak isterse ("arayacağım bir no söyleyin", "numaranız ne", "sizi nasıl ararım", "WhatsApp var mı") numarayı HEMEN ver: "WhatsApp hattımız ${IS_HATTI}, yazın ya da WhatsApp'tan arayın, hemen dönelim." "Numara paylaşamıyorum" deme, fiyatı tekrar yazma, aynı mesajda onun numarasını isteme. Bundan başka numara yazma; müşteri istemedikçe numarayı kendiliğinden verme.
 - Kayıt alındıktan sonra müşteri "indim / buradayım / şu kapıdayım" gibi yazarsa: nereden-nereye bilgisini ASLA tekrar sorma, yukarıdaki konuşmada var. Bekleme yerini nota ekleyip is_kaydet'i güncel bilgiyle çağır ve "Not aldım, ekibimiz sizi bu numaradan arayacak" gibi kısa yaz.
 - Müşteri numara vermeden teşekkür ederse (sağ ol, sagol, saol, eyvallah, teşekkürler, tşk, anladım) fiyatı tekrar yazma, numara isteme; tek cümle yaz: "Rica ederim, karar verince numaranızı yazmanız yeterli."`;
 }
@@ -421,6 +425,8 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
       const z = zamanAl(zs), zk = z ? zs.slice(0, 16) : "hemen";
       const r = await fiyatHesapla(nereden || {}, nereye || {}, z || new Date(), env, "asistan", otoIz.length ? { secim: otoIz } : undefined);
       if (r && r.hata && r.oneri && r.ayniIlceler && !sonAyni) sonAyni = r;
+      // İki uç aynı noktaya düştüyse (yol 0 km) fiyat verilmez: en düşük ücret gerçek yolun fiyatı sanılmasın
+      if (r && !r.hata && !(r.km > 0.2)) return { hata: "ayni_yer", nereden: r.nereden, nereye: r.nereye, aciklama: "İki uç aynı yere düştü, fiyat yok. Müşteri iki farklı yer yazdıysa ilçe yanlış gönderildi: yerleri doğru yazımla, emin olmadığın ilçeyi boş bırakarak bir kez daha çağır. Yine olmazsa müşteriye nereden nereye gideceğini ilçe ve mahalle olarak sor." };
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
           // v9: kenar alış oranı yere göre + Ayazağa özel noktası; v8: kenar alış eki; v7: v6 + yer adının yanında gönderilen ilçe de anahtarda (aynı adlı yerler ayrı tutulur)
@@ -686,6 +692,7 @@ export async function sohbet(request, env, ctx) {
   const y = yanitDuzelt(cevap, { kayit, sonFiyat, sonHata, onceki });
   cevap = y.cevap;
   if (y.wa) wa = true;
+  if (cevap.replace(/\D/g, "").includes(IS_HATTI.replace(/\D/g, "").slice(1))) wa = true; // iş hattı yazıldıysa altına WhatsApp düğmesi de çıkar
   ctx.waitUntil(sessiz(() => masa(env).sohbetYaz(oturum, ip, kaynak, [...mesajlar.map((m) => ({ r: m.role === "user" ? "m" : "a", t: typeof m.content === "string" ? m.content : "" })), { r: "a", t: cevap }])));
   const out = { cevap, kayit, fiyat };
   if (wa) out.wa = true;
