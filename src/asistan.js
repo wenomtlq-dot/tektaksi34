@@ -2,7 +2,7 @@
 // Kaydedilen işler: /?isler=ISLER_ANAHTAR (liste ekranı) ve GET /api/isler?k=ISLER_ANAHTAR (Oto Asistan çeker).
 // Gerekli gizli ayarlar (Cloudflare > tektaksi34 > Ayarlar > Değişkenler): ASISTAN_ANAHTAR, ISLER_ANAHTAR; isteğe bağlı TRAFIK_ANAHTAR (TomTom), SOFOR_ANAHTAR (şoför payı/komisyon dönen fiyat servisi anahtarı).
 import { DurableObject } from "cloudflare:workers";
-import { fiyatHesapla, gidisDonusHesap, GIDIS_DONUS_INDIRIM, IC_ALANLAR, bilinenYer, piyasaAl, tarifePaylari, yazimDene } from "./fiyat.js";
+import { fiyatHesapla, gidisDonusHesap, GIDIS_DONUS_INDIRIM, indirimVar, IC_ALANLAR, bilinenYer, piyasaAl, tarifePaylari, yazimDene } from "./fiyat.js";
 import { sade as sadeYazi } from "./yazim.js";
 
 const MODEL = ["claude-haiku-5-5", "claude-haiku-4-5"];
@@ -183,9 +183,9 @@ FİYAT
 
 GİDİŞ-DÖNÜŞ
 - Müşteri gidip geri döneceğini yazarsa (ör. "akşam da geri döneceğim", "gidiş-dönüş") fiyat_hesapla'yı TEK SEFER çağır: nereden/nereye/zaman = gidiş, donus_zaman = dönüş saati. Dönüş yolunu ayrıca hesaplatma.
-- Tek mesajda cevap ver: "Gidiş X TL, dönüş Y TL; gidiş-dönüş birlikte %10 indirimli toplam Z TL." X, Y, Z aracın verdiği gidis / donus / toplam_indirimli değerleridir; araçtan gelmeyen hiçbir fiyatı yazma, kendin toplama/indirim hesabı yapma.
-- Dönüş saati belli değilse tek yön fiyatı ver ve aynı mesajda bir kez sor: "Gidiş-dönüşte toplamdan %10 indirim var; dönüş saatiniz kaçta?" Saat gelince fiyat_hesapla'yı donus_zaman ile bir kez daha çağır (bu, aynı güzergâhı tekrar hesaplatma sayılmaz; gidiş fiyatı aynı kalır).
-- Numara gelince is_kaydet'i BİR KEZ çağır: nereden/nereye/zaman = gidiş yolu, fiyat = indirimli toplam Z, not = "GİDİŞ-DÖNÜŞ · Dönüş: <gün saat> · Gidiş X TL + Dönüş Y TL, %10 indirimli toplam Z TL" (müşterinin notu varsa kısa ekle). Dönüş için ayrı kayıt yapma.
+- Tek mesajda cevap ver: "Gidiş X TL, dönüş Y TL; gidiş-dönüş birlikte %10 indirimli toplam Z TL." X, Y, Z aracın verdiği gidis / donus / toplam_indirimli değerleridir. İndirim yalnız gidiş + dönüş 2.000 TL'yi geçince uygulanır: söylediğin araç için "indirim" alanı "yok" ise indirimden söz etme, "Gidiş X TL, dönüş Y TL; gidiş-dönüş toplam Z TL." yaz; araçtan gelmeyen hiçbir fiyatı yazma, kendin toplama/indirim hesabı yapma.
+- Dönüş saati belli değilse tek yön fiyatı ver ve aynı mesajda bir kez sor: "Gidiş-dönüş toplamını da çıkarayım, dönüş saatiniz kaçta?" Saat gelince fiyat_hesapla'yı donus_zaman ile bir kez daha çağır (bu, aynı güzergâhı tekrar hesaplatma sayılmaz; gidiş fiyatı aynı kalır).
+- Numara gelince is_kaydet'i BİR KEZ çağır: nereden/nereye/zaman = gidiş yolu, fiyat = toplam Z, not = "GİDİŞ-DÖNÜŞ · Dönüş: <gün saat> · Gidiş X TL + Dönüş Y TL, %10 indirimli toplam Z TL" (indirim "yok" ise "toplam Z TL") (müşterinin notu varsa kısa ekle). Dönüş için ayrı kayıt yapma.
 
 SAAT YAZIMI
 - "6,30", "6.30", "6:30", "06 30", "6 buçuk" hepsi 06:30 demektir; "17.30", "17,30" = 17:30. Bunları saat olarak anla, müşteriye biçim sorma.
@@ -194,7 +194,7 @@ SAAT YAZIMI
 - Gün yazılmadıysa: saat bugün geçmediyse bugün, geçtiyse yarın. "yarın 6,30 da havalimanına gidip 9 da geri döneceğim" = gidiş yarın 06:30, dönüş yarın 09:00.
 
 DÜZENLİ SERVİS (her gün, hafta içi, aylık)
-- Müşteri her gün/aylık servis isterse fiyat_hesapla'yı BİR günlük gidiş-dönüş için TEK SEFER çağır (ilk gün; gidiş ve dönüş saatleriyle) ve o günün fiyatını ver: "Gidiş X TL, dönüş Y TL; gidiş-dönüş birlikte %10 indirimli toplam Z TL."
+- Müşteri her gün/aylık servis isterse fiyat_hesapla'yı BİR günlük gidiş-dönüş için TEK SEFER çağır (ilk gün; gidiş ve dönüş saatleriyle) ve o günün fiyatını ver: "Gidiş X TL, dönüş Y TL; gidiş-dönüş birlikte %10 indirimli toplam Z TL." (indirim "yok" ise "gidiş-dönüş toplam Z TL")
 - Aynı mesajda ekle: "Her gün düzenli servis için telefonda ya da WhatsApp'tan görüşelim; numaranızı yazarsanız ekibimiz sizi arasın." Günlerle çarpma, aylık toplam, ek indirim ya da yeni fiyat söyleme; "her gün ayrı rezervasyon gerekir" gibi kural uydurma.
 
 REZERVASYON
@@ -219,7 +219,7 @@ const ARACLAR = [
         nereden: { type: "object", properties: { il: { type: "string", description: "İstanbul dışıysa il (ör. Ankara, Kocaeli)" }, ilce: { type: "string" }, mahalle: { type: "string", description: "mahalle veya semt" }, adres: { type: "string", description: "sokak, cadde, site, AVM, hastane, havalimanı gibi yer adı" } } },
         nereye: { type: "object", properties: { il: { type: "string" }, ilce: { type: "string" }, mahalle: { type: "string" }, adres: { type: "string" } } },
         zaman: { type: "string", description: "Alış zamanı İstanbul saatiyle 'YYYY-AA-GGTSS:DD'. Hemen ise boş bırak." },
-        donus_zaman: { type: "string", description: "Sadece müşteri geri de dönecekse: dönüşte alış zamanı İstanbul saatiyle 'YYYY-AA-GGTSS:DD' (dönüş nereye → nereden). Verilirse gidiş + dönüş fiyatı ve %10 indirimli toplam tek seferde döner." },
+        donus_zaman: { type: "string", description: "Sadece müşteri geri de dönecekse: dönüşte alış zamanı İstanbul saatiyle 'YYYY-AA-GGTSS:DD' (dönüş nereye → nereden). Verilirse gidiş + dönüş fiyatı ve toplam (2.000 TL üstünde %10 indirimli) tek seferde döner." },
       },
       required: ["nereden", "nereye"],
     },
@@ -454,7 +454,7 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
         if (girdi.donus_zaman && r && !r.hata) r.donus_hata = "donus_zaman 'YYYY-AA-GGTSS:DD' biçiminde olmalı; dönüş saatini müşteriden bir kez sor.";
         return r;
       }
-      // Gidiş-dönüş: her yol kendi saatiyle ayrı hesaplanır (ve ayrı sabitlenir), toplamdan %10 indirim
+      // Gidiş-dönüş: her yol kendi saatiyle ayrı hesaplanır (ve ayrı sabitlenir); toplam 2.000 TL'yi geçerse %10 indirim
       const [gt, dt] = await Promise.all([tekYol(girdi.nereden, girdi.nereye, girdi.zaman), tekYol(girdi.nereye, girdi.nereden, girdi.donus_zaman)]);
       if (gt && !gt.hata) payYaz(gt.fiyatlar, gt.soforPayi, gt.komisyon, gt.kaynak);
       const g = gosterilecek(gt), d = gosterilecek(dt);
@@ -466,7 +466,7 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
         gidis_donus: true, nereden: g.nereden, nereye: g.nereye, yaklasik: !!(g.yaklasik || d.yaklasik), mod: g.mod, sehirDisi: !!(g.sehirDisi || d.sehirDisi),
         gidis: { zaman: girdi.zaman || "hemen", km: g.km, dakika: g.dakika, fiyatlar: al("gidis") },
         donus: { zaman: girdi.donus_zaman.slice(0, 16), km: d.km, dakika: d.dakika, fiyatlar: al("donus") },
-        toplam_indirimli: al("toplam"), indirim: "gidiş + dönüş toplamından %" + GIDIS_DONUS_INDIRIM, ticari: g.ticari,
+        toplam_indirimli: al("toplam"), indirim: Object.fromEntries(Object.entries(gd).map(([a, v]) => [a, indirimVar(v) ? "%" + GIDIS_DONUS_INDIRIM : "yok"])), ticari: g.ticari,
       };
     } catch (e) { return { hata: "hesaplanamadi" }; } };
     let sonuc = await hesap();
@@ -569,7 +569,7 @@ function fiyatCumlesi(s) {
   const tl = (x) => x + " TL", ek = s.sehirDisi ? " Köprü/otoyol ücretleri fiyata dahil değildir." : "";
   const yol = s.nereden && s.nereye ? s.nereden + " - " + s.nereye + " için " : "";
   if (s.gidis_donus && s.gidis && s.donus && s.toplam_indirimli)
-    return yol + "gidiş " + tl(s.gidis.fiyatlar.binek) + ", dönüş " + tl(s.donus.fiyatlar.binek) + "; gidiş-dönüş birlikte %10 indirimli toplam " + tl(s.toplam_indirimli.binek) + "." + ek + " Uygunsa telefon numaranızı yazın, aracınızı hemen ayarlayalım.";
+    return yol + "gidiş " + tl(s.gidis.fiyatlar.binek) + ", dönüş " + tl(s.donus.fiyatlar.binek) + "; gidiş-dönüş " + (s.indirim && s.indirim.binek !== "yok" ? "birlikte %10 indirimli " : "") + "toplam " + tl(s.toplam_indirimli.binek) + "." + ek + " Uygunsa telefon numaranızı yazın, aracınızı hemen ayarlayalım.";
   if (s.fiyatlar && s.fiyatlar.binek) return (yol ? yol.charAt(0).toUpperCase() + yol.slice(1) : "") + "ekonomik araç fiyatı " + tl(s.fiyatlar.binek) + "." + ek + " Uygunsa telefon numaranızı yazın, aracınızı hemen ayarlayalım.";
   return "";
 }

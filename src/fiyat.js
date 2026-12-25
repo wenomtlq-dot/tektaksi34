@@ -97,14 +97,17 @@ export function vitoFiyat(b, adim = 100) {
   return v;
 }
 
-// Gidiş-dönüş: iki yolun toplamından %10 indirim
+// Gidiş-dönüş: iki yolun toplamı 2.000 TL'yi GEÇERSE %10 indirim (100'e yuvarlı); 2.000 TL ve altında indirim yok. Her araç kendi toplamına göre.
 export const GIDIS_DONUS_INDIRIM = 10;
+export const GIDIS_DONUS_ESIK = 2000;
+export const indirimVar = (v) => !!v && v.gidis + v.donus > GIDIS_DONUS_ESIK;
 // gidis / donus: araclar() çıktısı (her yol kendi saatiyle fiyatHesapla'dan) → araç başına { gidis, donus, toplam }
 export function gidisDonus(gidis, donus) {
   const out = {};
   for (const k of Object.keys(gidis || {})) {
     if (!(donus && k in donus)) continue;
-    out[k] = { gidis: gidis[k], donus: donus[k], toplam: yuz((gidis[k] + donus[k]) * (1 - GIDIS_DONUS_INDIRIM / 100)) };
+    const v = { gidis: gidis[k], donus: donus[k] };
+    out[k] = { ...v, toplam: indirimVar(v) ? yuz((v.gidis + v.donus) * (1 - GIDIS_DONUS_INDIRIM / 100)) : v.gidis + v.donus };
   }
   return out;
 }
@@ -1322,7 +1325,7 @@ export async function piyasaUygula(s, A, B, P, env, zaman) {
   return s;
 }
 
-// Gidiş-dönüş (Vito dahil; Vito her bacakta tarife fiyatıdır): her araçta müşteri toplamı = iki yönün müşteri fiyatı toplamından %10 indirim (100'e yuvarlı, eski kural aynen);
+// Gidiş-dönüş (Vito dahil; Vito her bacakta tarife fiyatıdır): her araçta müşteri toplamı = gidisDonus() kuralı (2.000 TL üstünde %10 indirim);
 // şoför payı toplamı = toplam / 1,2 (50'ye yuvarlı), komisyon = kalan (en az enAz). Kaynak: tablo / tablo+tarife / tarife.
 export async function gidisDonusHesap(g, d, env) {
   const kaynak = g.kaynak === "tablo" && d.kaynak === "tablo" ? "tablo" : g.kaynak === "tablo" || d.kaynak === "tablo" ? "tablo+tarife" : "tarife";

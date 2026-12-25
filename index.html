@@ -492,7 +492,7 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
     <div class="chips" data-for="h_nereye"><button type="button">İstanbul Havalimanı (IST)</button><button type="button">Sabiha Gökçen (SAW)</button></div>
     <div class="yon" id="h_yon" role="radiogroup" aria-label="Yolculuk tipi">
       <button type="button" role="radio" aria-checked="true" data-v="tek">➡️ Tek yön</button>
-      <button type="button" role="radio" aria-checked="false" data-v="gd">🔁 Gidiş-dönüş <em>%10</em></button>
+      <button type="button" role="radio" aria-checked="false" data-v="gd">🔁 Gidiş-dönüş <em hidden>%10</em></button>
     </div>
     <div class="donus" id="h_donus" inert><div>
       <div class="lbl">↩️ Dönüş zamanı</div>
@@ -530,7 +530,7 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
     </div>
     <div class="yon" id="a_yon" role="radiogroup" aria-label="Yolculuk tipi">
       <button type="button" role="radio" aria-checked="true" data-v="tek">➡️ Tek yön</button>
-      <button type="button" role="radio" aria-checked="false" data-v="gd">🔁 Gidiş-dönüş <em>%10</em></button>
+      <button type="button" role="radio" aria-checked="false" data-v="gd">🔁 Gidiş-dönüş <em hidden>%10</em></button>
     </div>
     <div class="donus" id="a_donus" inert><div>
       <div class="lbl">↩️ Dönüş zamanı</div>
@@ -1328,6 +1328,7 @@ function guncelle(on) {
   var a = $(on + "_nereden").value.trim(), b = $(on + "_nereye").value.trim(), kutu = $(on + "_fiyat"), yazi = $(on + "_btn").lastChild;
   var arac = on === "a" ? secilen("a_arac") : "";
   tahminIptal(on);
+  gdRozet(on, false);
   yazi.textContent = BTN[on];
   if (arac === "Ticari") {
     kutu.hidden = false; kutu.className = "fiyat var";
@@ -1356,6 +1357,7 @@ function guncelle(on) {
   }
   kutu.className = "fiyat var";
   var gd = gdVeri(on, d);
+  gdRozet(on, !!gd && gdInd(gd[SF_ANAH[arac || "Ekonomik Binek"]]));
   if (on === "h" || arac) {
     kutu.innerHTML = "<small></small><b></b><small class='rota'></small>";
     kutu.firstChild.textContent = arac ? AD[arac] + " ücreti" : "Yolculuk ücreti";
@@ -1379,7 +1381,7 @@ function guncelle(on) {
   }
   if (GD[on] && !gd) {
     var dd = donusDurum(on), ip = document.createElement("small"); ip.className = "not";
-    ip.textContent = dd === "yok" ? "🔁 Dönüş saatini seçin, %" + GD_IND + " indirimli toplamı gösterelim" : d.donusHata ? "🔁 Dönüş yolu hesaplanamadı; WhatsApp'tan yazın, hemen dönüş yapalım." : "🔁 Dönüş saati gidişten sonra olmalı (ertesi gün ise tarihi değiştirin).";
+    ip.textContent = dd === "yok" ? "🔁 Dönüş saatini seçin, gidiş-dönüş toplamını gösterelim" : d.donusHata ? "🔁 Dönüş yolu hesaplanamadı; WhatsApp'tan yazın, hemen dönüş yapalım." : "🔁 Dönüş saati gidişten sonra olmalı (ertesi gün ise tarihi değiştirin).";
     kutu.appendChild(ip);
   }
   if (d.sehirDisi) { var not = document.createElement("small"); not.className = "not"; not.textContent = UCRETLI_YOL; kutu.appendChild(not); }
@@ -1427,7 +1429,7 @@ function sfSorgu(on) {
   var z = sfZaman(on), dz = donusDurum(on);
   return "a=" + encodeURIComponent(a) + "&b=" + encodeURIComponent(b) + (al ? "&al=" + al : "") + (bl ? "&bl=" + bl : "") + (z ? "&zaman=" + z : "") + (/^\d{4}-/.test(dz) ? "&donus=" + dz : "");
 }
-// --- gidiş-dönüş: dönüş yolu sunucuda ayrıca hesaplanır, toplamdan %10 indirim (Canlı Destek ile aynı) ---
+// --- gidiş-dönüş: dönüş yolu sunucuda ayrıca hesaplanır; toplam 2.000 TL'yi geçerse %10 indirim (Canlı Destek ile aynı) ---
 var GD = { h: false, a: false }, GD_IND = 10;
 function istSaat(ms) { return new Date(ms + 3 * 3600e3).toISOString().slice(0, 16); } // İstanbul saati "YYYY-AA-GGTSS:DD"
 function donusDurum(on) { // "" = tek yön, "yok" = saat seçilmedi, "erken" = gidişten önce, yoksa dönüş zamanı
@@ -1444,7 +1446,9 @@ function gdVeri(on, d) {
   if (d.indirimYuzde) GD_IND = d.indirimYuzde;
   return g;
 }
-function gdYazi(x) { return "Gidiş " + tl(x.gidis) + " + Dönüş " + tl(x.donus) + " · %" + GD_IND + " indirimli"; }
+function gdInd(x) { return x.toplam < x.gidis + x.donus; } // indirim bu araca gerçekten uygulandı mı
+function gdRozet(on, var_) { $(on + "_yon").querySelector("em").hidden = !var_; }
+function gdYazi(x) { return "Gidiş " + tl(x.gidis) + " + Dönüş " + tl(x.donus) + (gdInd(x) ? " · %" + GD_IND + " indirimli" : ""); }
 function gdListe(gd, haric) {
   return "<div class='liste'>" + [["🚗 Ekonomik binek", "Ekonomik Binek"], ["🚘 Üst segment", "Üst Segment Sedan"], ["🚙 Geniş araç (Doblo)", "Geniş Araç (Doblo)"], ["🚐 VIP minibüs (Vito)", "VIP Minibüs (Vito)"]]
     .filter(function (x) { return x[1] !== haric; })
@@ -1575,9 +1579,9 @@ function fiyatSatiri(on) {
     var yer = " (" + d.nereden + " – " + d.nereye + ", ~" + Math.round(d.km) + " km)" + (d.sehirDisi ? "\nℹ️ _" + UCRETLI_YOL + "_" : "");
     var gd = gdVeri(on, d);
     if (gd) {
-      var gs = function (k) { var v = gd[k]; return tl(v.gidis) + " + " + tl(v.donus) + " = " + tl(v.toplam); }, ek = " — gidiş-dönüş %" + GD_IND + " indirimli toplam";
-      if (on === "h" || arac) { var v = gd[SF_ANAH[arac || "Ekonomik Binek"]]; return "💰 *Fiyat:* Gidiş " + tl(v.gidis) + " + Dönüş " + tl(v.donus) + " = " + tl(v.toplam) + ek + yer; }
-      return "💰 *Fiyat:* Binek " + gs("binek") + " · Üst segment/Doblo " + gs("ust") + " · VIP " + gs("vito") + ek + yer;
+      var gs = function (k) { var v = gd[k]; return tl(v.gidis) + " + " + tl(v.donus) + " = " + tl(v.toplam) + (gdInd(v) ? " (%" + GD_IND + " indirimli)" : ""); };
+      if (on === "h" || arac) { var v = gd[SF_ANAH[arac || "Ekonomik Binek"]]; return "💰 *Fiyat:* Gidiş " + tl(v.gidis) + " + Dönüş " + tl(v.donus) + " = " + tl(v.toplam) + " — gidiş-dönüş " + (gdInd(v) ? "%" + GD_IND + " indirimli " : "") + "toplam" + yer; }
+      return "💰 *Fiyat:* Binek " + gs("binek") + " · Üst segment/Doblo " + gs("ust") + " · VIP " + gs("vito") + " — gidiş-dönüş toplam" + yer;
     }
     if (on === "h") return "💰 *Fiyat:* " + tl(sfFiyat(d, "Ekonomik Binek")) + yer;
     if (arac) return "💰 *Fiyat:* " + tl(sfFiyat(d, arac)) + yer;
