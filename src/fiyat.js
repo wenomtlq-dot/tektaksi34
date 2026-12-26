@@ -45,6 +45,7 @@ const YER_EK = [
   ["Vialand (İsfanbul)", [41.07426, 28.92301], ["vialand", "vialand avm", "isfanbul", "isfanbul avm", "isfanbul tema park", "vialand tema park"]],
   ["Tüyap Fuar Merkezi", [41.02420, 28.62349], ["tüyap", "tüyap fuar", "tüyap fuar merkezi", "tüyap kongre merkezi", "tüyap beylikdüzü", "tüyap büyükçekmece"]],
   ["İstanbul Fuar Merkezi (CNR Expo)", [40.98860, 28.82396], ["cnr expo", "cnr", "cnr fuar", "istanbul fuar merkezi", "yeşilköy fuar merkezi", "ifm", "istanbul expo center"]],
+  ["Maltepe Cezaevi", [40.96686, 29.20124], ["maltepe cezaevi", "maltepe açık cezaevi", "maltepe ceza infaz kurumu", "maltepe açık ceza infaz kurumu", "açık ceza infaz kurumu maltepe"]], // Büyükbakkalköy, ziyaretçi girişi
 ];
 for (const [ad, n] of YER_EK) YER[ad] = n;
 
@@ -334,6 +335,7 @@ export function disYer(metin, ilAcik) {
 }
 // Tek başına yazılınca en bilinen yeri alınan semtler (yanında ilçe yazılırsa o ilçedeki): "Göztepe" → Kadıköy
 const SEMT_VARSAYILAN = { "goztepe": ["Göztepe", "Kadıköy"] };
+for (const k of ["", "na", "nda", "ndan", " na", " nda", " ndan"]) SEMT_VARSAYILAN["cayirbasi" + k] = ["Çayırbaşı", "Sarıyer"]; // Şile'deki köy yalnız ilçesiyle yazılınca
 function varsayilanSemt(metin) {
   const k = sade(metin).split(" ").filter((w) => w && !/^(mahallesi|mahalle|mah|mh|semti|semt|tarafi|istanbul|ya|ye|den|dan|de|da)$/.test(w)).join(" ");
   return SEMT_VARSAYILAN[k] || SEMT_VARSAYILAN[k.replace(/(ye|den|de)$/, "")] || null;
@@ -749,7 +751,12 @@ const GEBZE_ORTALAMA = {
   a: new Set(["Kartal", "Maltepe", "Pendik", "Sabiha Gökçen", "Sancaktepe", "Sultanbeyli", "Tuzla", "İzmit"]),
 };
 const ortalamadan = (t) => !!t.tv && !(t.a.ad === "Gebze" && !GEBZE_ORTALAMA.dan.has(t.b.ad)) && !(t.b.ad === "Gebze" && !GEBZE_ORTALAMA.a.has(t.a.ad));
-const noktalar = (y, merkez) => (y.tur === "ilce" ? (merkez && MERKEZDEN.has(y.ilce) ? [ILCE[y.ilce].m] : ILCE[y.ilce].u) : [y.n]);
+// Yalnız ilçe adı (ya da "ilçe + merkez") yazılınca her zaman ilçe merkezi alınan geniş ilçeler (en yakın / en uç ortalaması yok)
+const ILCE_MERKEZ = { "Çatalca": [41.14452, 28.45822] /* Kaleiçi */ };
+for (const i of ["Silivri", "Şile", "Arnavutköy", "Eyüpsultan", "Beykoz", "Sarıyer", "Büyükçekmece", "Çekmeköy"]) ILCE_MERKEZ[i] = ILCE[i].m;
+// karsi: öbür uç; iki uçta da aynı ilçe yazılıysa (ilçe içi) eski ortalama kalır
+const merkezli = (y, karsi) => y.tur === "ilce" && !!ILCE_MERKEZ[y.ilce] && !(karsi.tur === "ilce" && karsi.ilce === y.ilce);
+const noktalar = (y, merkez, karsi) => (merkezli(y, karsi) ? [ILCE_MERKEZ[y.ilce]] : y.tur === "ilce" ? (merkez && MERKEZDEN.has(y.ilce) ? [ILCE[y.ilce].m] : ILCE[y.ilce].u) : [y.n]);
 const tabloAdi = (y) => (y.tur === "ilce" ? y.ilce : y.tur === "yer" ? y.yer : null);
 
 // Bilinen iki yer arası (ilçe/havalimanı/Taksim…) trafiksiz tablo + saat katsayısı
@@ -763,7 +770,7 @@ export function tablodan(a, b, zaman) {
 }
 
 function ciftler(A, B, merkez) {
-  const pa = noktalar(A, merkez), pb = noktalar(B, merkez);
+  const pa = noktalar(A, merkez, B), pb = noktalar(B, merkez, A);
   let yak = null, uz = null;
   for (const a of pa) for (const b of pb) {
     const m = mesafe(a, b);
@@ -972,7 +979,7 @@ async function hesaplaHam(A, B, zaman, env, merkez) {
   if (ucBolge) sonuc.toplam *= 1 + ucBolge / 100;
   const disIl = [A, B].some((x) => DIS_IL.has(x.ilce) || x.yer === "Tekirdağ" || x.yer === "Sakarya" || (x.tur === "nokta" && x.il && !/stanbul/i.test(x.il)));
   return {
-    nereden: A.ad, nereye: B.ad, yaklasik: !!(A.yaklasik || B.yaklasik), mod: ortalama ? "ortalama (mahalle belirtilmedi)" : "net adres",
+    nereden: A.ad, nereye: B.ad, yaklasik: !!(A.yaklasik || B.yaklasik), mod: !ortalama ? "net adres" : (A.tur !== "ilce" || merkezli(A, B)) && (B.tur !== "ilce" || merkezli(B, A)) ? "ilçe merkezi (mahalle belirtilmedi)" : "ortalama (mahalle belirtilmedi)",
     km: sonuc.km, dakika: sonuc.dk, fiyatlar: araclar(sonuc.toplam), ticari: "taksimetreden %10 indirimli",
     enYakin: sonuc.enYakin, enUc: sonuc.enUc, sehirDisi: disIl, trafik: sonuc.kaynak === "trafik" ? "canlı" : "saat tahmini", ucBolge, hamBinek,
     // iç alanlar (kontrol için), asistana gösterilmez
@@ -1419,7 +1426,7 @@ export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak, iz, tasl
   const P = await piyasaAl(env);
   // g14: Gebze merkezden, il dışı yerler; g13: uzak mahalle emniyeti; g12: ayrı nokta / kenar köyde ilçe satırı ile tarifeden büyük olan; g11: tablodaki yol her zaman tablodan, havalimanı kodlu yazım, Kumburgaz ve kenar köyler ilçe satırına düşmez, zor giden semtler; g8: kenar alış oranı yere göre, Ayazağa özel noktası (anahtarın sonunda); g7: kenar alış eki; g6: km normal yollar içinde en kısa, dakika en hızlı yoldan; yazım düzeltmesi. Piyasa kaydı sürümü değişince eski sabit fiyatlar kullanılmaz
   const ek = [A, B].map((y) => { const s = sinirYeri(y); return s ? s.ad : ""; }).join("/");
-  const anahtar = "g14|" + (P ? P.surum : "-") + "|" + yerAnahtar(A) + "|" + yerAnahtar(B) + "|" + kayit.saat + (ek !== "/" ? "|" + ek : "");
+  const anahtar = "g14|" + (P ? P.surum : "-") + "|" + yerAnahtar(A) + "|" + yerAnahtar(B) + "|" + kayit.saat + (ek !== "/" ? "|" + ek : "") + (merkezli(A, B) || merkezli(B, A) ? "|merkez" : "");
   if (m) {
     try {
       const eski = await m.fiyatAl(anahtar);
