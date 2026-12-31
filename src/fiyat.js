@@ -495,6 +495,13 @@ function adUyar(parca, ad) {
   return k.length > 0 && k.every((w) => a.includes(w)) || (k.length > 0 && a.includes(k.join("")));
 }
 
+// Asistanın semt denetimi (src/semt.js): haritada adı birebir uyan yerler [{ad, ilce, n}]; fiyat hesabında kullanılmaz
+export async function adliYerler(ad, semt) {
+  const l = await nominatim([ad, semt, "İstanbul"].filter(Boolean).join(", "));
+  return (l || []).filter((d) => d.name && !genelSonuc(d) && adUyar(ad, d.name)).map((d) => ({ ad: d.name, ilce: sonucIlce(d), n: [+d.lat, +d.lon] }));
+}
+export { varsayilanSemt, mesafe as kusUcusu };
+
 // sec.ayniAdSor (asistan yolu): ilçesiz yazılmış, birden çok ilçede bulunan ad (Göztepe, Ortaköy…) için sayı ne olursa olsun fiyat verilmez, adaylar sorulur.
 // Harita araması yine yapılır; bulduğu ilçedeki aday (en bilinen) listenin başına alınır.
 export async function adresBul(girdi, sec) {

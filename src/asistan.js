@@ -4,6 +4,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { fiyatHesapla, gidisDonusHesap, beklemeliDonus, istDakika, IC_ALANLAR, bilinenYer, piyasaAl, tarifePaylari, yazimDene } from "./fiyat.js";
 import { sade as sadeYazi } from "./yazim.js";
+import { semtDenetle, ozelYer, kayitYeri, semtBul } from "./semt.js";
 
 const MODEL = ["claude-haiku-5-5", "claude-haiku-4-5"];
 const SINIR = { ipSaat: 40, oturum: 60, gun: 2000, mesajUzun: 600 };
@@ -174,12 +175,15 @@ FİYAT
 - Fiyatı söylerken sadece ekonomik binek fiyatını ver. İki aracımız var: ekonomik binek ve üst segment sedan (ikisi de en fazla 4 kişi). Müşteri sorarsa üst segment fiyatını da ver. Müşteri minibüs, geniş araç ya da sarı taksi isterse ya da 4 kişiden kalabalıksa: şu an yalnız 4 kişilik sedan araçlarımız olduğunu kısaca söyle; başka araç için fiyat verme, söz verme.
 - sehirDisi true ise "köprü/otoyol gibi ücretli yollar fiyata dahil değildir" de.
 - Pazarlık isterse kibarca: bu fiyat zaten en uygun fiyat, aşağı inemezsin. Kendi kafandan indirim yapma.
-- YER ADI YAZIMI: fiyat_hesapla'ya yer adını müşterinin yazdığı bozuk hâliyle değil, bildiğin doğru ve ayrı yazımla gönder. Bitişik yazılanları ayır, Türkçe harfleri düzelt: "camsakura" / "çam sakura" → adres "Çam ve Sakura Şehir Hastanesi", ilce "Başakşehir"; "sisli" → "Şişli"; "besiktas" → "Beşiktaş"; "esenler otogar" → "Esenler Otogarı"; "lütfi kırdar" → "Kartal Dr. Lütfi Kırdar Şehir Hastanesi". Yerin kendi ilçesini biliyorsan ilce alanına onu yaz (müşterinin öbür ilçesini değil); emin değilsen ilçe yazma. Birden çok ilçede olan mahalle/semt adlarında (Göztepe, Cumhuriyet, Yenimahalle, Ortaköy, Cihangir, Süleymaniye vb.) ilçeyi kendin seçme: müşteri ilçeyi yazmadıysa ilçesiz gönder; soruyu sen kendiliğinden sorma, araç gerekirse "soru" verir. Müşteri bir ilçe adını "mahallesi" diye yazdıysa (ör. "Fatih Mahallesi") mahalle alanına "Fatih Mahallesi" yaz, ilçe yazma.
+- YER ADI YAZIMI: fiyat_hesapla'ya yer adını müşterinin yazdığı bozuk hâliyle değil, bildiğin doğru ve ayrı yazımla gönder. Bitişik yazılanları ayır, Türkçe harfleri düzelt: "camsakura" / "çam sakura" → adres "Çam ve Sakura Şehir Hastanesi", ilce "Başakşehir"; "sisli" → "Şişli"; "besiktas" → "Beşiktaş"; "esenler otogar" → "Esenler Otogarı"; "lütfi kırdar" → "Kartal Dr. Lütfi Kırdar Şehir Hastanesi". Cadde, sokak gibi adreslerde yerin kendi ilçesini biliyorsan ilce alanına onu yaz (müşterinin öbür ilçesini değil); emin değilsen ilçe yazma. Birden çok ilçede olan mahalle/semt adlarında (Göztepe, Cumhuriyet, Yenimahalle, Ortaköy, Cihangir, Süleymaniye vb.) ilçeyi kendin seçme: müşteri ilçeyi yazmadıysa ilçesiz gönder; soruyu sen kendiliğinden sorma, araç gerekirse "soru" verir. Müşteri bir ilçe adını "mahallesi" diye yazdıysa (ör. "Fatih Mahallesi") mahalle alanına "Fatih Mahallesi" yaz, ilçe yazma.
 - YAZIM HATALARI: Müşterinin yazım hatalarını kendin düzelt ve araca doğru yazımla, biliyorsan ilçesiyle gönder: "esenyur" → Esenyurt; "15 tammuz mh güneşli" → mahalle "15 Temmuz", ilce "Bağcılar"; "zeytnburnu" → Zeytinburnu; "bagclar" → Bağcılar; "uskudar kuplce" → mahalle "Küplüce", ilce "Üsküdar"; "esenyurdan" → Esenyurt. Açık olanları (Esenyurt, 15 Temmuz, bilinen semtler) müşteriye ASLA tekrar sorma; düzeltilmiş adı cevabında doğal kullan ("Esenyurt'tan 15 Temmuz'a …"). Doğru yazılmış bir adı başka bir yere çevirme (Maslak Maslak'tır).
 - Araç "oneri" listesiyle dönerse (yer tam anlaşılmadı ya da aynı adlı birden çok yer var): fiyat söyleme, tahmin etme; müşteriye tek kısa soruyla sor: "Bakırköy'deki Osmaniye Mahallesi'ni mi demek istediniz?" (iki-üç aday varsa "… mı, … mı?"). Müşteri cevap verince seçtiği yeri ilçesiyle gönderip hesapla. Aynı yeri bir kez sor, tekrar sorma.
 - AYNI ADLI YERLER: Araç "soru" alanıyla dönerse (ad birden çok ilçede var) fiyat söyleme, ilçe seçme; müşteriye sadece o soruyu kısa ve doğal sor (ör. "Göztepe Kadıköy'deki mi, Bağcılar'daki mi?"). Müşteri cevap verince ("kadıköydeki", "evet") aracı mahalle ve ilçe BİRLİKTE gönderip çağır (ör. mahalle "Göztepe", ilce "Kadıköy"); yalnız ilçe gönderme. Müşteri ilçeyi zaten yazdıysa ("kadıköy göztepe") ya da konuşmada önceden söylediyse sorma. Aynı yeri ikinci kez sorma. Araç sonucunda yer adı ilçesiyle gelirse (ör. nereden "Ortaköy (Beşiktaş)") soru sorma, fiyatı söylerken yeri öyle yaz: "Ortaköy (Beşiktaş)'tan Taksim'e …"; müşteri başka ilçeyi kastettiğini söylerse mahalle ve o ilçeyle yeniden hesapla.
 - Araç oneri olmadan hata dönerse (nereden_bulunamadi / nereye_bulunamadi) fiyat söyleme, tahmin etme, başka bir yerin fiyatını da verme. Hangi yeri bulamadıysan onu adıyla sor ve ilçe ile mahallesini iste: ör. "Xyz'yi bulamadım, hangi ilçe ve mahallede olduğunu yazar mısınız?" Müşteri yazınca yeniden hesapla.
 - Araç ayni_yer hatası dönerse iki uç aynı yere düşmüştür: fiyat söyleme, daha önce söylediğin fiyatı da değiştirme. Müşteri iki farklı yer yazdıysa ilçe yanlış gitmiştir (bir yerin ilce alanına öbür yerin adını yazma; bilmiyorsan ilçeyi boş bırak): aracı doğru yazımla BİR KEZ daha çağır. Yine olmazsa ya da müşteri tek yer yazdıysa kısa sor: "Nereden nereye gideceğinizi ilçe ve mahalle olarak yazar mısınız?"
+
+- OKUL / HASTANE / SİTE / OTEL / AVM gibi yerler: yer adını adres alanına, müşterinin O YERİN yanına yazdığı ilçe / semt / mahalleyi (yazım bozuksa düzeltip) ilce ya da mahalle alanına yaz. Müşteri o yer için semt yazmadıysa ilce ve mahalle BOŞ kalsın: kendi bildiğin ya da öbür ucun semtini yazma. "X Lisesi'nden Halkalı Y Sitesi'ne" cümlesinde Halkalı Y Sitesi'nindir, X Lisesi'nin değil. Araç "soru" ile dönerse o soruyu aynen sor, fiyat söyleme.
+- Fiyatı söylediğin güzergâhı müşteri numara verince yeniden hesaplatma ve yer adlarını değiştirme; is_kaydet'e aynı yerleri ve aynı fiyatı yaz.
 
 GİDİŞ-DÖNÜŞ
 - Müşteri gidip geri döneceğini yazarsa (ör. "gidiş-dönüş", "akşam da geri döneceğim") fiyat_hesapla'yı TEK SEFER çağır: nereden/nereye/zaman = gidiş; dönüş için ya bekleme_dk ya donus_zaman. Dönüş yolunu ayrıca hesaplatma.
@@ -371,9 +375,27 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
     const yerNotu = [];
     // İlçesi müşteriden belli olan aynı adlı yer: mahalle + ilçe birlikte gönderilir
     const sabitle = (yon, adY, il) => { girdi = { ...girdi, [yon]: { mahalle: adY, ilce: il } }; yaz("ayni1|secim|" + oturum + "|" + kAd(adY), { ilce: il }); };
+    // Okul, hastane, site gibi yerlerin semti yalnız müşterinin yazısından alınır; yoksa ya da harita başka semti gösteriyorsa fiyattan önce sorulur
+    const gecmis = (baglam && baglam.gecmis) || [], semtli = {};
+    // Asistan sorudan sonra yalnız semti yazdıysa yer adı geri konur
+    const sorulanYer = tur > 1 ? await al("semt1|soru|" + oturum + "|" + (tur - 1)) : null;
+    if (sorulanYer) for (const yon of Object.keys(sorulanYer)) if (girdi[yon] && !ozelYer(girdi[yon].adres) && !ozelYer(girdi[yon].mahalle)) girdi = { ...girdi, [yon]: { ...girdi[yon], adres: sorulanYer[yon] } };
+    const sorular = [];
+    for (const yon of ["nereden", "nereye"]) {
+      const d = await sessiz(() => semtDenetle(yon, girdi[yon], gecmis));
+      if (d && d.soru) sorular.push({ yon, ...d });
+      else if (d) { semtli[yon] = d; girdi = { ...girdi, [yon]: d.yer }; }
+      // Ayrı yazılmış köy adı ("adım köy") semt adına çevrilir
+      else if (girdi[yon] && !girdi[yon].il && !girdi[yon].ilce && /\sköy/i.test([girdi[yon].adres, girdi[yon].mahalle].join(" "))) { const s = semtBul(girdi[yon].mahalle || girdi[yon].adres); if (s && s.tur === "mahalle" && s.ilce) girdi = { ...girdi, [yon]: { mahalle: s.ad, ilce: s.ilce } }; }
+    }
+    if (sorular.length) {
+      yaz("semt1|soru|" + oturum + "|" + tur, Object.fromEntries(sorular.map((x) => [x.yon, x.ad])));
+      const soru = sorular.length === 2 && sorular.every((x) => x.tur === "semt") ? sorular[0].ad + " ve " + sorular[1].ad + " hangi semtte?" : sorular[0].soru;
+      return { hata: sorular[0].yon + "_semt", soru, semtSoru: true, aciklama: "Fiyat söyleme, semt tahmin etme, iş kaydetme. Müşteriye sadece bu soruyu aynen sor." };
+    }
     for (const yon of ["nereden", "nereye"]) {
       const y = girdi[yon];
-      if (!y || y.il || !oturum) continue;
+      if (!y || y.il || !oturum || semtli[yon]) continue;
       const adY = String(y.mahalle || y.adres || "").trim();
       if (!adY) {
         // Yalnız ilçe geldi ("kadıköydeki" cevabından sonra): bu yön için sorulmuş ad varsa mahalle + ilçe gönderilir
@@ -448,7 +470,8 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
     // Söylenen fiyatın şoför payı oturuma yazılır (iş kaydında kullanılır; müşteriye gösterilmez)
     const payYaz = (fiyatlar, sp, kom, kaynak, ek) => {
       if (!oturum || !sp || !fiyatlar) return;
-      ctx.waitUntil(sessiz(() => masa(env).oturumFiyatEkle(oturum, { fiyatlar, soforPayi: sp, komisyon: kom, kaynak, ...(ek || {}) })));
+      const yer = Object.fromEntries(Object.keys(semtli).map((yon) => [yon, semtli[yon].etiket]));
+      ctx.waitUntil(sessiz(() => masa(env).oturumFiyatEkle(oturum, { fiyatlar, soforPayi: sp, komisyon: kom, kaynak, ...(ek || {}), yer })));
     };
     const hesap = async () => { sonAyni = null; try {
       let dz = girdi.donus_zaman ? zamanAl(girdi.donus_zaman) : null, bekle = null, gIlk = null;
@@ -523,6 +546,7 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
       sonuc = await hesap();
     }
     if (sonuc && !sonuc.hata) for (const yon of Object.keys(otoYer)) if (sonuc[yon]) sonuc[yon] = otoYer[yon];
+    if (sonuc && !sonuc.hata) for (const yon of Object.keys(semtli)) if (sonuc[yon]) sonuc[yon] = semtli[yon].etiket;
     if (sonuc && !sonuc.hata && yerNotu.length) sonuc.yer_notu = yerNotu.join("; ");
     return sonuc;
   }
@@ -535,6 +559,19 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
       fiyat: Math.max(0, Math.min(200000, parseInt(girdi.fiyat, 10) || 0)), ad: String(girdi.ad || "").slice(0, 80), telefon: tel,
       not: String(girdi.not || "").slice(0, 300), kaynak,
     };
+    // Okul, hastane, site gibi yerlerin semti burada da müşterinin yazısıyla denetlenir: semt belli değilse iş açılmaz, asistanın yazdığı farklı semt kayda geçmez
+    const etiket = {};
+    for (const yon of ["nereden", "nereye"]) {
+      const d = await sessiz(() => semtDenetle(yon, { adres: v[yon] }, (baglam && baglam.gecmis) || []));
+      if (d && d.soru) return { hata: yon + "_semt", soru: d.soru, semtSoru: true, aciklama: "İş açılmadı. Müşteriye 'kaydedildi' deme; sadece bu soruyu aynen sor. Cevap gelince önce fiyat_hesapla, sonra is_kaydet." };
+      if (d) { v[yon] = kayitYeri(d).slice(0, 200); etiket[yon] = d.etiket; }
+    }
+    if (Object.keys(etiket).length) {
+      // Fiyat, kayıttaki semt için hesaplanmış olmalı
+      const l = ((await sessiz(() => masa(env).oturumFiyatlar(oturum))) || []).filter((x) => x && x.yer);
+      const uyan = l.filter((x) => Object.keys(etiket).every((yon) => x.yer[yon] === etiket[yon]));
+      if (l.length && !uyan.some((x) => Object.values(x.fiyatlar || {}).includes(v.fiyat))) return { hata: "fiyat_yenile", aciklama: "İş açılmadı: bu fiyat " + Object.values(etiket).join(" / ") + " için hesaplanmadı. fiyat_hesapla'yı bu yerlerle bir kez çağır, çıkan fiyatla is_kaydet'i tekrar çağır ve müşteriye güncel fiyatı yaz." };
+    }
     // Şoför payı ve komisyon (iç kayıt; müşteriye söylenmez): oturumda bu araç için söylenen aynı fiyatın payı, yoksa tarife kuralıyla
     try {
       const ak = /vito|minib|vip/i.test(v.arac) ? "vito" : /doblo|geni/i.test(v.arac) ? "doblo" : /üst|ust|segment/i.test(v.arac) ? "ust" : /ticari|taksimetre/i.test(v.arac) ? "" : "binek";
@@ -653,7 +690,7 @@ export async function sohbet(request, env, ctx) {
   const iz = /^testtolga/i.test(oturum) ? [] : null; // sadece deneme oturumlarında: araç çağrılarının kısa izi
   const ozet = (r) => (r.content || []).map((c) => c.type + (c.type === "text" ? ":" + c.text.length : "")).join(",");
   const yapilan = new Map(); // aynı araç + aynı girdi bir istekte tekrar çalıştırılmaz
-  let fiyatSay = 0, kesik = 0;
+  let fiyatSay = 0, kesik = 0, semtSoru = "";
   const musteri = mesajlar.filter((m) => m.role === "user" && typeof m.content === "string").map((m) => m.content); // aynı adlı yer çözümü için müşteri yazıları
   const sonAsistan = (mesajlar.filter((m) => m.role === "assistant" && typeof m.content === "string").pop() || {}).content || "";
   try {
@@ -672,8 +709,9 @@ export async function sohbet(request, env, ctx) {
         let s;
         if (yapilan.has(anahtar)) s = { ...yapilan.get(anahtar), not: "Bu hesap az önce yapıldı, sonuç aynı. Tekrar çağırma; şimdi müşteriye cevap yaz." };
         else if (t.name === "fiyat_hesapla" && ++fiyatSay > 3) s = { hata: "yeterli", aciklama: "Daha fazla hesap yapma. Elindeki fiyatla cevap yaz ya da müşteriden eksik tek bilgiyi iste." };
-        else { s = await aracCalistir(t.name, t.input || {}, env, ctx, oturum, kaynak, { musteri, sonAsistan }); yapilan.set(anahtar, s); }
+        else { s = await aracCalistir(t.name, t.input || {}, env, ctx, oturum, kaynak, { musteri, sonAsistan, gecmis: mesajlar.filter((m) => typeof m.content === "string") }); yapilan.set(anahtar, s); }
         if (iz) iz.push({ a: t.name, g: t.input, h: (s && (s.hata || s.donus_hata)) || undefined, b: s && s.fiyatlar ? s.fiyatlar.binek : s && s.toplam ? s.toplam.binek : undefined });
+        if (s && s.semtSoru) semtSoru = s.soru; else if (s && (s.ok || (!s.hata && (s.fiyatlar || s.toplam)))) semtSoru = "";
         if (t.name === "is_kaydet" && s.ok) kayit = true;
         if (t.name === "is_kaydet" && s.hata === "kayit_yazilamadi") wa = true;
         if (t.name === "fiyat_hesapla") {
@@ -700,6 +738,7 @@ export async function sohbet(request, env, ctx) {
       cevap = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
     } catch (e) {}
   }
+  if (semtSoru && !kayit) cevap = semtSoru; // semt belli değil: fiyat ya da onay yerine yalnız bu soru gider
   const onceki = mesajlar.filter((m) => m.role === "assistant").map((m) => (typeof m.content === "string" ? m.content : ""));
   const y = yanitDuzelt(cevap, { kayit, sonFiyat, sonHata, onceki });
   cevap = y.cevap;
