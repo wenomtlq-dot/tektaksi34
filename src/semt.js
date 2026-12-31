@@ -261,3 +261,12 @@ export async function semtDenetle(yon, y, gecmis) {
 }
 // Kayda yazılacak metin: yer adı + müşterinin ek ayrıntısı (blok, kapı) + doğrulanan semt
 export const kayitYeri = (d) => [d.ad, ...(d.ek || []), ...(d.semtAdi ? [d.semtAdi] : [])].join(", ");
+// Ayrı yazılmış köy adı müşteri yazısında birleştirilir: "adım köy" → "Hadımköy" (yalnız tek ve güçlü karşılığı olan ad; "bizim köy" gibi sözlere dokunulmaz)
+const KOY_ONCE = /^(bu|su|o|bir|bizim|sizin|hangi|ayni|bizde|her|yan|karsi|eski|yeni|buyuk|kucuk|asagi|yukari)$/;
+export function koyBirlestir(metin) {
+  return String(metin || "").replace(/([a-zçğıöşüâîû]{3,})\s+(köy|koy)(?=($|[^a-zçğıöşü]|ü|u|e|de|den|deki|ün|un))/gi, (tam, w) => {
+    if (KOY_ONCE.test(duz(w))) return tam;
+    const s = semtBul(w + " köy");
+    return s && s.tur === "mahalle" && /koy$/.test(duz(s.ad)) && !s.coklu ? s.ad : tam;
+  });
+}

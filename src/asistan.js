@@ -4,7 +4,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { fiyatHesapla, gidisDonusHesap, beklemeliDonus, istDakika, IC_ALANLAR, bilinenYer, piyasaAl, tarifePaylari, yazimDene } from "./fiyat.js";
 import { sade as sadeYazi } from "./yazim.js";
-import { semtDenetle, ozelYer, kayitYeri, semtBul } from "./semt.js";
+import { semtDenetle, ozelYer, kayitYeri, semtBul, koyBirlestir } from "./semt.js";
 
 const MODEL = ["claude-haiku-5-5", "claude-haiku-4-5"];
 const SINIR = { ipSaat: 40, oturum: 60, gun: 2000, mesajUzun: 600 };
@@ -393,6 +393,11 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
       const soru = sorular.length === 2 && sorular.every((x) => x.tur === "semt") ? sorular[0].ad + " ve " + sorular[1].ad + " hangi semtte?" : sorular[0].soru;
       return { hata: sorular[0].yon + "_semt", soru, semtSoru: true, aciklama: "Fiyat söyleme, semt tahmin etme, iş kaydetme. Müşteriye sadece bu soruyu aynen sor." };
     }
+    // Yerin semti öbür uç sanılmasın ("X Lisesi Hadımköy": Hadımköy varış değil, X Lisesi'nin semtidir)
+    for (const [yon, diger] of [["nereden", "nereye"], ["nereye", "nereden"]]) {
+      const d = semtli[yon], z = girdi[diger], b = d && !semtli[diger] && z && !z.adres ? semtBul([z.mahalle, z.ilce].filter(Boolean).join(" ")) : null;
+      if (b && !b.dis && b.ad === d.s.ad && b.ilce === d.s.ilce) return { hata: "yer_eksik", aciklama: d.s.ad + ", " + d.ad + " adlı yerin semtidir. " + (diger === "nereye" ? "Nereye gidileceği" : "Nereden alınacağı") + " belli değil: fiyat söyleme, müşteriye sadece bunu sor." };
+    }
     for (const yon of ["nereden", "nereye"]) {
       const y = girdi[yon];
       if (!y || y.il || !oturum || semtli[yon]) continue;
@@ -685,7 +690,7 @@ export async function sohbet(request, env, ctx) {
   const ip = request.headers.get("cf-connecting-ip") || "?";
   const engel = await sessiz(() => masa(env).izin(ip, oturum)); // sayılamazsa sınırlama atlanır
   if (engel) return json({ cevap: "Şu an çok yoğunuz, size hemen WhatsApp'tan yardımcı olalım 👇", wa: true });
-  const konusma = mesajlar.slice();
+  const konusma = mesajlar.map((m) => (m.role === "user" ? { ...m, content: koyBirlestir(m.content) } : m)); // kayda müşterinin yazdığı aynen geçer
   let cevap = "", kayit = false, fiyat = false, wa = false, sonFiyat = null, sonHata = null;
   const iz = /^testtolga/i.test(oturum) ? [] : null; // sadece deneme oturumlarında: araç çağrılarının kısa izi
   const ozet = (r) => (r.content || []).map((c) => c.type + (c.type === "text" ? ":" + c.text.length : "")).join(",");
