@@ -346,7 +346,7 @@ def ilce_sayfa(i, ad, yaka, mah, d=None):
 
     govde = f"""
 <div class="hero ilce">
-  <img src="/img/hero.jpg" width="1200" height="720" alt="tektaksi34 araçları, {H(ad)} korsan taksi" fetchpriority="high">
+  <img src="/img/hero2.jpg" width="1200" height="896" alt="tektaksi34 aracı, {H(ad)} korsan taksi" fetchpriority="high">
   <div class="yazi">
     <nav class="yol" aria-label="Konum"><a href="/">Ana sayfa</a><a href="/hizmet-bolgeleri/">Hizmet bölgeleri</a><span>{H(ust_ad)}</span></nav>
     <span class="canli"><i></i>7/24 açık · <span class="bantYazi">şu an normal saat</span></span>
@@ -448,7 +448,7 @@ def hub():
     ld_html = "\n".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)
     govde = f"""
 <div class="hero ilce">
-  <img src="/img/hero.jpg" width="1200" height="720" alt="tektaksi34 araçları İstanbul'da" fetchpriority="high">
+  <img src="/img/hero2.jpg" width="1200" height="896" alt="tektaksi34 aracı İstanbul'da" fetchpriority="high">
   <div class="yazi">
     <nav class="yol" aria-label="Konum"><a href="/">Ana sayfa</a><span>Hizmet bölgeleri</span></nav>
     <span class="canli"><i></i>7/24 açık · <span class="bantYazi">şu an normal saat</span></span>

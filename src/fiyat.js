@@ -98,17 +98,13 @@ export function vitoFiyat(b, adim = 100) {
   return v;
 }
 
-// Gidiş-dönüş: iki yolun toplamı 2.000 TL'yi GEÇERSE %10 indirim (100'e yuvarlı); 2.000 TL ve altında indirim yok. Her araç kendi toplamına göre.
-export const GIDIS_DONUS_INDIRIM = 10;
-export const GIDIS_DONUS_ESIK = 2000;
-export const indirimVar = (v) => !!v && v.gidis + v.donus > GIDIS_DONUS_ESIK;
+// Gidiş-dönüş: toplam = gidiş + dönüş, indirim yok.
 // gidis / donus: araclar() çıktısı (her yol kendi saatiyle fiyatHesapla'dan) → araç başına { gidis, donus, toplam }
 export function gidisDonus(gidis, donus) {
   const out = {};
   for (const k of Object.keys(gidis || {})) {
     if (!(donus && k in donus)) continue;
-    const v = { gidis: gidis[k], donus: donus[k] };
-    out[k] = { ...v, toplam: indirimVar(v) ? yuz((v.gidis + v.donus) * (1 - GIDIS_DONUS_INDIRIM / 100)) : v.gidis + v.donus };
+    out[k] = { gidis: gidis[k], donus: donus[k], toplam: gidis[k] + donus[k] };
   }
   return out;
 }
@@ -987,7 +983,7 @@ async function hesaplaHam(A, B, zaman, env, merkez) {
   };
 }
 // Asistana gösterilmeyen iç alanlar
-export const IC_ALANLAR = ["yazim", "oneriYon", "ucBolge", "hizliYol", "secilenYol", "yolSecenek", "kusUcusu", "kmDuzeltme", "karsiYaka", "noktalar", "sebep", "bulunan", "kaynak", "soforPayi", "komisyon", "piyasa", "piyasaSurum", "tarifeFiyatlar", "kaynakArac", "kenarEk", "ayniIlceler", "ayniBilinen", "ayniUzak"];
+export const IC_ALANLAR = ["yazim", "oneriYon", "ucBolge", "hizliYol", "secilenYol", "yolSecenek", "kusUcusu", "kmDuzeltme", "karsiYaka", "noktalar", "sebep", "bulunan", "kaynak", "soforPayi", "komisyon", "piyasa", "piyasaSurum", "tarifeFiyatlar", "kaynakArac", "kenarEk", "ticari", "ayniIlceler", "ayniBilinen", "ayniUzak"];
 
 // Bulunan yerin kısa özeti (kayıt ve kontrol için)
 function yerOzet(y) {
@@ -1004,7 +1000,9 @@ function kayitMetin(x) {
   const m = [g.adres, g.mahalle, g.ilce, g.il].filter(Boolean).join(" / ") + (g.lat && g.lon ? " @konum" : "");
   return m.replace(/\+?\d[\d\s().-]{8,}\d/g, "***").slice(0, 160);
 }
-function istDakika(z) { return new Date(z.getTime() + 3 * 3600e3).toISOString().slice(0, 16); }
+// Bekleme seçilince dönüş saati: gidiş saati + yol süresi + bekleme (10 dakikaya yukarı yuvarlı)
+export function beklemeliDonus(z, yolDk, bekleDk) { return new Date(Math.ceil((z.getTime() + (yolDk + bekleDk) * 60e3) / 600e3) * 600e3); }
+export function istDakika(z) { return new Date(z.getTime() + 3 * 3600e3).toISOString().slice(0, 16); }
 
 /* ---------- Piyasa tablosu: şoförün işi aldığı rakam (şoför payı) ----------
    Tablo ve komisyon ayarları kodda DEĞİL, Masa deposunda tek "piyasa" kaydı olarak durur (PUT /api/piyasa ile yüklenir).
@@ -1332,7 +1330,7 @@ export async function piyasaUygula(s, A, B, P, env, zaman) {
   return s;
 }
 
-// Gidiş-dönüş (Vito dahil; Vito her bacakta tarife fiyatıdır): her araçta müşteri toplamı = gidisDonus() kuralı (2.000 TL üstünde %10 indirim);
+// Gidiş-dönüş (Vito dahil; Vito her bacakta tarife fiyatıdır): her araçta müşteri toplamı = gidiş + dönüş;
 // şoför payı toplamı = toplam / 1,2 (50'ye yuvarlı), komisyon = kalan (en az enAz). Kaynak: tablo / tablo+tarife / tarife.
 export async function gidisDonusHesap(g, d, env) {
   const kaynak = g.kaynak === "tablo" && d.kaynak === "tablo" ? "tablo" : g.kaynak === "tablo" || d.kaynak === "tablo" ? "tablo+tarife" : "tarife";

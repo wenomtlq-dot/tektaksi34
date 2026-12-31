@@ -41,7 +41,7 @@
   "@type": "LocalBusiness",
   "additionalType": "https://schema.org/TaxiService",
   "name": "tektaksi34",
-  "description": "İstanbul'da 7/24 taksi ve havalimanı transferi. İstanbul Havalimanı (IST) ve Sabiha Gökçen (SAW) transferi, şehir içi yolculuk, Doblo, Comfort ve Vito araç seçenekleri.",
+  "description": "İstanbul'da 7/24 taksi ve havalimanı transferi. İstanbul Havalimanı (IST) ve Sabiha Gökçen (SAW) transferi, şehir içi yolculuk, ekonomik ve üst segment araç seçenekleri.",
   "url": "https://tektaksi34.com.tr/",
   "telephone": "+905542048253",
   "image": "https://tektaksi34.com.tr/og.png",
@@ -61,7 +61,7 @@
   },
   "contactPoint": { "@type": "ContactPoint", "telephone": "+905542048253", "contactType": "customer service", "availableLanguage": "Turkish" },
   "slogan": "Sabit fiyat, sürpriz ücret yok, hemen gelen araç",
-  "keywords": "korsan taksi, istanbul korsan taksi, ucuz korsan taksi, hızlı korsan taksi, ucuz taksi istanbul, uygun fiyatlı taksi, sabit fiyatlı taksi, hızlı taksi, gece taksi, istanbul havalimanı taksi, istanbul havalimanı transfer, sabiha gökçen transfer, havalimanı transfer ucuz, vito transfer, doblo taksi",
+  "keywords": "korsan taksi, istanbul korsan taksi, ucuz korsan taksi, hızlı korsan taksi, ucuz taksi istanbul, uygun fiyatlı taksi, sabit fiyatlı taksi, hızlı taksi, gece taksi, istanbul havalimanı taksi, istanbul havalimanı transfer, sabiha gökçen transfer, havalimanı transfer ucuz",
   "potentialAction": { "@type": "ReserveAction", "target": "https://tektaksi34.com.tr/" }
 }
 </script>
@@ -107,7 +107,7 @@
    "name": "Hangi araçlar var?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Ekonomik binek (Egea, Corolla vb.), üst segment sedan (E-Class, Passat vb.), Doblo tarzı geniş araç, kalabalık gruplar için VIP minibüs (Vito) ve ticari taksi."
+    "text": "Ekonomik binek (Egea, Corolla vb.) ve üst segment sedan (E-Class, Passat vb.)."
    }
   },
   {
@@ -207,7 +207,6 @@ textarea{resize:vertical;min-height:70px}
 .sec button.on{background:#FFF6D6;border-color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}
 .sec.arac{grid-template-columns:1fr 1fr}
 .sec.arac button{padding:11px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:14px}
-.sec.arac button:last-child{grid-column:1/-1}
 .sec.arac i{font-style:normal;font-size:26px;line-height:1.1}
 .sec.arac small{font-weight:400;font-size:12px;color:#6b7280}
 .sec.kisi{grid-template-columns:repeat(4,1fr)}
@@ -358,16 +357,19 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
 .yon button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:6px 4px;border:0;border-radius:10px;background:none;color:#b9cbe2;font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:color .3s}
 .yon button[aria-checked=true]{color:#03121a}
 .yon button:focus-visible{outline:2px solid #e9c46c;outline-offset:2px}
-.yon em{font-style:normal;font-size:11px;font-weight:900;padding:2px 6px;border-radius:8px;background:linear-gradient(90deg,#e9c46c,#f6dd9a);color:#1a1200;box-shadow:0 0 10px rgba(233,196,108,.5)}
 .donus{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s ease,opacity .3s ease}
 .donus.acik{grid-template-rows:1fr;opacity:1}
 .donus>div{overflow:hidden;min-height:0}
 .donus .lbl{color:#e9c46c;margin-top:12px}
 .donus .row label{margin-top:0;font-size:13px}
 .donus input{color-scheme:dark}
-.dch{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.dch button{font-size:13px;padding:7px 11px;border-radius:16px;border:1px solid #1d2c47;background:#0f1b30;color:#cfe3f7;cursor:pointer;font-family:inherit}
-.dch button.on{border-color:#22e3f2;background:rgba(34,227,242,.12);box-shadow:0 0 10px rgba(34,227,242,.3)}
+.donus [hidden]{display:none!important}
+.bek{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bek button{min-height:56px;padding:8px 6px;border-radius:12px;border:1.5px solid #1d2c47;background:#0f1b30;color:#e6f2ff;font:inherit;font-size:15px;font-weight:800;line-height:1.25;cursor:pointer}
+.bek small{display:block;font-size:12.5px;font-weight:500;color:#9fb6d2}
+.bek button.on{border-color:#22e3f2;background:rgba(34,227,242,.14);box-shadow:0 0 14px rgba(34,227,242,.35)}
+.bek button.on small{color:#bff6fb}
+.bek button:focus-visible{outline:2px solid #e9c46c;outline-offset:2px}
 .fiyat.var small.gdk{margin-top:2px;color:#e9c46c!important;font-weight:700}
 .fiyat.var .liste div.gdr{flex-wrap:wrap;row-gap:0}
 .fiyat.var .liste div.gdr small{flex-basis:100%;text-align:right;font-size:11.5px;margin:0}
@@ -455,7 +457,7 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
 </aside>
 
 <div class="hero">
-  <img src="img/hero.jpg" width="1200" height="720" alt="tektaksi34 araçları İstanbul Havalimanı önünde" fetchpriority="high">
+  <img src="img/hero2.jpg" width="1200" height="896" alt="tektaksi34 aracı, İstanbul Boğazı" fetchpriority="high">
   <div class="yazi">
     <h1>İstanbul'da uygun fiyatlı korsan taksi ve havalimanı transferi</h1>
     <p>Fiyatı yolculuktan önce görün, tek tıkla çağırın. Havalimanı, şehir içi, gece-gündüz.</p>
@@ -492,15 +494,24 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
     <div class="chips" data-for="h_nereye"><button type="button">İstanbul Havalimanı (IST)</button><button type="button">Sabiha Gökçen (SAW)</button></div>
     <div class="yon" id="h_yon" role="radiogroup" aria-label="Yolculuk tipi">
       <button type="button" role="radio" aria-checked="true" data-v="tek">➡️ Tek yön</button>
-      <button type="button" role="radio" aria-checked="false" data-v="gd">🔁 Gidiş-dönüş <em hidden>%10</em></button>
+      <button type="button" role="radio" aria-checked="false" data-v="gd">🔁 Gidiş-dönüş</button>
     </div>
     <div class="donus" id="h_donus" inert><div>
-      <div class="lbl">↩️ Dönüş zamanı</div>
-      <div class="row">
-        <div><label for="h_dtarih">📅 Tarih</label><input id="h_dtarih" type="date"></div>
-        <div><label for="h_dsaat">⏰ Saat</label><input id="h_dsaat" type="time"></div>
+      <div class="lbl" id="h_dlbl">↩️ Ne zaman dönüş?</div>
+      <div class="bek" id="h_bek" role="group" aria-labelledby="h_dlbl">
+        <button type="button" class="on" aria-pressed="true" data-b="0">⚡ Bekleme yok<small>Hemen dönüş</small></button>
+        <button type="button" aria-pressed="false" data-b="10">⏳ 10 dakika<small>bekleme</small></button>
+        <button type="button" aria-pressed="false" data-b="20">⏳ 20 dakika<small>bekleme</small></button>
+        <button type="button" aria-pressed="false" data-b="x">🎛️ Beklemeyi<small>kendin ayarla</small></button>
       </div>
-      <div class="dch" data-on="h"><button type="button" data-s="2">2 saat sonra</button><button type="button" data-s="4">4 saat sonra</button><button type="button" data-s="8">8 saat sonra</button></div>
+      <div id="h_bozel" hidden>
+        <label for="h_bsure">⏳ Araç ne kadar beklesin?</label>
+        <select id="h_bsure"><option value="5">5 dakika</option><option value="15">15 dakika</option><option value="30" selected>30 dakika</option><option value="45">45 dakika</option><option value="60">1 saat</option><option value="90">1,5 saat</option><option value="120">2 saat</option><option value="180">3 saat</option><option value="240">4 saat</option><option value="300">5 saat</option><option value="360">6 saat</option><option value="480">8 saat</option><option value="t">📅 Dönüş gününü ve saatini yazacağım</option></select>
+        <div class="row" id="h_btarih" hidden>
+          <div><label for="h_dtarih">📅 Dönüş tarihi</label><input id="h_dtarih" type="date"></div>
+          <div><label for="h_dsaat">⏰ Dönüş saati</label><input id="h_dsaat" type="time"></div>
+        </div>
+      </div>
     </div></div>
     <div class="fiyat" id="h_fiyat" hidden></div>
     <button class="send" type="submit" id="h_btn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 0 1-1.8-.7 13.6 13.6 0 0 1-5.2-4.6c-.4-.5-1.1-1.6-1.1-3 0-1.4.7-2.1 1-2.4.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg><span>Hemen Çağır</span></button>
@@ -514,14 +525,10 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
     <div class="sec arac" id="a_arac">
       <button type="button" data-v="Ekonomik Binek"><i>🚗</i>Ekonomik Binek<small>Corolla, Egea vb.</small></button>
       <button type="button" data-v="Üst Segment Sedan"><i>🚘</i>Üst Segment<small>E-Class, Passat vb.</small></button>
-      <button type="button" data-v="Geniş Araç (Doblo)"><i>🚙</i>Geniş Araç<small>Doblo · bol bagaj</small></button>
-      <button type="button" data-v="VIP Minibüs (Vito)"><i>🚐</i>VIP Minibüs<small>Vito · 7 kişiye kadar</small></button>
-      <button type="button" data-v="Ticari"><i>🚕</i>Ticari Taksi<small>%10 indirimli</small></button>
     </div>
     <div class="lbl">👥 Kişi sayısı</div>
     <div class="sec kisi" id="a_kisi">
       <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
-      <button type="button" data-v="5">5</button><button type="button" data-v="6">6</button><button type="button" data-v="7">7</button><button type="button" data-v="8+">8+</button>
     </div>
     <div class="lbl">⏱️ Kaç dakika sonra gelelim?</div>
     <div class="sec dk" id="a_dk">
@@ -530,15 +537,24 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
     </div>
     <div class="yon" id="a_yon" role="radiogroup" aria-label="Yolculuk tipi">
       <button type="button" role="radio" aria-checked="true" data-v="tek">➡️ Tek yön</button>
-      <button type="button" role="radio" aria-checked="false" data-v="gd">🔁 Gidiş-dönüş <em hidden>%10</em></button>
+      <button type="button" role="radio" aria-checked="false" data-v="gd">🔁 Gidiş-dönüş</button>
     </div>
     <div class="donus" id="a_donus" inert><div>
-      <div class="lbl">↩️ Dönüş zamanı</div>
-      <div class="row">
-        <div><label for="a_dtarih">📅 Tarih</label><input id="a_dtarih" type="date"></div>
-        <div><label for="a_dsaat">⏰ Saat</label><input id="a_dsaat" type="time"></div>
+      <div class="lbl" id="a_dlbl">↩️ Ne zaman dönüş?</div>
+      <div class="bek" id="a_bek" role="group" aria-labelledby="a_dlbl">
+        <button type="button" class="on" aria-pressed="true" data-b="0">⚡ Bekleme yok<small>Hemen dönüş</small></button>
+        <button type="button" aria-pressed="false" data-b="10">⏳ 10 dakika<small>bekleme</small></button>
+        <button type="button" aria-pressed="false" data-b="20">⏳ 20 dakika<small>bekleme</small></button>
+        <button type="button" aria-pressed="false" data-b="x">🎛️ Beklemeyi<small>kendin ayarla</small></button>
       </div>
-      <div class="dch" data-on="a"><button type="button" data-s="2">2 saat sonra</button><button type="button" data-s="4">4 saat sonra</button><button type="button" data-s="8">8 saat sonra</button></div>
+      <div id="a_bozel" hidden>
+        <label for="a_bsure">⏳ Araç ne kadar beklesin?</label>
+        <select id="a_bsure"><option value="5">5 dakika</option><option value="15">15 dakika</option><option value="30" selected>30 dakika</option><option value="45">45 dakika</option><option value="60">1 saat</option><option value="90">1,5 saat</option><option value="120">2 saat</option><option value="180">3 saat</option><option value="240">4 saat</option><option value="300">5 saat</option><option value="360">6 saat</option><option value="480">8 saat</option><option value="t">📅 Dönüş gününü ve saatini yazacağım</option></select>
+        <div class="row" id="a_btarih" hidden>
+          <div><label for="a_dtarih">📅 Dönüş tarihi</label><input id="a_dtarih" type="date"></div>
+          <div><label for="a_dsaat">⏰ Dönüş saati</label><input id="a_dsaat" type="time"></div>
+        </div>
+      </div>
     </div></div>
     <label for="a_nereden">📍 Nereden</label>
     <div class="acw"><input id="a_nereden" placeholder="Örn: Kadıköy" autocomplete="off"></div>
@@ -566,7 +582,7 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
     </div>
     <div class="row">
       <div><label for="kisi">👥 Kişi sayısı</label>
-        <select id="kisi"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8+</option></select></div>
+        <select id="kisi"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
       <div><label for="bavul">🧳 Bavul</label>
         <select id="bavul"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div>
     </div>
@@ -604,36 +620,6 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
       <div class="ucret"><b>Sabit fiyat<small>Fiyat baştan belli, sürpriz yok</small></b><button type="button" class="sec-btn" data-arac="Üst Segment Sedan">Bu aracı çağır</button></div>
     </div>
   </article>
-  <article class="arac-k">
-    <div class="foto"><img src="img/genis.jpg" width="900" height="600" alt="Beyaz Doblo, İstanbul Havalimanı" loading="lazy"><span class="rozet">Bol bagaj</span></div>
-    <div class="govde">
-      <h3>Geniş Araç</h3>
-      <div class="alt">Fiat Doblo tarzı yüksek tavanlı araç</div>
-      <div class="kap"><span>👥 1–4 kişi</span><span>🧳 4–5 valiz</span></div>
-      <ul><li>Bebek arabası, kayak, büyük eşya rahat sığar</li><li>Kalabalık bagajlı havalimanı transferi</li><li>Sabit fiyat</li></ul>
-      <div class="ucret"><b>Sabit fiyat<small>Fiyat baştan belli, sürpriz yok</small></b><button type="button" class="sec-btn" data-arac="Geniş Araç (Doblo)">Bu aracı çağır</button></div>
-    </div>
-  </article>
-  <article class="arac-k">
-    <div class="foto"><img src="img/vip.jpg" width="900" height="600" alt="Siyah Mercedes Vito, Sabiha Gökçen" loading="lazy"><span class="rozet">Grup & aile</span></div>
-    <div class="govde">
-      <h3>VIP Minibüs</h3>
-      <div class="alt">Mercedes Vito / V-Class</div>
-      <div class="kap"><span>👥 1–7 kişi</span><span>🧳 7+ valiz</span></div>
-      <ul><li>Aile, grup ve ekip transferi tek araçta</li><li>Geniş, konforlu koltuklar</li><li>Havalimanı grup karşılama</li></ul>
-      <div class="ucret"><b>Sabit fiyat<small>Fiyat baştan belli, sürpriz yok</small></b><button type="button" class="sec-btn" data-arac="VIP Minibüs (Vito)">Bu aracı çağır</button></div>
-    </div>
-  </article>
-  <article class="arac-k">
-    <div class="foto"><img src="img/ticari.jpg" width="900" height="600" alt="Sarı ticari taksi, İstanbul" loading="lazy"><span class="rozet">Resmi taksi</span></div>
-    <div class="govde">
-      <h3>Ticari Taksi</h3>
-      <div class="alt">Şehir içi hızlı ve ekonomik ulaşım</div>
-      <div class="kap"><span>👥 1–4 kişi</span><span>🧳 2 valiz</span></div>
-      <ul><li>Taksimetre ne yazarsa %10 indirimli</li><li>Şehir içinde en hızlı gelen seçenek</li><li>7 gün 24 saat</li></ul>
-      <div class="ucret"><b>Taksimetreye göre %10 indirimli<small>Şehir içi için ideal</small></b><button type="button" class="sec-btn" data-arac="Ticari">Bu aracı çağır</button></div>
-    </div>
-  </article>
 </section>
 
 <section id="fiyatlar">
@@ -650,7 +636,7 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
     <div><i>⚡</i><div><b>Hemen gelir</b><p>En yakın aracı anında yönlendiriyoruz.</p></div></div>
     <div><i>✈️</i><div><b>Havalimanı</b><p>IST ve SAW karşılama, uçuş takibi.</p></div></div>
     <div><i>🌙</i><div><b>7/24</b><p>Gece saatlerinde de aynı fiyat.</p></div></div>
-    <div><i>🚘</i><div><b>Araç seçimi</b><p>Ticari, binek, geniş araç, VIP minibüs.</p></div></div>
+    <div><i>🚘</i><div><b>Araç seçimi</b><p>Ekonomik binek ve üst segment sedan.</p></div></div>
     <div><i>💬</i><div><b>WhatsApp'tan takip</b><p>Her adım yazılı, kayıtlı ilerler.</p></div></div>
   </div>
 </section>
@@ -659,14 +645,9 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
   <h2>Galeri</h2>
   <p class="sub">Kaydırarak bakın.</p>
   <div class="galeri">
-    <figure><img src="img/g1.jpg" width="800" height="600" alt="Vito, İstanbul Havalimanı" loading="lazy"><figcaption>Vito · İstanbul Havalimanı</figcaption></figure>
-    <figure><img src="img/g2.jpg" width="800" height="600" alt="V-Class iç kabin" loading="lazy"><figcaption>V-Class iç kabin</figcaption></figure>
-    <figure><img src="img/g3.jpg" width="800" height="600" alt="Vito bagaj, Sabiha Gökçen" loading="lazy"><figcaption>Vito bagaj · Sabiha Gökçen</figcaption></figure>
     <figure><img src="img/g4.jpg" width="800" height="600" alt="E-Class, Boğaz" loading="lazy"><figcaption>E-Class · Boğaz</figcaption></figure>
     <figure><img src="img/g5.jpg" width="800" height="600" alt="Sedan, gece İstanbul" loading="lazy"><figcaption>Gece de aynı fiyat</figcaption></figure>
     <figure><img src="img/g6.jpg" width="800" height="600" alt="Sedan, tarihi yarımada" loading="lazy"><figcaption>Şehir içi</figcaption></figure>
-    <figure><img src="img/g7.jpg" width="800" height="600" alt="Doblo, İstanbul Havalimanı" loading="lazy"><figcaption>Doblo · bol bagaj</figcaption></figure>
-    <figure><img src="img/g8.jpg" width="800" height="600" alt="Ticari taksi, Karaköy" loading="lazy"><figcaption>Ticari taksi</figcaption></figure>
   </div>
 </section>
 
@@ -677,7 +658,7 @@ h2{background:linear-gradient(90deg,#eaf6ff,#22e3f2);-webkit-background-clip:tex
   <details><summary>Fiyatlar nasıl belirleniyor?</summary><p>Bilinen güzergâhlarda sabit fiyat uyguluyoruz; fiyatı sitede yolculuktan önce görürsünüz. Listede olmayan yerler için WhatsApp'tan anında fiyat veriyoruz. Sürpriz ücret yok.</p></details>
   <details><summary>Ne kadar sürede gelirsiniz?</summary><p>En yakın aracı hemen yönlendiriyoruz. Araç Seç bölümünden 15 dakikadan 2 saate kadar geliş süresini siz seçebilirsiniz.</p></details>
   <details><summary>Havalimanı transferinde uçuş gecikirse?</summary><p>Rezervasyonda uçuş numaranızı yazın; uçuşu takip edip inişe göre geliyoruz.</p></details>
-  <details><summary>Hangi araçlar var?</summary><p>Ekonomik binek (Egea, Corolla vb.), üst segment sedan (E-Class, Passat vb.), Doblo tarzı geniş araç, kalabalık gruplar için VIP minibüs (Vito) ve ticari taksi.</p></details>
+  <details><summary>Hangi araçlar var?</summary><p>Ekonomik binek (Egea, Corolla vb.) ve üst segment sedan (E-Class, Passat vb.).</p></details>
   <details><summary>Gece de çalışıyor musunuz?</summary><p>Evet, 7 gün 24 saat. Gece saatlerinde (21:00 - 06:00) fiyatlar daha uygundur.</p></details>
   </div>
 </section>
@@ -713,16 +694,13 @@ var TEL = "905542048253"; // talebin gelecegi WhatsApp numarasi
 // Arac Sec: guzergah fiyatina eklenen oran (100 TL'ye yuvarlanir). null = fiyat teklifi WhatsApp'tan
 var ARAC = {
   "Ekonomik Binek": 0,
-  "Üst Segment Sedan": 0.20,
-  "Geniş Araç (Doblo)": 0.20,
-  "VIP Minibüs (Vito)": 0 // kullanılmaz: Vito binek fiyatına göre kademeli (aşağıda VITO_KADEME)
+  "Üst Segment Sedan": 0.20
 };
 // Kısa mesafede en az ücret (araç başına)
-var EN_AZ = { "Ekonomik Binek": 400, "Üst Segment Sedan": 500, "Geniş Araç (Doblo)": 500, "VIP Minibüs (Vito)": 800 };
-var TICARI_INDIRIM = 10;
+var EN_AZ = { "Ekonomik Binek": 400, "Üst Segment Sedan": 500 };
 var UCRETLI_YOL = "Otoyol ve köprü ücretleri fiyata dahil değildir.";
 // Geniş ilçeler: mahalle yazılırsa fiyat netleşir (yazılmazsa ilçe ortası fiyatı verilir)
-var BUYUK_ILCE = ["Silivri", "Çatalca", "Arnavutköy", "Büyükçekmece", "Esenyurt", "Beylikdüzü", "Başakşehir", "Eyüpsultan", "Sarıyer", "Beykoz", "Şile", "Pendik", "Tuzla"]; // Ticari: taksimetrenin %10 indirimli
+var BUYUK_ILCE = ["Silivri", "Çatalca", "Arnavutköy", "Büyükçekmece", "Esenyurt", "Beylikdüzü", "Başakşehir", "Eyüpsultan", "Sarıyer", "Beykoz", "Şile", "Pendik", "Tuzla"];
 // Populer guzergah tablosu (fiyatlar fiyatlar.txt'den gelir)
 var POPULER = [
   ["İstanbul Havalimanı", "Taksim"], ["İstanbul Havalimanı", "Kadıköy"], ["İstanbul Havalimanı", "Beşiktaş"],
@@ -1290,7 +1268,7 @@ document.querySelectorAll(".sec-btn").forEach(function (b) {
 // --- hizli (h) ve arac sec (a) formlari icin fiyat ---
 var KONUM = { h: null, a: null };
 var BTN = { h: "Hemen Çağır", a: "Aracı Çağır" };
-var AD = { "Ekonomik Binek": "Ekonomik binek", "Geniş Araç (Doblo)": "Geniş araç", "VIP Minibüs (Vito)": "VIP minibüs", "Üst Segment Sedan": "Üst segment" };
+var AD = { "Ekonomik Binek": "Ekonomik binek", "Üst Segment Sedan": "Üst segment" };
 function rota(on) { // listedeki fiyat (haritadan secilen yerde sadece yerin kendi adina bakilir)
   var a = $(on + "_nereden").value.trim(), b = $(on + "_nereye").value.trim();
   if (KONUM[on] || a.length < 2 || b.length < 2) return null;
@@ -1298,45 +1276,23 @@ function rota(on) { // listedeki fiyat (haritadan secilen yerde sadece yerin ken
   if (secimVar(on + "_nereye")) b = SECIM[on + "_nereye"].ad;
   return yonEkle(fiyatBul(a, b), a);
 }
-// Vito: binek fiyatına göre kademeli fark; en az 800 TL; fiyat arttıkça Vito fiyatı düşmez
-var VITO_KADEME = [[1200, 90], [1400, 80], [1600, 70], [1800, 60], [2000, 60], [2200, 50], [2400, 40], [3000, 30], [3500, 20], [Infinity, 17]];
-function vitoHam(b) {
-  var pct = 17;
-  for (var i = 0; i < VITO_KADEME.length; i++) if (b <= VITO_KADEME[i][0]) { pct = VITO_KADEME[i][1]; break; }
-  return Math.max(EN_AZ["VIP Minibüs (Vito)"], Math.round(b * (100 + pct) / 10000) * 100);
-}
-function vitoFiyat(b) {
-  var v = vitoHam(b);
-  for (var i = 0; i < VITO_KADEME.length; i++) if (VITO_KADEME[i][0] <= b) v = Math.max(v, vitoHam(VITO_KADEME[i][0]));
-  return v;
-}
 function aracFiyat(arac, taban, r) {
-  if (arac === "VIP Minibüs (Vito)") return vitoFiyat(aracFiyat("Ekonomik Binek", taban, r));
   return Math.max(EN_AZ[arac] || 0, yuz(zamli(taban, r) * (1 + ARAC[arac])));
 }
-var TICARI_YAZI = "Taksimetreye göre %" + TICARI_INDIRIM + " indirimli";
+var ARAC_LISTE = [["🚗 Ekonomik binek", "Ekonomik Binek"], ["🚘 Üst segment", "Üst Segment Sedan"]];
 // İstanbul dışı (şehirlerarası) güzergâh mı? Ücretli yol notu sadece bunlarda çıkar
 function disMi(r) { return !!(r && (r[5] || GENEL[r[0]] != null || GENEL[r[1]] != null || (r[4] && r[4] >= 60 && !(IST[r[0]] && IST[r[1]])))); }
 function aracListesi(r, haric) {
-  return "<div class='liste'>" + [["🚗 Ekonomik binek", "Ekonomik Binek"], ["🚘 Üst segment", "Üst Segment Sedan"], ["🚙 Geniş araç (Doblo)", "Geniş Araç (Doblo)"], ["🚐 VIP minibüs (Vito)", "VIP Minibüs (Vito)"]]
+  return "<div class='liste'>" + ARAC_LISTE
     .filter(function (x) { return x[1] !== haric; })
-    .map(function (x) { return "<div><span>" + x[0] + "</span><b>" + tl(aracFiyat(x[1], r[2], r)) + "</b></div>"; }).join("") +
-    "<div><span>🚕 Ticari taksi</span><b class='kucuk'>" + TICARI_YAZI + "</b></div></div>";
+    .map(function (x) { return "<div><span>" + x[0] + "</span><b>" + tl(aracFiyat(x[1], r[2], r)) + "</b></div>"; }).join("") + "</div>";
 }
 
 function guncelle(on) {
   var a = $(on + "_nereden").value.trim(), b = $(on + "_nereye").value.trim(), kutu = $(on + "_fiyat"), yazi = $(on + "_btn").lastChild;
   var arac = on === "a" ? secilen("a_arac") : "";
   tahminIptal(on);
-  gdRozet(on, false);
   yazi.textContent = BTN[on];
-  if (arac === "Ticari") {
-    kutu.hidden = false; kutu.className = "fiyat var";
-    kutu.innerHTML = "<small>Ticari taksi ücreti</small><b></b><small class='rota'></small>";
-    kutu.querySelector("b").textContent = "%" + TICARI_INDIRIM + " indirimli";
-    kutu.querySelector(".rota").textContent = "Taksimetre ne yazarsa ondan %" + TICARI_INDIRIM + " indirimli ödersiniz";
-    return;
-  }
   if (arac && ARAC[arac] === null) {
     kutu.hidden = false; kutu.className = "fiyat yok";
     kutu.textContent = "💬 " + AD[arac] + " için fiyat teklifini WhatsApp'tan hemen veriyoruz.";
@@ -1357,7 +1313,6 @@ function guncelle(on) {
   }
   kutu.className = "fiyat var";
   var gd = gdVeri(on, d);
-  gdRozet(on, !!gd && gdInd(gd[SF_ANAH[arac || "Ekonomik Binek"]]));
   if (on === "h" || arac) {
     kutu.innerHTML = "<small></small><b></b><small class='rota'></small>";
     kutu.firstChild.textContent = arac ? AD[arac] + " ücreti" : "Yolculuk ücreti";
@@ -1376,13 +1331,13 @@ function guncelle(on) {
   kutu.querySelector(".rota").textContent = (gd ? "Gidiş: " : "") + d.nereden + " → " + d.nereye + " · yaklaşık " + Math.round(d.km) + " km, ~" + d.dakika + " dk (o saatteki trafikle)";
   if (gd && d.donus) {
     var dr = document.createElement("small"); dr.className = "rota";
-    dr.textContent = "Dönüş " + tarihYaz(donusDurum(on)) + " — " + d.donus.nereden + " → " + d.donus.nereye + " · yaklaşık " + Math.round(d.donus.km) + " km, ~" + d.donus.dakika + " dk";
+    dr.textContent = "Dönüş (" + donusYazi(on, d) + "): " + d.donus.nereden + " → " + d.donus.nereye + " · yaklaşık " + Math.round(d.donus.km) + " km, ~" + d.donus.dakika + " dk";
     kutu.querySelector(".rota").insertAdjacentElement("afterend", dr);
   }
-  if (GD[on] && !gd) {
+  if (GD[on]) {
     var dd = donusDurum(on), ip = document.createElement("small"); ip.className = "not";
-    ip.textContent = dd === "yok" ? "🔁 Dönüş saatini seçin, gidiş-dönüş toplamını gösterelim" : d.donusHata ? "🔁 Dönüş yolu hesaplanamadı; WhatsApp'tan yazın, hemen dönüş yapalım." : "🔁 Dönüş saati gidişten sonra olmalı (ertesi gün ise tarihi değiştirin).";
-    kutu.appendChild(ip);
+    ip.textContent = gd ? (!(+dd > 0) ? "" : "⏳ Bu fiyat gidiş + dönüş yoludur. Bekleme ücreti dahil değildir, WhatsApp'tan konuşulur.") : dd === "yok" ? "🔁 Dönüş gününü ve saatini seçin, gidiş-dönüş toplamını gösterelim" : dd === "erken" ? "🔁 Dönüş saati gidişten sonra olmalı (ertesi gün ise tarihi değiştirin)." : "🔁 Dönüş yolu hesaplanamadı; WhatsApp'tan yazın, hemen dönüş yapalım.";
+    if (ip.textContent) kutu.appendChild(ip);
   }
   if (d.sehirDisi) { var not = document.createElement("small"); not.className = "not"; not.textContent = UCRETLI_YOL; kutu.appendChild(not); }
   if (/^ortalama/.test(d.mod || "")) {
@@ -1412,13 +1367,12 @@ function oneriGoster(on, d, kutu) {
 }
 // --- fiyat sunucudan (Canlı Destek ile aynı hesap) ---
 var SF = { h: null, a: null }, SF_Z = { h: 0, a: 0 }, SF_C = {};
-var SF_ANAH = { "Ekonomik Binek": "binek", "Üst Segment Sedan": "ust", "Geniş Araç (Doblo)": "doblo", "VIP Minibüs (Vito)": "vito" };
+var SF_ANAH = { "Ekonomik Binek": "binek", "Üst Segment Sedan": "ust" };
 function sfFiyat(d, arac) { return d.fiyatlar[SF_ANAH[arac] || "binek"]; }
 function sfListe(d, haric) {
-  return "<div class='liste'>" + [["🚗 Ekonomik binek", "Ekonomik Binek"], ["🚘 Üst segment", "Üst Segment Sedan"], ["🚙 Geniş araç (Doblo)", "Geniş Araç (Doblo)"], ["🚐 VIP minibüs (Vito)", "VIP Minibüs (Vito)"]]
+  return "<div class='liste'>" + ARAC_LISTE
     .filter(function (x) { return x[1] !== haric; })
-    .map(function (x) { return "<div><span>" + x[0] + "</span><b>" + tl(sfFiyat(d, x[1])) + "</b></div>"; }).join("") +
-    "<div><span>🚕 Ticari taksi</span><b class='kucuk'>" + TICARI_YAZI + "</b></div></div>";
+    .map(function (x) { return "<div><span>" + x[0] + "</span><b>" + tl(sfFiyat(d, x[1])) + "</b></div>"; }).join("") + "</div>";
 }
 function sfZaman(on) { if (on !== "a" || !$("tarih") || !$("saat")) return ""; var t = $("tarih").value, s = $("saat").value; return t && s ? t + "T" + s : ""; }
 function sfSorgu(on) {
@@ -1427,36 +1381,40 @@ function sfSorgu(on) {
   else if (secimVar(on + "_nereden")) { x = SECIM[on + "_nereden"]; if (x.lat != null && !/^\s*$/.test(String(x.lat))) al = (+x.lat).toFixed(5) + "," + (+x.lon).toFixed(5); a = x.ad || a; }
   if (secimVar(on + "_nereye")) { x = SECIM[on + "_nereye"]; if (x.lat != null && !/^\s*$/.test(String(x.lat))) bl = (+x.lat).toFixed(5) + "," + (+x.lon).toFixed(5); b = x.ad || b; }
   var z = sfZaman(on), dz = donusDurum(on);
-  return "a=" + encodeURIComponent(a) + "&b=" + encodeURIComponent(b) + (al ? "&al=" + al : "") + (bl ? "&bl=" + bl : "") + (z ? "&zaman=" + z : "") + (/^\d{4}-/.test(dz) ? "&donus=" + dz : "");
+  return "a=" + encodeURIComponent(a) + "&b=" + encodeURIComponent(b) + (al ? "&al=" + al : "") + (bl ? "&bl=" + bl : "") + (z ? "&zaman=" + z : "") + (/^\d{4}-/.test(dz) ? "&donus=" + dz : /^\d+$/.test(dz) ? "&bekle=" + dz : "");
 }
-// --- gidiş-dönüş: dönüş yolu sunucuda ayrıca hesaplanır; toplam 2.000 TL'yi geçerse %10 indirim (Canlı Destek ile aynı) ---
-var GD = { h: false, a: false }, GD_IND = 10;
+// --- gidiş-dönüş: dönüş yolu sunucuda ayrıca hesaplanır; toplam = gidiş + dönüş (Canlı Destek ile aynı) ---
+var GD = { h: false, a: false }, BEK = { h: "0", a: "0" };
 function istSaat(ms) { return new Date(ms + 3 * 3600e3).toISOString().slice(0, 16); } // İstanbul saati "YYYY-AA-GGTSS:DD"
-function donusDurum(on) { // "" = tek yön, "yok" = saat seçilmedi, "erken" = gidişten önce, yoksa dönüş zamanı
+// "" = tek yön, "20" = varıştan sonra bekleme (dakika), "yok" = gün/saat seçilmedi, "erken" = gidişten önce, "YYYY-…" = dönüş zamanı
+function donusDurum(on) {
   if (!GD[on]) return "";
+  if (BEK[on] !== "x") return BEK[on];
+  if ($(on + "_bsure").value !== "t") return $(on + "_bsure").value;
   var t = $(on + "_dtarih").value, s = $(on + "_dsaat").value;
   if (!t || !s) return "yok";
   var z = t + "T" + s, gz = sfZaman(on), g = gz ? Date.parse(gz + ":00+03:00") : Date.now();
   return Date.parse(z + ":00+03:00") > g ? z : "erken";
 }
+function sureYaz(dk) { return dk < 60 ? dk + " dakika" : String(dk / 60).replace(".", ",") + " saat"; }
+function donusYazi(on, d) { // fiyat kutusunda: "bekleme yok, yaklaşık 18:40"
+  var dz = donusDurum(on);
+  if (!/^\d+$/.test(dz)) return tarihYaz(dz);
+  return (dz === "0" ? "bekleme yok" : sureYaz(+dz) + " bekleme") + (d && d.donusZaman ? ", yaklaşık " + d.donusZaman.slice(11, 16) : "");
+}
 function tarihYaz(z) { return new Date(z.slice(0, 10) + "T00:00").toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", weekday: "long" }) + " " + z.slice(11, 16); }
 function gdVeri(on, d) {
-  var g = GD[on] && /^\d{4}-/.test(donusDurum(on)) && d && d.gidisDonus;
-  if (!g || !g.binek || !g.ust || !g.doblo || !g.vito) return null;
-  if (d.indirimYuzde) GD_IND = d.indirimYuzde;
-  return g;
+  var g = GD[on] && /^\d/.test(donusDurum(on)) && d && d.gidisDonus;
+  return g && g.binek && g.ust ? g : null;
 }
-function gdInd(x) { return x.toplam < x.gidis + x.donus; } // indirim bu araca gerçekten uygulandı mı
-function gdRozet(on, var_) { $(on + "_yon").querySelector("em").hidden = !var_; }
-function gdYazi(x) { return "Gidiş " + tl(x.gidis) + " + Dönüş " + tl(x.donus) + (gdInd(x) ? " · %" + GD_IND + " indirimli" : ""); }
+function gdYazi(x) { return "Gidiş " + tl(x.gidis) + " + Dönüş " + tl(x.donus); }
 function gdListe(gd, haric) {
-  return "<div class='liste'>" + [["🚗 Ekonomik binek", "Ekonomik Binek"], ["🚘 Üst segment", "Üst Segment Sedan"], ["🚙 Geniş araç (Doblo)", "Geniş Araç (Doblo)"], ["🚐 VIP minibüs (Vito)", "VIP Minibüs (Vito)"]]
+  return "<div class='liste'>" + ARAC_LISTE
     .filter(function (x) { return x[1] !== haric; })
-    .map(function (x) { var v = gd[SF_ANAH[x[1]]]; return "<div class='gdr'><span>" + x[0] + "</span><b>" + tl(v.toplam) + "</b><small>" + gdYazi(v) + "</small></div>"; }).join("") +
-    "<div><span>🚕 Ticari taksi</span><b class='kucuk'>" + TICARI_YAZI + "</b></div></div>";
+    .map(function (x) { var v = gd[SF_ANAH[x[1]]]; return "<div class='gdr'><span>" + x[0] + "</span><b>" + tl(v.toplam) + "</b><small>" + gdYazi(v) + "</small></div>"; }).join("") + "</div>";
 }
 ["h", "a"].forEach(function (on) {
-  var g = $(on + "_yon"), kap = $(on + "_donus"), dt = $(on + "_dtarih"), ds = $(on + "_dsaat"), ch = kap.querySelector(".dch");
+  var g = $(on + "_yon"), kap = $(on + "_donus"), dt = $(on + "_dtarih"), ds = $(on + "_dsaat"), bk = $(on + "_bek"), sure = $(on + "_bsure");
   dt.min = istSaat(Date.now()).slice(0, 10);
   if (!dt.value) dt.value = dt.min;
   function sec(ac) {
@@ -1474,22 +1432,20 @@ function gdListe(gd, haric) {
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].indexOf(e.key) < 0) return;
     e.preventDefault(); sec(!GD[on]); g.querySelector("[aria-checked=true]").focus();
   });
-  [dt, ds].forEach(function (x) {
-    x.addEventListener("change", function () { ch.querySelectorAll("button").forEach(function (b) { b.classList.remove("on"); }); guncelle(on); });
-  });
-  ch.addEventListener("click", function (e) {
+  [dt, ds].forEach(function (x) { x.addEventListener("change", function () { guncelle(on); }); });
+  bk.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    var z = istSaat(Math.round((Date.now() + b.dataset.s * 3600e3) / 300e3) * 300e3);
-    dt.value = z.slice(0, 10); ds.value = z.slice(11, 16);
-    ch.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    BEK[on] = b.dataset.b;
+    bk.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    $(on + "_bozel").hidden = BEK[on] !== "x";
     guncelle(on);
   });
+  sure.addEventListener("change", function () { $(on + "_btarih").hidden = sure.value !== "t"; guncelle(on); });
 });
 function donusSatiri(on) {
-  var dz = donusDurum(on);
+  var dz = donusDurum(on), t = $(on + "_dtarih").value, s = $(on + "_dsaat").value;
   if (!dz) return "";
-  var t = $(on + "_dtarih").value, s = $(on + "_dsaat").value;
-  return "🔁 *Gidiş-dönüş:* " + (t && s ? "Dönüş " + tarihYaz(t + "T" + s) : "Dönüş saati belirtilmedi");
+  return "🔁 *Gidiş-dönüş:* " + (dz === "0" ? "Bekleme yok, hemen dönüş" : /^\d+$/.test(dz) ? sureYaz(+dz) + " bekleme" : t && s ? "Dönüş " + tarihYaz(t + "T" + s) : "Dönüş saati belirtilmedi");
 }
 // Ara istek (taslak): imleç hâlâ bu formun yer kutusunda ve oradaki yer netleşmemiş (öneriden seçilmedi, listedeki tam ad değil).
 // Taslakta fiyat aynı hesaplanır, sunucuda kayıt tutulmaz; yazma bitince ya da form gönderilince aynı sorgu bir kez kesin sorulur.
@@ -1572,20 +1528,19 @@ function yerSatirlari(on, m) {
 function fiyatSatiri(on) {
   var a = $(on + "_nereden").value.trim(), b = $(on + "_nereye").value.trim();
   var arac = on === "a" ? secilen("a_arac") : "";
-  if (arac === "Ticari") return "💰 *Fiyat:* " + TICARI_YAZI;
   if (arac && ARAC[arac] === null) return "💰 *Fiyat:* " + AD[arac] + " için teklif istiyorum";
   var s = SF[on], d = s && s.k === sfSorgu(on) ? s.d : null;
   if (d && d.fiyatlar) {
     var yer = " (" + d.nereden + " – " + d.nereye + ", ~" + Math.round(d.km) + " km)" + (d.sehirDisi ? "\nℹ️ _" + UCRETLI_YOL + "_" : "");
     var gd = gdVeri(on, d);
     if (gd) {
-      var gs = function (k) { var v = gd[k]; return tl(v.gidis) + " + " + tl(v.donus) + " = " + tl(v.toplam) + (gdInd(v) ? " (%" + GD_IND + " indirimli)" : ""); };
-      if (on === "h" || arac) { var v = gd[SF_ANAH[arac || "Ekonomik Binek"]]; return "💰 *Fiyat:* Gidiş " + tl(v.gidis) + " + Dönüş " + tl(v.donus) + " = " + tl(v.toplam) + " — gidiş-dönüş " + (gdInd(v) ? "%" + GD_IND + " indirimli " : "") + "toplam" + yer; }
-      return "💰 *Fiyat:* Binek " + gs("binek") + " · Üst segment/Doblo " + gs("ust") + " · VIP " + gs("vito") + " — gidiş-dönüş toplam" + yer;
+      var gs = function (k) { var v = gd[k]; return tl(v.gidis) + " + " + tl(v.donus) + " = " + tl(v.toplam); }, bh = +donusDurum(on) > 0 ? " (bekleme hariç)" : "";
+      if (on === "h" || arac) { var v = gd[SF_ANAH[arac || "Ekonomik Binek"]]; return "💰 *Fiyat:* Gidiş " + tl(v.gidis) + " + Dönüş " + tl(v.donus) + " = " + tl(v.toplam) + " — gidiş-dönüş toplam" + bh + yer; }
+      return "💰 *Fiyat:* Binek " + gs("binek") + " · Üst segment " + gs("ust") + " — gidiş-dönüş toplam" + bh + yer;
     }
     if (on === "h") return "💰 *Fiyat:* " + tl(sfFiyat(d, "Ekonomik Binek")) + yer;
     if (arac) return "💰 *Fiyat:* " + tl(sfFiyat(d, arac)) + yer;
-    return "💰 *Fiyat:* Binek " + tl(d.fiyatlar.binek) + " · Üst segment/Doblo " + tl(d.fiyatlar.ust) + " · VIP " + tl(d.fiyatlar.vito) + yer;
+    return "💰 *Fiyat:* Binek " + tl(d.fiyatlar.binek) + " · Üst segment " + tl(d.fiyatlar.ust) + yer;
   }
   return a && b ? "💰 *Fiyat:* Fiyat bilgisi istiyorum" : "";
 }

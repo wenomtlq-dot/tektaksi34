@@ -7,7 +7,7 @@
 import { DurableObject } from "cloudflare:workers";
 import EKRAN from "./sayac-ekran.html";
 import { Masa, sohbet, islerApi, islerEkrani, PANEL, masaAl } from "./asistan.js";
-import { fiyatHesapla, tabloFiyatlari, gidisDonusHesap, GIDIS_DONUS_INDIRIM, indirimVar, piyasaAl, piyasaDenetle, piyasaBellekSil, gizle } from "./fiyat.js";
+import { fiyatHesapla, tabloFiyatlari, gidisDonusHesap, piyasaAl, piyasaDenetle, piyasaBellekSil, gizle, beklemeliDonus, istDakika } from "./fiyat.js";
 export { Masa };
 // Konuşma paneli herkese açık mı? false iken sadece ?deneme=1 ile açılan tarayıcıda görünür.
 const PANEL_HERKES = true;
@@ -432,10 +432,12 @@ export default {
       const zs = q.get("zaman");
       let z = zs && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(zs) ? new Date(zs.slice(0, 16) + ":00+03:00") : new Date();
       if (isNaN(z.getTime()) || z.getTime() < Date.now()) z = new Date();
-      // İsteğe bağlı gidiş-dönüş: donus=YYYY-AA-GGTSS:DD (dönüş saati) → dönüş yolu ayrıca hesaplanır; toplam 2.000 TL'yi geçerse %10 indirim
+      // İsteğe bağlı gidiş-dönüş: donus=YYYY-AA-GGTSS:DD (dönüş saati) → dönüş yolu ayrıca hesaplanır; toplam = gidiş + dönüş.
+      // bekle=DK: dönüş saati yerine varıştan sonraki bekleme (0 = hemen dönüş); dönüş saati = gidiş saati + yol süresi + bekleme
       const ds = q.get("donus");
       let dz = ds && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(ds) ? new Date(ds.slice(0, 16) + ":00+03:00") : null;
       if (dz && (isNaN(dz.getTime()) || dz.getTime() < z.getTime())) dz = null;
+      const bk = !dz && /^\d{1,4}$/.test(q.get("bekle") || "") ? Math.min(1440, +q.get("bekle")) : null;
       // kaynak: sitenin kendi formu (tarayıcıdan aynı siteden) ya da dışarıdan fiyat servisi (Oto Asistan vb.)
       const sf = request.headers.get("sec-fetch-site") || "", rf = request.headers.get("referer") || "";
       const kaynak = sf === "same-origin" || rf.indexOf("://" + ANA + "/") > 0 ? "site formu" : "fiyat-site";
@@ -444,14 +446,16 @@ export default {
       const taslak = q.get("taslak") === "1" && !q.get("k");
       const yetkili = await payAnahtari(q.get("k"), env), cik = (o) => json(tabloAlani(yetkili ? o : gizle(o)));
       try {
-        if (!dz) return cik(await fiyatHesapla(A, B, z, env, kaynak, null, taslak));
-        const [g, d] = await Promise.all([fiyatHesapla(A, B, z, env, kaynak, null, taslak), fiyatHesapla(B, A, dz, env, kaynak, null, taslak)]);
+        if (!dz && bk === null) return cik(await fiyatHesapla(A, B, z, env, kaynak, null, taslak));
+        const gs = fiyatHesapla(A, B, z, env, kaynak, null, taslak);
+        if (!dz) { const g0 = await gs; if (g0.hata) return cik(g0); dz = beklemeliDonus(z, g0.dakika, bk); }
+        const [g, d] = await Promise.all([gs, fiyatHesapla(B, A, dz, env, kaynak, null, taslak)]);
         if (g.hata) return cik(g);
         if (d.hata) return cik({ ...g, donusHata: d.hata });
         const gd = await gidisDonusHesap(g, d, env);
         return cik({ ...g, donus: { nereden: d.nereden, nereye: d.nereye, km: d.km, dakika: d.dakika, fiyatlar: d.fiyatlar, trafik: d.trafik, hizliYol: d.hizliYol, secilenYol: d.secilenYol, yolSecenek: d.yolSecenek, kusUcusu: d.kusUcusu, kmDuzeltme: d.kmDuzeltme, karsiYaka: d.karsiYaka, noktalar: d.noktalar,
             kaynak: d.kaynak, kaynakArac: d.kaynakArac, soforPayi: d.soforPayi, komisyon: d.komisyon, piyasa: d.piyasa },
-          gidisDonus: gd.gidisDonus, indirimYuzde: indirimVar(gd.gidisDonus.binek) ? GIDIS_DONUS_INDIRIM : 0, gidisDonusKaynak: gd.kaynak, gidisDonusPay: gd.soforPayi ? { soforPayi: gd.soforPayi, komisyon: gd.komisyon } : undefined });
+          gidisDonus: gd.gidisDonus, indirimYuzde: 0, donusZaman: istDakika(dz), gidisDonusKaynak: gd.kaynak, gidisDonusPay: gd.soforPayi ? { soforPayi: gd.soforPayi, komisyon: gd.komisyon } : undefined });
       } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
     }
     if (url.pathname === "/api/fiyat") {
