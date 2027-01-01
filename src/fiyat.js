@@ -429,11 +429,14 @@ function tekYaz(metin) {
   const kel = l[0].trim().split(/\s+/), y = kel.length / 2;
   return kel.length % 2 === 0 && sade(kel.slice(0, y).join(" ")) === sade(kel.slice(y).join(" ")) ? kel.slice(0, y).join(" ") : l[0];
 }
+// "Arnavutköy merkez" ilçe merkezidir (harita bu yazıyla havalimanını buluyor)
+const ARNAVUTKOY_MERKEZ = /^(?=.*\bmerkez)(arnavutkoy( merkez(e|i|de|den)?)?( |$))+(istanbul)?$/;
 function girdiAl(x) {
   const g = parcaMetin(x || {});
   for (const k of ["adres", "mahalle", "ilce"]) g[k] = tekYaz(g[k]).trim();
   if (g.adres && (sade(g.adres) === sade(g.mahalle) || sade(g.adres) === sade(g.ilce))) g.adres = "";
   if (g.mahalle && sade(g.mahalle) === sade(g.ilce)) g.mahalle = "";
+  if (ARNAVUTKOY_MERKEZ.test(sade([g.adres, g.mahalle, g.ilce].join(" ")))) { g.adres = ""; g.mahalle = ""; g.ilce = "Arnavutköy"; }
   return g;
 }
 
