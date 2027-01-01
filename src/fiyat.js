@@ -336,6 +336,13 @@ for (const k of ["", "na", "nda", "ndan", " na", " nda", " ndan"]) SEMT_VARSAYIL
 for (const k of ["", "ya", "da", "dan"]) SEMT_VARSAYILAN["ferhatpasa" + k] = ["Ferhatpaşa", "Ataşehir"]; // Çatalca'daki yalnız ilçesiyle yazılınca
 // Sınır semti komşu ilçesiyle yazılmışsa doğru ilçesi alınır ("Ümraniye Ferhatpaşa" → Ataşehir); { semt: yanlış yazılan ilçe }
 const SEMT_KOMSU = { "ferhatpasa": "Ümraniye" };
+// Yalnız adı yazılan semtte öbür uç bu ilçelerdeyse oradaki aynı adlı yer alınır: { semt: { öbür ucun ilçesi: alınacak ilçe } }
+const SEMT_KARSI = { "ferhatpasa": { "Çatalca": "Çatalca", "Silivri": "Çatalca" } };
+function karsiyaGore(girdi, karsi) {
+  const g = girdiAl(girdi), v = !g.lat && varsayilanSemt([g.adres, g.mahalle, g.ilce].filter(Boolean).join(" ")), m = v && SEMT_KARSI[sade(v[0])];
+  const i = m && karsi && karsi.tur !== "hata" ? karsi.ilce || noktaIlcesi(karsiNokta(karsi)) : null;
+  return i && m[i] ? { mahalle: v[0], ilce: m[i] } : null;
+}
 function varsayilanSemt(metin) {
   const k = sade(metin).split(" ").filter((w) => w && !/^(mahallesi|mahalle|mah|mh|semti|semt|tarafi|istanbul|ya|ye|den|dan|de|da)$/.test(w)).join(" ");
   return SEMT_VARSAYILAN[k] || SEMT_VARSAYILAN[k.replace(/(ye|den|de)$/, "")] || null;
@@ -413,6 +420,21 @@ const kisaAd = (d) => String((d && (d.name || String(d.display_name || "").split
 export function parcaMetin(x) {
   if (typeof x === "string") return { il: "", ilce: "", mahalle: "", adres: x };
   return { il: String(x.il || "").trim(), ilce: String(x.ilce || "").trim(), mahalle: String(x.mahalle || "").trim(), adres: String(x.adres || "").trim(), lat: x.lat, lon: x.lon };
+}
+
+// Aynı yer iki kez yazılmışsa bir kez yazılmış sayılır: "Arnavutköy, Arnavutköy", "Arnavutköy Arnavutköy", { mahalle: "Arnavutköy", ilce: "Arnavutköy" }
+function tekYaz(metin) {
+  const gor = new Set(), l = String(metin || "").split(/\s*[,;/]+\s*/).filter((x) => { const k = sade(x); if (!k) return false; if (gor.has(k)) return false; gor.add(k); return true; });
+  if (l.length !== 1) return l.length < String(metin || "").split(/[,;/]+/).filter((x) => sade(x)).length ? l.join(", ") : String(metin || "");
+  const kel = l[0].trim().split(/\s+/), y = kel.length / 2;
+  return kel.length % 2 === 0 && sade(kel.slice(0, y).join(" ")) === sade(kel.slice(y).join(" ")) ? kel.slice(0, y).join(" ") : l[0];
+}
+function girdiAl(x) {
+  const g = parcaMetin(x || {});
+  for (const k of ["adres", "mahalle", "ilce"]) g[k] = tekYaz(g[k]).trim();
+  if (g.adres && (sade(g.adres) === sade(g.mahalle) || sade(g.adres) === sade(g.ilce))) g.adres = "";
+  if (g.mahalle && sade(g.mahalle) === sade(g.ilce)) g.mahalle = "";
+  return g;
 }
 
 /* ---------- bulunamayan yer: genel sonuç reddi + yazım denemeleri ----------
@@ -509,7 +531,7 @@ export { varsayilanSemt, mesafe as kusUcusu };
 // sec.ayniAdSor (asistan yolu): ilçesiz yazılmış, birden çok ilçede bulunan ad (Göztepe, Ortaköy…) için sayı ne olursa olsun fiyat verilmez, adaylar sorulur.
 // Harita araması yine yapılır; bulduğu ilçedeki aday (en bilinen) listenin başına alınır.
 export async function adresBul(girdi, sec) {
-  const g = parcaMetin(girdi);
+  const g = girdiAl(girdi);
   const konum = g.lat && g.lon && isFinite(+g.lat) && isFinite(+g.lon);
   // Boş ya da anlamsız (1-2 harf) yazı: bulunamadı
   if (!konum && sade([g.adres, g.mahalle, g.ilce, g.il].join(" ")).replace(/ /g, "").length < 3) return yerYok([g.adres, g.mahalle, g.ilce, g.il].join(" ").trim(), "bos");
@@ -1035,7 +1057,7 @@ const AYRI_YER = { "Hadımköy": "Arnavutköy", "Bahçeşehir": "Başakşehir", 
 // Yalnız adı yazılınca hangi ilçenin satırları kullanılır (harita bu adları komşu ilçede bulabiliyor)
 const AD_ILCESI = { "yenibosna": "Bahçelievler", "ikitelli": "Başakşehir" };
 const yalinAd = (ad) => sade(ad).replace(/\b(mahallesi|mahalle|mah|mh|semti|istanbul|den|dan|e|a|ye|ya)\b/g, " ").replace(/\s+/g, " ").trim();
-export const adIlcesi = (girdi) => { const g = parcaMetin(girdi || {}); return AD_ILCESI[yalinAd([g.adres, g.mahalle, g.ilce].filter(Boolean).join(" "))] || null; };
+export const adIlcesi = (girdi) => { const g = girdiAl(girdi); return AD_ILCESI[yalinAd([g.adres, g.mahalle, g.ilce].filter(Boolean).join(" "))] || null; };
 const OZEL = new Set(OZEL_NOKTA);
 const ARAC_ANAHTAR = ["binek", "ust", "doblo", "vito"];
 const yuvarla = (x, adim) => Math.round(x / adim) * adim;
@@ -1507,7 +1529,8 @@ const yazimCikti = (A, B) => (A && A.yazim) || (B && B.yazim) ? { nereden: A && 
 // ham (isteğe bağlı): uygulamanın bildirdiği artış (bkz. artisUygula) eklenmez
 export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak, iz, taslak, ham) {
   const sec = kaynak === "asistan" ? { ayniAdSor: true } : undefined;
-  const [A, B] = await Promise.all([adresBul(nereden, sec), adresBul(nereye, sec)].map((p, i) => p.then((y) => {
+  const ilk = await Promise.all([adresBul(nereden, sec), adresBul(nereye, sec)]), ka = karsiyaGore(nereden, ilk[1]), kb = karsiyaGore(nereye, ilk[0]);
+  const [A, B] = await Promise.all([ka ? adresBul(ka, sec) : ilk[0], kb ? adresBul(kb, sec) : ilk[1]].map((p) => Promise.resolve(p)).map((p, i) => p.then((y) => {
     const ai = y && y.tur === "nokta" && !(y.il && !/stanbul/i.test(y.il)) ? adIlcesi(i ? nereye : nereden) : null;
     return ai ? { ...y, adIlce: ai } : y;
   })));
