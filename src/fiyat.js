@@ -333,6 +333,9 @@ export function disYer(metin, ilAcik) {
 // Tek başına yazılınca en bilinen yeri alınan semtler (yanında ilçe yazılırsa o ilçedeki): "Göztepe" → Kadıköy
 const SEMT_VARSAYILAN = { "goztepe": ["Göztepe", "Kadıköy"] };
 for (const k of ["", "na", "nda", "ndan", " na", " nda", " ndan"]) SEMT_VARSAYILAN["cayirbasi" + k] = ["Çayırbaşı", "Sarıyer"]; // Şile'deki köy yalnız ilçesiyle yazılınca
+for (const k of ["", "ya", "da", "dan"]) SEMT_VARSAYILAN["ferhatpasa" + k] = ["Ferhatpaşa", "Ataşehir"]; // Çatalca'daki yalnız ilçesiyle yazılınca
+// Sınır semti komşu ilçesiyle yazılmışsa doğru ilçesi alınır ("Ümraniye Ferhatpaşa" → Ataşehir); { semt: yanlış yazılan ilçe }
+const SEMT_KOMSU = { "ferhatpasa": "Ümraniye" };
 function varsayilanSemt(metin) {
   const k = sade(metin).split(" ").filter((w) => w && !/^(mahallesi|mahalle|mah|mh|semti|semt|tarafi|istanbul|ya|ye|den|dan|de|da)$/.test(w)).join(" ");
   return SEMT_VARSAYILAN[k] || SEMT_VARSAYILAN[k.replace(/(ye|den|de)$/, "")] || null;
@@ -515,6 +518,11 @@ export async function adresBul(girdi, sec) {
   if (istanbul && !konum) {
     const yazi = sade([g.adres, g.mahalle].filter(Boolean).join(" ")).split(" ").filter((k) => !ILCE_ADI[k] && !/^(mahallesi|mah|mh|istanbul|merkez)$/.test(k)).join(" ");
     for (const [m, i] of Object.entries(MAHALLE_NOKTA)) if (yazi === sade(m)) { g.adres = ""; g.mahalle = m; g.ilce = i; }
+    const v = varsayilanSemt(yazi), ko = v && SEMT_KOMSU[sade(v[0])];
+    if (ko) {
+      const yz = [...new Set(sade([g.adres, g.mahalle, g.ilce].filter(Boolean).join(" ")).split(" ").map((k) => ILCE_ADI[k]).filter(Boolean))];
+      if (yz.length === 1 && yz[0] === ko) { g.adres = ""; g.mahalle = v[0]; g.ilce = v[1]; }
+    }
   }
   let ilce = sadeceIlce(g.ilce) || (!g.mahalle && !g.adres ? sadeceIlce(g.il) : null);
   if (!g.ilce && !g.mahalle && g.adres) { const t = sadeceIlce(g.adres); if (t) { ilce = t; g.adres = ""; } }
