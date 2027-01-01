@@ -338,8 +338,13 @@ for (const k of ["", "ya", "da", "dan"]) SEMT_VARSAYILAN["ferhatpasa" + k] = ["F
 const SEMT_KOMSU = { "ferhatpasa": "Ümraniye" };
 // Yalnız adı yazılan semtte öbür uç bu ilçelerdeyse oradaki aynı adlı yer alınır: { semt: { öbür ucun ilçesi: alınacak ilçe } }
 const SEMT_KARSI = { "ferhatpasa": { "Çatalca": "Çatalca", "Silivri": "Çatalca" } };
-function karsiyaGore(girdi, karsi) {
-  const g = girdiAl(girdi), v = !g.lat && varsayilanSemt([g.adres, g.mahalle, g.ilce].filter(Boolean).join(" ")), m = v && SEMT_KARSI[sade(v[0])];
+// Yalnız "Arnavutköy Mahallesi": öbür uç bu ilçelerdeyse Arnavutköy ilçe merkezi, değilse Beşiktaş'taki Arnavutköy
+const ARNAVUTKOY_YANI = new Set(["Arnavutköy", "Başakşehir", "Esenyurt", "Büyükçekmece", "Çatalca", "Silivri", "Beylikdüzü", "Avcılar"]);
+const karsiIlcesi = (karsi, yazilan) => adIlcesi(yazilan) || (karsi && karsi.tur !== "hata" ? karsi.ilce || noktaIlcesi(karsiNokta(karsi)) : null);
+function karsiyaGore(girdi, karsi, karsiYazi) {
+  const g = girdiAl(girdi);
+  if (!g.lat && ARNAVUTKOY_MAH.test(sade([g.adres, g.mahalle, g.ilce].join(" ")))) return ARNAVUTKOY_YANI.has(karsiIlcesi(karsi, karsiYazi)) ? { ilce: "Arnavutköy" } : { mahalle: "Arnavutköy", ilce: "Beşiktaş" };
+  const v = !g.lat && varsayilanSemt([g.adres, g.mahalle, g.ilce].filter(Boolean).join(" ")), m = v && SEMT_KARSI[sade(v[0])];
   const i = m && karsi && karsi.tur !== "hata" ? karsi.ilce || noktaIlcesi(karsiNokta(karsi)) : null;
   return i && m[i] ? { mahalle: v[0], ilce: m[i] } : null;
 }
@@ -431,12 +436,16 @@ function tekYaz(metin) {
 }
 // "Arnavutköy merkez" ilçe merkezidir (harita bu yazıyla havalimanını buluyor)
 const ARNAVUTKOY_MERKEZ = /^(?=.*\bmerkez)(arnavutkoy( merkez(e|i|de|den)?)?( |$))+(istanbul)?$/;
+// "Arnavutköy Mahallesi": yanında Arnavutköy ilçesi yazılıysa ilçe merkezi; yalnız yazıldıysa öbür uca göre (bkz. karsiyaGore)
+const ARNAVUTKOY_MAH = /^arnavutkoy (mahallesi|mahalle|mah|mh)( ?(ne|nden|nde|ye|den))?( istanbul)?$/;
+const ARNAVUTKOY_ILCE_MAH = /^(arnavutkoy (mahallesi|mahalle|mah|mh) arnavutkoy|arnavutkoy arnavutkoy (mahallesi|mahalle|mah|mh))( istanbul)?$/;
 function girdiAl(x) {
   const g = parcaMetin(x || {});
   for (const k of ["adres", "mahalle", "ilce"]) g[k] = tekYaz(g[k]).trim();
   if (g.adres && (sade(g.adres) === sade(g.mahalle) || sade(g.adres) === sade(g.ilce))) g.adres = "";
   if (g.mahalle && sade(g.mahalle) === sade(g.ilce)) g.mahalle = "";
-  if (ARNAVUTKOY_MERKEZ.test(sade([g.adres, g.mahalle, g.ilce].join(" ")))) { g.adres = ""; g.mahalle = ""; g.ilce = "Arnavutköy"; }
+  const yazi = sade([g.adres, g.mahalle, g.ilce].join(" "));
+  if (ARNAVUTKOY_MERKEZ.test(yazi) || ARNAVUTKOY_ILCE_MAH.test(yazi)) { g.adres = ""; g.mahalle = ""; g.ilce = "Arnavutköy"; }
   return g;
 }
 
@@ -1532,7 +1541,7 @@ const yazimCikti = (A, B) => (A && A.yazim) || (B && B.yazim) ? { nereden: A && 
 // ham (isteğe bağlı): uygulamanın bildirdiği artış (bkz. artisUygula) eklenmez
 export async function fiyatHesapla(nereden, nereye, zaman, env, kaynak, iz, taslak, ham) {
   const sec = kaynak === "asistan" ? { ayniAdSor: true } : undefined;
-  const ilk = await Promise.all([adresBul(nereden, sec), adresBul(nereye, sec)]), ka = karsiyaGore(nereden, ilk[1]), kb = karsiyaGore(nereye, ilk[0]);
+  const ilk = await Promise.all([adresBul(nereden, sec), adresBul(nereye, sec)]), ka = karsiyaGore(nereden, ilk[1], nereye), kb = karsiyaGore(nereye, ilk[0], nereden);
   const [A, B] = await Promise.all([ka ? adresBul(ka, sec) : ilk[0], kb ? adresBul(kb, sec) : ilk[1]].map((p) => Promise.resolve(p)).map((p, i) => p.then((y) => {
     const ai = y && y.tur === "nokta" && !(y.il && !/stanbul/i.test(y.il)) ? adIlcesi(i ? nereye : nereden) : null;
     return ai ? { ...y, adIlce: ai } : y;
