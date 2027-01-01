@@ -7,7 +7,7 @@
 import { DurableObject } from "cloudflare:workers";
 import EKRAN from "./sayac-ekran.html";
 import { Masa, sohbet, islerApi, islerEkrani, PANEL, masaAl } from "./asistan.js";
-import { fiyatHesapla, tabloFiyatlari, gidisDonusHesap, piyasaAl, piyasaDenetle, piyasaBellekSil, gizle, beklemeliDonus, istDakika } from "./fiyat.js";
+import { fiyatHesapla, tabloFiyatlari, gidisDonusHesap, piyasaAl, piyasaDenetle, piyasaBellekSil, gizle, beklemeliDonus, istDakika, artisDenetle, artisAl, artisBellekSil } from "./fiyat.js";
 export { Masa };
 // Konuşma paneli herkese açık mı? false iken sadece ?deneme=1 ile açılan tarayıcıda görünür.
 const PANEL_HERKES = true;
@@ -422,7 +422,7 @@ export default {
     if (url.pathname === "/api/fiyat-tablo" && request.method === "POST") {
       let d = null; try { d = await request.json(); } catch (e) {}
       const c = Array.isArray(d && d.c) ? d.c.filter((x) => Array.isArray(x) && x.length === 2).map((x) => [String(x[0]).slice(0, 60), String(x[1]).slice(0, 60)]) : [];
-      return json({ f: tabloFiyatlari(c, new Date(), await piyasaAl(env).catch(() => null)) });
+      return json({ f: tabloFiyatlari(c, new Date(), await piyasaAl(env).catch(() => null), await artisAl(env).catch(() => null)) });
     }
     if (url.pathname === "/api/fiyat-site") {
       const ip = request.headers.get("cf-connecting-ip") || "?";
@@ -445,16 +445,18 @@ export default {
       // taslak=1: form yazılırken gelen ara istek; fiyat aynı hesaplanır, sabitleme ve hesap kaydı yazılmaz. Anahtarlı istek her zaman kesindir
       const taslak = q.get("taslak") === "1" && !q.get("k");
       const yetkili = await payAnahtari(q.get("k"), env), cik = (o) => json(tabloAlani(yetkili ? o : gizle(o)));
+      // ham=1: artışsız fiyat (uygulama artışı kendisi ekler)
+      const ham = q.get("ham") === "1";
       try {
-        if (!dz && bk === null) return cik(await fiyatHesapla(A, B, z, env, kaynak, null, taslak));
-        const gs = fiyatHesapla(A, B, z, env, kaynak, null, taslak);
+        if (!dz && bk === null) return cik(await fiyatHesapla(A, B, z, env, kaynak, null, taslak, ham));
+        const gs = fiyatHesapla(A, B, z, env, kaynak, null, taslak, ham);
         if (!dz) { const g0 = await gs; if (g0.hata) return cik(g0); dz = beklemeliDonus(z, g0.dakika, bk); }
-        const [g, d] = await Promise.all([gs, fiyatHesapla(B, A, dz, env, kaynak, null, taslak)]);
+        const [g, d] = await Promise.all([gs, fiyatHesapla(B, A, dz, env, kaynak, null, taslak, ham)]);
         if (g.hata) return cik(g);
         if (d.hata) return cik({ ...g, donusHata: d.hata });
         const gd = await gidisDonusHesap(g, d, env);
         return cik({ ...g, donus: { nereden: d.nereden, nereye: d.nereye, km: d.km, dakika: d.dakika, fiyatlar: d.fiyatlar, trafik: d.trafik, hizliYol: d.hizliYol, secilenYol: d.secilenYol, yolSecenek: d.yolSecenek, kusUcusu: d.kusUcusu, kmDuzeltme: d.kmDuzeltme, karsiYaka: d.karsiYaka, noktalar: d.noktalar,
-            kaynak: d.kaynak, kaynakArac: d.kaynakArac, soforPayi: d.soforPayi, komisyon: d.komisyon, piyasa: d.piyasa },
+            kaynak: d.kaynak, kaynakArac: d.kaynakArac, soforPayi: d.soforPayi, komisyon: d.komisyon, piyasa: d.piyasa, artis: d.artis },
           gidisDonus: gd.gidisDonus, indirimYuzde: 0, donusZaman: istDakika(dz), gidisDonusKaynak: gd.kaynak, gidisDonusPay: gd.soforPayi ? { soforPayi: gd.soforPayi, komisyon: gd.komisyon } : undefined });
       } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
     }
@@ -464,7 +466,21 @@ export default {
       const zs = url.searchParams.get("zaman");
       const z = zs && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(zs) ? new Date(zs.slice(0, 16) + ":00+03:00") : new Date();
       const yetkili = await payAnahtari(url.searchParams.get("k"), env);
-      try { const r = await fiyatHesapla(parca("nereden"), parca("nereye"), z, env, "fiyat-api"); return json(tabloAlani(yetkili ? r : gizle(r))); } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
+      try { const r = await fiyatHesapla(parca("nereden"), parca("nereye"), z, env, "fiyat-api", null, false, url.searchParams.get("ham") === "1"); return json(tabloAlani(yetkili ? r : gizle(r))); } catch (e) { return json({ hata: "hesaplanamadi" }, 500); }
+    }
+    // Uygulamadan gelen fiyat artışı: POST {"genel": 0-200, "bolgeler": [...]}; her istek öncekinin yerine geçer (bkz. artisDenetle)
+    if (url.pathname === "/api/artis") {
+      if (!env.ISLER_ANAHTAR || !ayni(url.searchParams.get("k"), env.ISLER_ANAHTAR)) return json({ hata: "yetki" }, 403);
+      if (request.method !== "POST") return json({ hata: "yontem" }, 405);
+      const govde = await request.text();
+      if (govde.length > 1e6) return json({ tamam: false, hata: "gövde çok büyük" }, 413);
+      let d = null;
+      try { d = JSON.parse(govde); } catch (e) { return json({ tamam: false, hata: "gövde geçerli JSON değil" }, 400); }
+      const r = artisDenetle(d);
+      if (!r.ok) return json({ tamam: false, hata: r.hata }, 400);
+      try { await masaAl(env).depoYaz("artis", { zaman: Date.now(), ...r.kayit }); } catch (e) { return json({ tamam: false, hata: "gecici" }, 503); }
+      artisBellekSil();
+      return json({ tamam: true });
     }
     // Şoför payı geçiş ayarı: GET durum; PUT/POST {"eskiAnahtarPay": true|false} (false = eski açık anahtarla şoför payı dönmez)
     if (url.pathname === "/api/piyasa-ayar") {

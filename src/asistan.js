@@ -2,7 +2,7 @@
 // Kaydedilen işler: /?isler=ISLER_ANAHTAR (liste ekranı) ve GET /api/isler?k=ISLER_ANAHTAR (Oto Asistan çeker).
 // Gerekli gizli ayarlar (Cloudflare > tektaksi34 > Ayarlar > Değişkenler): ASISTAN_ANAHTAR, ISLER_ANAHTAR; isteğe bağlı TRAFIK_ANAHTAR (TomTom), SOFOR_ANAHTAR (şoför payı/komisyon dönen fiyat servisi anahtarı).
 import { DurableObject } from "cloudflare:workers";
-import { fiyatHesapla, gidisDonusHesap, beklemeliDonus, istDakika, IC_ALANLAR, bilinenYer, piyasaAl, tarifePaylari, yazimDene } from "./fiyat.js";
+import { fiyatHesapla, gidisDonusHesap, beklemeliDonus, istDakika, IC_ALANLAR, bilinenYer, piyasaAl, tarifePaylari, yazimDene, adIlcesi } from "./fiyat.js";
 import { sade as sadeYazi } from "./yazim.js";
 import { semtDenetle, ozelYer, kayitYeri, semtBul, koyBirlestir } from "./semt.js";
 
@@ -388,6 +388,11 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
       // Ayrı yazılmış köy adı ("adım köy") semt adına çevrilir
       else if (girdi[yon] && !girdi[yon].il && !girdi[yon].ilce && /\sköy/i.test([girdi[yon].adres, girdi[yon].mahalle].join(" "))) { const s = semtBul(girdi[yon].mahalle || girdi[yon].adres); if (s && s.tur === "mahalle" && s.ilce) girdi = { ...girdi, [yon]: { mahalle: s.ad, ilce: s.ilce } }; }
     }
+    // Müşteri yalnız "İkitelli" / "Yenibosna" yazdıysa asistanın eklediği başka ilçe atılır
+    for (const yon of ["nereden", "nereye"]) {
+      const y = girdi[yon], ai = y && y.ilce && !semtli[yon] ? adIlcesi({ ...y, ilce: "" }) : null;
+      if (ai && sadeYazi(y.ilce) !== sadeYazi(ai) && !musteri.some((m) => sadeYazi(m).includes(sadeYazi(y.ilce)))) girdi = { ...girdi, [yon]: { ...y, ilce: "" } };
+    }
     if (sorular.length) {
       yaz("semt1|soru|" + oturum + "|" + tur, Object.fromEntries(sorular.map((x) => [x.yon, x.ad])));
       const soru = sorular.length === 2 && sorular.every((x) => x.tur === "semt") ? sorular[0].ad + " ve " + sorular[1].ad + " hangi semtte?" : sorular[0].soru;
@@ -461,7 +466,7 @@ export async function aracCalistir(ad, girdi, env, ctx, oturum, kaynak, baglam) 
       if (r && !r.hata && r.nereden && r.nereye && oturum) {
         try {
           // v9: kenar alış oranı yere göre + Ayazağa özel noktası; v8: kenar alış eki; v7: v6 + yer adının yanında gönderilen ilçe de anahtarda (aynı adlı yerler ayrı tutulur)
-          const anahtar = ["v15", oturum, sade(r.nereden) + "/" + sade((nereden || {}).ilce), sade(r.nereye) + "/" + sade((nereye || {}).ilce), zk, r.piyasaSurum || "-"].join("|");
+          const anahtar = ["v15", oturum, sade(r.nereden) + "/" + sade((nereden || {}).ilce), sade(r.nereye) + "/" + sade((nereye || {}).ilce), zk, r.piyasaSurum || "-", r.artis || 0].join("|");
           const eski = await masa(env).fiyatAl(anahtar);
           if (eski && eski.fiyatlar) return eski;
           ctx.waitUntil(sessiz(() => masa(env).fiyatYaz(anahtar, r)));
